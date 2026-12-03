@@ -29,8 +29,13 @@ api_key_env = "PUBMED_API_KEY"
 
 ## Academic validation
 
-Every result is checked before it enters a stream or a review. These criteria are fixed in the
-code; the config does not expose them.
+When `search.require_academic_validation` is true (the default), SearchAgent validates papers;
+books bypass both validation and confidence scoring. Setting the flag to false bypasses both
+checks for papers too. The confidence section below applies only to papers that pass enabled
+academic validation.
+
+The criteria below are fixed validator defaults, not configurable settings. Searches do not pass
+a publication year to the validator, so the listed year bounds are not enforced in searches.
 
 | Criterion | Value |
 |---|---|

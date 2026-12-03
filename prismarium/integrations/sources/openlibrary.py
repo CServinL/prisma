@@ -21,7 +21,7 @@ logger = logging.getLogger(__name__)
 
 _BASE_URL = "https://openlibrary.org"
 _PROBE_URL = f"{_BASE_URL}/search.json?q=test&limit=1"
-_HEADERS = {"User-Agent": "Prismarium/1.0 (+https://github.com/CServinL/prismarium)"}
+_HEADERS = {"User-Agent": "Prismarium/1.0 (+https://github.com/Prismarium/prismarium-server)"}
 
 
 class OpenLibrarySource(Source):

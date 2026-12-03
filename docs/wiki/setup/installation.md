@@ -96,6 +96,32 @@ podman rm -f prismarium
 # repeat the podman run command above
 ```
 
+## Upgrading from the Prisma-named release
+
+The product, the package and the paths were renamed from Prisma to Prismarium, and nothing falls back to the old
+names. An installation made before the rename keeps working only after these moves:
+
+| Old | New |
+|---|---|
+| `~/.config/prisma/` (config, prompts, `model_vram_profiles.json`) | `~/.config/prismarium/` |
+| `~/prisma-vault` (the default vault) | `~/prismarium-vault`, or keep the old directory and set `vault_root` in the config |
+| `PRISMA_*` environment variables | `PRISMARIUM_*` |
+| `prisma` command | `prismarium` |
+| image `ghcr.io/cservinl/prisma` | `ghcr.io/prismarium/prismarium-server` |
+
+Move the configuration **and** the vault together, or point `vault_root` at the old vault. A new configuration with
+the default vault opens an empty `~/prismarium-vault`, and the old notes stay where they were. In a container
+the same paths sit under `/data` (`/data/.config/prisma` becomes `/data/.config/prismarium`, `/data/prisma-vault`
+becomes `/data/prismarium-vault`), and a volume named `prisma-data` can keep that name.
+
+Two things are not migrated:
+
+- Chat transcripts written in the old Markdown format, from before chats were stored as `.sess` files, are no longer
+  recognized by `prismarium migrate-chats-to-sess`, because its reader matches the renamed markers.
+- Browser settings stored under the old `prisma-settings` key are not read; set them again in the UI.
+
+The desktop app has its own note: see its README.
+
 ## Kubernetes
 
 The maintainer runs the image on Kubernetes with the chart `charts/prismarium-dev` in

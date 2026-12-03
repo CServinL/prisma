@@ -110,14 +110,28 @@ names. An installation made before the rename keeps working only after these mov
 | image `ghcr.io/cservinl/prisma` | `ghcr.io/prismarium/prismarium-server` |
 
 Move the configuration **and** the vault together, or point `vault_root` at the old vault. A new configuration with
-the default vault opens an empty `~/prismarium-vault`, and the old notes stay where they were. In a container
-the same paths sit under `/data` (`/data/.config/prisma` becomes `/data/.config/prismarium`, `/data/prisma-vault`
-becomes `/data/prismarium-vault`), and a volume named `prisma-data` can keep that name.
+the default vault opens an empty `~/prismarium-vault`, and the old notes stay where they were.
+
+In a container, pulling the new image against an old volume gives the same empty start, because the paths inside the
+volume are still the old ones. Stop and remove the container, rename inside the volume, then run it again with the new
+image and the renamed variables (the volume can keep the name `prisma-data`):
+
+```bash
+podman stop prisma && podman rm prisma
+podman run --rm -v prisma-data:/data --entrypoint sh ghcr.io/prismarium/prismarium-server:<tag> -c \
+  'mv /data/.config/prisma /data/.config/prismarium; mv /data/prisma-vault /data/prismarium-vault'
+```
+
+Then repeat the run command from [step 2](#2-run) with `ghcr.io/prismarium/prismarium-server:<tag>` and any
+`PRISMA_*` variable renamed. Alternatively keep `/data/prisma-vault` and set `vault_root = "/data/prisma-vault"` in the
+config.
 
 Two things are not migrated:
 
-- Chat transcripts written in the old Markdown format, from before chats were stored as `.sess` files, are no longer
-  recognized by `prismarium migrate-chats-to-sess`, because its reader matches the renamed markers.
+- Chat transcripts written in the old Markdown format, from before chats were stored as `.sess` files. Convert them
+  with `prisma migrate-chats-to-sess --apply` on the old release **before** upgrading. The new release's command does
+  not skip them: it reports success but merges each assistant reply into the user turn, because its reader matches the
+  renamed markers.
 - Browser settings stored under the old `prisma-settings` key are not read; set them again in the UI.
 
 The desktop app has its own note: see its README.

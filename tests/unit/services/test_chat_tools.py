@@ -60,7 +60,6 @@ def test_system_prompt_footnote_section_warrant_covers_ai_inference():
     # entries always have empty sources -- the description must not define
     # warrant purely in terms of "why sources support this claim," or the
     # model has no coherent instruction for the ai-inference case at all
-    # (PR #105 Copilot review).
     text = system_prompt_footnote_section()
     warrant_section = text[text.index('"warrant"'):text.index('"rebuts"')]
     assert "ai-inference" in warrant_section
@@ -70,7 +69,7 @@ def test_system_prompt_footnote_section_states_the_backing_limit():
     # _RawWarrant.backing has a hard max_length (MAX_WARRANT_BACKING) --
     # exceeding it drops the entire otherwise-valid claim, so the model
     # needs to know the ceiling exists rather than discover it by having a
-    # claim silently vanish (PR #105 Copilot review).
+    # claim silently vanish.
     from prismarium.services.chat_tools import MAX_WARRANT_BACKING
     text = system_prompt_footnote_section()
     warrant_section = text[text.index('"warrant"'):text.index('"rebuts"')]

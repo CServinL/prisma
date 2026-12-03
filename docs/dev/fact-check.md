@@ -34,6 +34,9 @@ concept field table (`test_concept_fields.py`), and that every code-style name i
   process is not, the desktop app's settings fields.
 - **Not checked:** the `podman run` command was never executed (no container runtime on the machine used);
   that an AppImage is published; the Helm chart beyond reading its templates.
+- **Run:** the legacy chat transcript behavior in the upgrade section (`migrate-chats-to-sess` reports one merged
+  message for a `### Prisma` transcript). **Not checked:** the container steps in that section, which were never
+  executed (no container runtime on the machine used).
 
 ### setup/llm-backends.md
 - **Read:** provider names and defaults, how `base_url` and `base_url_override` are used by chat and by

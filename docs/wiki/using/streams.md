@@ -42,7 +42,9 @@ A run works through these steps in order.
 2. **Check the sources.** Each source in `search.sources` is tested first, and any that fail are
    skipped and reported. If none is available the run stops.
 3. **Search** those sources with the stream's query. `search.default_limit` caps the results.
-4. **Create the Zotero collection** (named after the stream) if the stream does not have one yet.
+4. **Find or create a Zotero collection by the stream's current title on every run.** Its key
+   replaces `collection_key` if different. Renaming a stream can switch collections; the old
+   collection and its items remain in Zotero.
 5. **Look in your Zotero library first.** Library items that match the query and are not already
    in the collection go through the relevance check below.
 6. **Check each internet result against the collection and the library.** Duplicates are

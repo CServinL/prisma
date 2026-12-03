@@ -1,6 +1,6 @@
 # Community
 
-Prisma's community lives on GitHub and uses its free features. This page says where to go, and which of those
+Prismarium's community lives on GitHub and uses its free features. This page says where to go, and which of those
 features are switched on for the repository.
 
 ## Where to go
@@ -9,13 +9,13 @@ features are switched on for the repository.
 |---|---|
 | Ask a question or get help | [Discussions](https://github.com/Prismarium/prismarium-server/discussions), category **Q&A** |
 | Suggest an idea | Discussions, category **Ideas** |
-| Show something I built with Prisma | Discussions, category **Show and tell** |
+| Show something I built with Prismarium | Discussions, category **Show and tell** |
 | Report a bug or request a feature | [Issues](https://github.com/Prismarium/prismarium-server/issues) |
 | Report a security problem | [Report a vulnerability](https://github.com/Prismarium/prismarium-server/security/advisories/new). Do not open a public issue |
 | Contribute code or documentation | [CONTRIBUTING.md](../../CONTRIBUTING.md) |
-| Bring Prisma to another platform | the [platform table](setup/README.md#platforms), then open a discussion |
+| Bring Prismarium to another platform | the [platform table](setup/README.md#platforms), then open a discussion |
 
-Prisma publishes no email address. All communication, including private reports, goes through GitHub.
+Prismarium publishes no email address. All communication, including private reports, goes through GitHub.
 
 ## What is enabled on the repository
 

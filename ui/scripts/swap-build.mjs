@@ -1,6 +1,6 @@
 // Swaps the freshly-built "build-next" directory into "build" with two
 // back-to-back renames instead of vite's rimraf-then-write, so
-// prisma serve's web process (mounting "build" live via CleanUrlStaticFiles)
+// prismarium serve's web process (mounting "build" live via CleanUrlStaticFiles)
 // never has a multi-second window where the directory is empty/partial and
 // every request 404s.
 import { existsSync, renameSync, rmSync } from "node:fs";

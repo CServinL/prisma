@@ -3,5 +3,5 @@
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$REPO"
-unset PRISMA_CONFIG
-~/prisma/bin/pytest tests-sets/mocked/ -v "$@"
+unset PRISMARIUM_CONFIG
+~/prismarium/bin/pytest tests-sets/mocked/ -v "$@"

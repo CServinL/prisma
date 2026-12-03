@@ -1,4 +1,4 @@
-"""prisma — Zotero integration (multi-view collection).
+"""prismarium — Zotero integration (multi-view collection).
 
 Run: .venv/bin/python docs/dev/diagrams/02_zotero_integration.py
 
@@ -9,7 +9,7 @@ Two views in one HTML file (sidebar navigator):
 Requires sysatlas >= 0.3.0 (ClassMap + StateMap with C4 routing).
 Uses build_xml + render_collection directly to combine different diagram types.
 
-Simplified 2026-07-27: prisma only talks to Zotero via its Web API now (the
+Simplified 2026-07-27: prismarium only talks to Zotero via its Web API now (the
 former HybridClient/LocalAPIClient/desktop-connector backends only ever read
 from Zotero Desktop's local HTTP server on the same machine -- a different
 machine's concern than the server -- and were removed). No more "local vs
@@ -30,7 +30,7 @@ from sysatlas._render import render_collection, build_xml
 OUT = Path(__file__).with_suffix(".html")
 
 # ── View 1: Client class hierarchy ────────────────────────────────────────────
-c = ClassMap(title="prisma — Zotero client hierarchy")
+c = ClassMap(title="prismarium — Zotero client hierarchy")
 
 c.cls("ZoteroClient",    kind="class",      label="ZoteroClient (pyzotero)")
 c.cls("ZoteroAgent",     kind="class",      label="ZoteroAgent")
@@ -52,7 +52,7 @@ c.relate("ZoteroAgent",    "ZoteroClient",   kind="composition",  label="search/
 c.relate("PendingQueue",   "ZoteroClient",   kind="dependency",   label="flush(client)", target_multiplicity="0..1")
 
 # ── View 2: Connection state machine ──────────────────────────────────────────
-s = StateMap(title="prisma — Zotero connection states")
+s = StateMap(title="prismarium — Zotero connection states")
 
 s.initial()
 s.state("detecting", label="Detecting",  entry="probe Zotero Web API")
@@ -75,7 +75,7 @@ def _xml(m):
 
 html = render_collection(
     {"Client hierarchy": _xml(c), "Connection states": _xml(s)},
-    title="prisma — Zotero integration",
+    title="prismarium — Zotero integration",
 )
 OUT.write_text(html, encoding="utf-8")
 print(f"[sysatlas] wrote {OUT}")

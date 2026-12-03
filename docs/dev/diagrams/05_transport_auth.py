@@ -1,4 +1,4 @@
-"""prisma — transport layer and authentication (multi-view).
+"""prismarium — transport layer and authentication (multi-view).
 
 Run: .venv/bin/python docs/dev/diagrams/05_transport_auth.py
 
@@ -12,7 +12,7 @@ from sysatlas import SystemMap
 OUT = Path(__file__).with_suffix(".html")
 
 # ── View 1: Transport layer ────────────────────────────────────────────────────
-tr = SystemMap(title="prisma — transport layer")
+tr = SystemMap(title="prismarium — transport layer")
 
 tr.group("Clients",   color="#6366f1", label="Clients (Tauri / Browser / PWA)")
 tr.group("REST",      color="#0ea5e9", label="REST — HTTP (request / response)")
@@ -50,12 +50,12 @@ tr.connect("svc_worker", "ui_static",    label="cache-first")
 tr.connect("ws_push",    "ws_fallback",  label="fallback if blocked", style="dashed")
 
 # ── View 2: Auth zones ─────────────────────────────────────────────────────────
-az = SystemMap(title="prisma — auth zones")
+az = SystemMap(title="prismarium — auth zones")
 
 az.group("Local",     color="#10b981", label="Local zone (loopback)")
 az.group("LAN",       color="#f59e0b", label="LAN zone (RFC1918)")
 az.group("WAN",       color="#ef4444", label="WAN zone (public internet)")
-az.group("Server",    color="#0ea5e9", label="prisma serve")
+az.group("Server",    color="#0ea5e9", label="prismarium serve")
 az.group("Proxy",     color="#6366f1", label="Reverse proxy")
 az.group("Edge",      color="#64748b", label="Cloudflare edge")
 
@@ -89,6 +89,6 @@ az.connect("zone_mw",      "oidc_auth",  label="public IP")
 SystemMap.save_collection(
     {"Transport layer": tr, "Auth zones": az},
     str(OUT),
-    title="prisma — transport & auth",
+    title="prismarium — transport & auth",
 )
 print(f"[sysatlas] wrote {OUT}")

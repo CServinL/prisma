@@ -1,10 +1,10 @@
-"""prisma — research stream update sequence.
+"""prismarium — research stream update sequence.
 
 Run: .venv/bin/python docs/dev/diagrams/03_stream_update_flow.py
 
 Shows the full message flow when a research stream refreshes:
 UI trigger → server → stream_runner → agents/Zotero. This is the live
-implementation (prisma/services/stream_runner.py::run_stream) — the vault's
+implementation (prismarium/services/stream_runner.py::run_stream) — the vault's
 Markdown-backed Stream, not the removed ResearchStreamManager/Zotero-Collection
 JSON-file system this diagram used to (incorrectly) describe.
 """
@@ -13,7 +13,7 @@ from sysatlas import SequenceMap
 
 OUT = Path(__file__).with_suffix(".html")
 
-m = SequenceMap(title="prisma — stream update flow")
+m = SequenceMap(title="prismarium — stream update flow")
 
 m.actor("user",         kind="actor",    label="User / scheduler")
 m.actor("api",          kind="boundary", label="FastAPI :8765")

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <mxfile host="app.diagrams.net" agent="Mozilla/5.0" version="24.7.7">
-  <diagram name="Prisma Simple Pipeline" id="prisma-pipeline">
+  <diagram name="Prismarium Simple Pipeline" id="prismarium-pipeline">
     <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
       <root>
         <mxCell id="0" />
@@ -12,12 +12,12 @@
         </mxCell>
         
         <!-- Title -->
-        <mxCell id="title" value="Prisma Simple Literature Review Pipeline" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=20;fontStyle=1;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+        <mxCell id="title" value="Prismarium Simple Literature Review Pipeline" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=20;fontStyle=1;fillColor=none;strokeColor=none;" vertex="1" parent="1">
           <mxGeometry x="60" y="60" width="520" height="30" as="geometry" />
         </mxCell>
         
         <!-- CLI Interface -->
-        <mxCell id="cli" value="CLI Interface&#xa;(Typer)&#xa;&#xa;• prisma start config.yaml&#xa;• prisma status job_123&#xa;• prisma results job_123" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1976d2;fontSize=12;align=center;" vertex="1" parent="1">
+        <mxCell id="cli" value="CLI Interface&#xa;(Typer)&#xa;&#xa;• prismarium start config.yaml&#xa;• prismarium status job_123&#xa;• prismarium results job_123" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1976d2;fontSize=12;align=center;" vertex="1" parent="1">
           <mxGeometry x="80" y="120" width="180" height="100" as="geometry" />
         </mxCell>
         

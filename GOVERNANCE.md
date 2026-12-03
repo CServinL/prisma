@@ -1,6 +1,6 @@
-# Prisma Project Governance
+# Prismarium Project Governance
 
-This document outlines the governance structure and processes for the Prisma project, a research workspace.
+This document outlines the governance structure and processes for the Prismarium project, a research workspace.
 
 ## Table of Contents
 
@@ -19,7 +19,7 @@ This document outlines the governance structure and processes for the Prisma pro
 
 ## Project Overview
 
-Prisma is an open-source research workspace: a Markdown vault of notes and papers that you can search and chat with, kept growing by research streams from Zotero and academic sources.
+Prismarium is an open-source research workspace: a Markdown vault of notes and papers that you can search and chat with, kept growing by research streams from Zotero and academic sources.
 
 **Mission**: To give researchers a workspace they own — their notes, sources and conversations as plain files they own and can take with them — with AI assistance that shows what each claim rests on.
 
@@ -58,8 +58,8 @@ Project Lead
 
 ### Repository Organization
 
-- **prisma** (this repository): the server, the web UI, and the documentation
-- **prisma-desktop**: the Linux desktop app
+- **prismarium-server** (this repository): the server, the web UI, and the documentation
+- **prismarium-desktop**: the Linux desktop app
 
 ## Roles and Responsibilities
 

@@ -9,9 +9,9 @@ silently degrades a source to the ONE_STAR default quality
 class of bug the semanticscholar/semantic_scholar naming mismatch was
 (fixed 2026-07-29)."""
 
-from prisma.integrations.sources import build_sources
-from prisma.storage.models.source_quality import SOURCE_REGISTRY, SourceQuality, get_source_quality
-from prisma.utils.config import SearchConfig
+from prismarium.integrations.sources import build_sources
+from prismarium.storage.models.source_quality import SOURCE_REGISTRY, SourceQuality, get_source_quality
+from prismarium.utils.config import SearchConfig
 
 
 def test_every_built_source_name_matches_its_registry_key():

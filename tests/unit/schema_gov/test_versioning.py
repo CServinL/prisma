@@ -1,8 +1,8 @@
-"""Unit tests for VersionedModel -- standalone, no prisma-domain models
+"""Unit tests for VersionedModel -- standalone, no prismarium-domain models
 involved (schema_gov must not depend on them)."""
 import pytest
 
-from prisma.schema_gov import VersionedModel
+from prismarium.schema_gov import VersionedModel
 
 
 class Widget(VersionedModel):

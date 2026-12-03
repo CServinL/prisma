@@ -1,5 +1,5 @@
 [project]
-name = "prisma"
+name = "prismarium"
 dynamic = ["version"]
 description = "Research workspace: a Markdown vault with grounded chat, a knowledge graph and Zotero-fed research streams"
 authors = [
@@ -41,11 +41,11 @@ dev = [
 ]
 
 [project.scripts]
-prisma = "prisma.cli.prisma_cli:cli"
+prismarium = "prismarium.cli.prismarium_cli:cli"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["prisma*"]
+include = ["prismarium*"]
 
 [tool.setuptools.dynamic]
 version = {file = "VERSION"}

@@ -7,13 +7,13 @@ restart.
 """
 from fastapi.testclient import TestClient
 
-from prisma.server.app import app
+from prismarium.server.app import app
 
 client = TestClient(app, client=("127.0.0.1", 12345))
 
 
 def test_get_chat_user_prompt_returns_current_content(monkeypatch):
-    from prisma.server import app as app_module
+    from prismarium.server import app as app_module
 
     monkeypatch.setattr(app_module, "load_user_prompt", lambda: "Always cite page numbers when quoting a PDF.")
 
@@ -24,7 +24,7 @@ def test_get_chat_user_prompt_returns_current_content(monkeypatch):
 
 
 def test_put_chat_user_prompt_saves_and_reloads(monkeypatch):
-    from prisma.server import app as app_module
+    from prismarium.server import app as app_module
 
     saved = {}
     monkeypatch.setattr(app_module, "save_user_prompt", lambda content: saved.setdefault("content", content))

@@ -9,10 +9,10 @@ from pathlib import Path
 import sys
 from unittest.mock import patch
 
-# Add prisma to path
+# Add prismarium to path
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
-from prisma.utils.config import ConfigLoader, PrismaConfig, ZoteroConfig, LLMConfig
+from prismarium.utils.config import ConfigLoader, PrismariumConfig, ZoteroConfig, LLMConfig
 from pydantic import ValidationError
 
 
@@ -39,21 +39,21 @@ library_id = "12345"
     def test_default_config_loading(self):
         """Test that default configuration loads when no config file exists."""
         # Create ConfigLoader without any config file. Also patches Path.exists
-        # to False (not just PRISMA_CONFIG to a nonexistent path) — otherwise
+        # to False (not just PRISMARIUM_CONFIG to a nonexistent path) — otherwise
         # _get_config_path()'s fallback to default_locations (which includes
-        # the real ~/.config/prisma/config.toml) would pick up whatever real
+        # the real ~/.config/prismarium/config.toml) would pick up whatever real
         # config the machine running this test happens to have, defeating the
         # "no config file" isolation this test is actually after. Same
         # pattern as test_zotero_credentials_check below.
         with tempfile.TemporaryDirectory() as temp_dir, \
-                patch('prisma.utils.config.Path.exists', return_value=False):
-            old_env = os.environ.get('PRISMA_CONFIG')
-            os.environ['PRISMA_CONFIG'] = str(Path(temp_dir) / 'nonexistent.toml')
+                patch('prismarium.utils.config.Path.exists', return_value=False):
+            old_env = os.environ.get('PRISMARIUM_CONFIG')
+            os.environ['PRISMARIUM_CONFIG'] = str(Path(temp_dir) / 'nonexistent.toml')
 
             config_loader = ConfigLoader()
 
             # Should have defaults and be Pydantic model
-            self.assertIsInstance(config_loader.config, PrismaConfig)
+            self.assertIsInstance(config_loader.config, PrismariumConfig)
             self.assertEqual(config_loader.config.llm.provider, 'ollama')
             self.assertIsInstance(config_loader.config.llm.model, str)
             self.assertTrue(len(config_loader.config.llm.model) > 0)
@@ -61,9 +61,9 @@ library_id = "12345"
 
             # Restore environment
             if old_env:
-                os.environ['PRISMA_CONFIG'] = old_env
-            elif 'PRISMA_CONFIG' in os.environ:
-                del os.environ['PRISMA_CONFIG']
+                os.environ['PRISMARIUM_CONFIG'] = old_env
+            elif 'PRISMARIUM_CONFIG' in os.environ:
+                del os.environ['PRISMARIUM_CONFIG']
     
     def test_config_file_loading(self):
         """Test loading configuration from TOML file."""
@@ -72,13 +72,13 @@ library_id = "12345"
             config_path = f.name
         
         try:
-            old_env = os.environ.get('PRISMA_CONFIG')
-            os.environ['PRISMA_CONFIG'] = config_path
+            old_env = os.environ.get('PRISMARIUM_CONFIG')
+            os.environ['PRISMARIUM_CONFIG'] = config_path
             
             config_loader = ConfigLoader()
             
             # Should have merged config with Pydantic validation
-            self.assertIsInstance(config_loader.config, PrismaConfig)
+            self.assertIsInstance(config_loader.config, PrismariumConfig)
             self.assertEqual(config_loader.config.llm.model, 'test-model')
             self.assertEqual(config_loader.config.llm.host, 'localhost:11434')
             self.assertEqual(config_loader.config.search.default_limit, 5)
@@ -93,23 +93,23 @@ library_id = "12345"
         finally:
             os.unlink(config_path)
             if old_env:
-                os.environ['PRISMA_CONFIG'] = old_env
-            elif 'PRISMA_CONFIG' in os.environ:
-                del os.environ['PRISMA_CONFIG']
+                os.environ['PRISMARIUM_CONFIG'] = old_env
+            elif 'PRISMARIUM_CONFIG' in os.environ:
+                del os.environ['PRISMARIUM_CONFIG']
 
-    def test_get_vault_root_defaults_to_home_prisma_vault(self):
+    def test_get_vault_root_defaults_to_home_prismarium_vault(self):
         with tempfile.TemporaryDirectory() as temp_dir, \
-             patch('prisma.utils.config.Path.exists', return_value=False):
-            old_env = os.environ.get('PRISMA_CONFIG')
-            os.environ['PRISMA_CONFIG'] = str(Path(temp_dir) / 'nonexistent.toml')
+             patch('prismarium.utils.config.Path.exists', return_value=False):
+            old_env = os.environ.get('PRISMARIUM_CONFIG')
+            os.environ['PRISMARIUM_CONFIG'] = str(Path(temp_dir) / 'nonexistent.toml')
             try:
                 loader = ConfigLoader()
-                self.assertEqual(loader.get_vault_root(), Path.home() / "prisma-vault")
+                self.assertEqual(loader.get_vault_root(), Path.home() / "prismarium-vault")
             finally:
                 if old_env:
-                    os.environ['PRISMA_CONFIG'] = old_env
-                elif 'PRISMA_CONFIG' in os.environ:
-                    del os.environ['PRISMA_CONFIG']
+                    os.environ['PRISMARIUM_CONFIG'] = old_env
+                elif 'PRISMARIUM_CONFIG' in os.environ:
+                    del os.environ['PRISMARIUM_CONFIG']
 
     def test_get_vault_root_and_kg_config_from_file(self):
         # vault_root and kg: previously had no Pydantic model at all --
@@ -128,8 +128,8 @@ index_extensions = ["md", ".yaml"]
 """)
             config_path = f.name
         try:
-            old_env = os.environ.get('PRISMA_CONFIG')
-            os.environ['PRISMA_CONFIG'] = config_path
+            old_env = os.environ.get('PRISMARIUM_CONFIG')
+            os.environ['PRISMARIUM_CONFIG'] = config_path
             loader = ConfigLoader()
             self.assertEqual(loader.get_vault_root(), (Path.home() / "custom-vault").resolve())
             kg = loader.get_kg_config()
@@ -141,33 +141,33 @@ index_extensions = ["md", ".yaml"]
         finally:
             os.unlink(config_path)
             if old_env:
-                os.environ['PRISMA_CONFIG'] = old_env
-            elif 'PRISMA_CONFIG' in os.environ:
-                del os.environ['PRISMA_CONFIG']
+                os.environ['PRISMARIUM_CONFIG'] = old_env
+            elif 'PRISMARIUM_CONFIG' in os.environ:
+                del os.environ['PRISMARIUM_CONFIG']
 
     def test_config_path_constructor_arg_overrides_env_var(self):
         # The CLI's --config flag needs to point ConfigLoader at a specific
-        # file without the side effect of mutating PRISMA_CONFIG globally.
+        # file without the side effect of mutating PRISMARIUM_CONFIG globally.
         with tempfile.NamedTemporaryFile(mode='w', suffix='.toml', delete=False) as f:
             f.write('vault_root = "/explicit-path-vault"\n')
             explicit_path = f.name
         try:
-            old_env = os.environ.get('PRISMA_CONFIG')
-            os.environ['PRISMA_CONFIG'] = "/should-be-ignored.toml"
+            old_env = os.environ.get('PRISMARIUM_CONFIG')
+            os.environ['PRISMARIUM_CONFIG'] = "/should-be-ignored.toml"
             loader = ConfigLoader(config_path=explicit_path)
             self.assertEqual(loader.get_vault_root(), Path("/explicit-path-vault"))
         finally:
             os.unlink(explicit_path)
             if old_env:
-                os.environ['PRISMA_CONFIG'] = old_env
-            elif 'PRISMA_CONFIG' in os.environ:
-                del os.environ['PRISMA_CONFIG']
+                os.environ['PRISMARIUM_CONFIG'] = old_env
+            elif 'PRISMARIUM_CONFIG' in os.environ:
+                del os.environ['PRISMARIUM_CONFIG']
 
     def test_get_method_with_dot_notation(self):
         """Test the get method with dot notation for backward compatibility."""
-        # Isolated from whatever real ~/.config/prisma/config.toml exists on
+        # Isolated from whatever real ~/.config/prismarium/config.toml exists on
         # the machine running this test — see test_default_config_loading.
-        with patch('prisma.utils.config.Path.exists', return_value=False):
+        with patch('prismarium.utils.config.Path.exists', return_value=False):
             config_loader = ConfigLoader()
 
             # Test existing key
@@ -180,9 +180,9 @@ index_extensions = ["md", ".yaml"]
 
     def test_llm_config_helper(self):
         """Test LLM configuration helper method."""
-        # Isolated from whatever real ~/.config/prisma/config.toml exists on
+        # Isolated from whatever real ~/.config/prismarium/config.toml exists on
         # the machine running this test — see test_default_config_loading.
-        with patch('prisma.utils.config.Path.exists', return_value=False):
+        with patch('prismarium.utils.config.Path.exists', return_value=False):
             config_loader = ConfigLoader()
             llm_config = config_loader.get_llm_config()
 
@@ -242,12 +242,12 @@ index_extensions = ["md", ".yaml"]
         """Test that Pydantic validation catches invalid configurations."""
         # Test invalid output format
         with self.assertRaises(ValidationError):
-            from prisma.utils.config import OutputConfig
+            from prismarium.utils.config import OutputConfig
             OutputConfig(format='invalid_format', directory='outputs')
         
         # Test invalid library type  
         with self.assertRaises(ValidationError):
-            from prisma.utils.config import ZoteroConfig
+            from prismarium.utils.config import ZoteroConfig
             ZoteroConfig(
                 enabled=True,
                 api_key="test",
@@ -259,11 +259,11 @@ index_extensions = ["md", ".yaml"]
         
         # Test invalid search limit
         with self.assertRaises(ValidationError):
-            from prisma.utils.config import SearchConfig
+            from prismarium.utils.config import SearchConfig
             SearchConfig(default_limit=-1)
 
     def test_search_config_accepts_real_discovery_sources(self):
-        from prisma.utils.config import SearchConfig
+        from prismarium.utils.config import SearchConfig
         cfg = SearchConfig(sources=['arxiv', 'pubmed', 'ieee_xplore'])
         self.assertEqual(cfg.sources, ['arxiv', 'pubmed', 'ieee_xplore'])
 
@@ -271,7 +271,7 @@ index_extensions = ["md", ".yaml"]
         # zotero isn't a discovery Source (not in build_sources()'s keys) --
         # it's the bookmark layer, explicitly handled as a no-op in
         # SearchAgent.search()'s dispatch. Must stay valid regardless.
-        from prisma.utils.config import SearchConfig
+        from prismarium.utils.config import SearchConfig
         cfg = SearchConfig(sources=['arxiv', 'zotero'])
         self.assertIn('zotero', cfg.sources)
 
@@ -279,19 +279,19 @@ index_extensions = ["md", ".yaml"]
         # google_scholar has no source module and no special-case handling
         # anywhere -- previously accepted then silently no-op'd via
         # SearchAgent's "not yet implemented" warning branch.
-        from prisma.utils.config import SearchConfig
+        from prismarium.utils.config import SearchConfig
         with self.assertRaises(ValidationError):
             SearchConfig(sources=['google_scholar'])
 
     def test_search_config_rejects_unknown_source(self):
-        from prisma.utils.config import SearchConfig
+        from prismarium.utils.config import SearchConfig
         with self.assertRaises(ValidationError):
             SearchConfig(sources=['not-a-real-source'])
 
     def test_zotero_credentials_check(self):
         """Test Zotero credentials validation."""
         # Test with a clean config loader (no config file)
-        with patch('prisma.utils.config.Path.exists', return_value=False):
+        with patch('prismarium.utils.config.Path.exists', return_value=False):
             config_loader = ConfigLoader()
             
             # Default config should not have credentials
@@ -324,7 +324,7 @@ index_extensions = ["md", ".yaml"]
         # A misconfigured api_key_env must degrade to "no credentials",
         # not crash the caller -- has_zotero_credentials() is a plain bool
         # check used in several places with no exception handling of its own.
-        with patch('prisma.utils.config.Path.exists', return_value=False):
+        with patch('prismarium.utils.config.Path.exists', return_value=False):
             config_loader = ConfigLoader()
         config_loader.config.sources.zotero.enabled = True
         config_loader.config.sources.zotero.library_id = '12345'
@@ -349,7 +349,7 @@ index_extensions = ["md", ".yaml"]
             cfg.resolve_library_id()
 
     def test_has_zotero_credentials_false_when_library_id_env_missing(self):
-        with patch('prisma.utils.config.Path.exists', return_value=False):
+        with patch('prismarium.utils.config.Path.exists', return_value=False):
             config_loader = ConfigLoader()
         config_loader.config.sources.zotero.enabled = True
         config_loader.config.sources.zotero.api_key = 'test_key'

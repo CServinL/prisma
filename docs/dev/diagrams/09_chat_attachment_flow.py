@@ -1,4 +1,4 @@
-"""prisma — chat attachment upload/promote flow (sequence diagram).
+"""prismarium — chat attachment upload/promote flow (sequence diagram).
 
 Run: .venv/bin/python docs/dev/diagrams/09_chat_attachment_flow.py
 
@@ -20,7 +20,7 @@ from sysatlas import SequenceMap
 
 OUT = Path(__file__).with_suffix(".html")
 
-m = SequenceMap(title="prisma — chat attachment upload -> promote flow")
+m = SequenceMap(title="prismarium — chat attachment upload -> promote flow")
 
 m.actor("user",   kind="actor",    label="User")
 m.actor("ui",     kind="boundary", label="+page.svelte")

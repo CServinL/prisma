@@ -1,6 +1,6 @@
 """Unit tests for app.py's POST /review route -- specifically that
 include_authors (ADR-less, roadmap Phase 5) actually reaches
-PrismaCoordinator.run_review()'s config dict. Previously this field
+PrismariumCoordinator.run_review()'s config dict. Previously this field
 existed on ReviewRequest's sibling `include_authors` review_config key but
 was hardcoded to False -- nothing threaded the request field through.
 """
@@ -8,8 +8,8 @@ from unittest.mock import MagicMock
 
 from fastapi.testclient import TestClient
 
-from prisma.server.app import app
-from prisma.storage.models.agent_models import CoordinatorResult, PipelineMetadata
+from prismarium.server.app import app
+from prismarium.storage.models.agent_models import CoordinatorResult, PipelineMetadata
 
 client = TestClient(app, client=("127.0.0.1", 12345))
 
@@ -22,11 +22,11 @@ def _coordinator_result() -> CoordinatorResult:
 
 
 def test_review_route_threads_include_authors_true_into_review_config(monkeypatch):
-    from prisma.server import app as app_module
+    from prismarium.server import app as app_module
 
     coordinator = MagicMock()
     coordinator.run_review.return_value = _coordinator_result()
-    monkeypatch.setattr(app_module, "PrismaCoordinator", lambda: coordinator)
+    monkeypatch.setattr(app_module, "PrismariumCoordinator", lambda: coordinator)
 
     r = client.post("/review", json={"topic": "quantum computing", "include_authors": True})
     assert r.status_code == 202
@@ -46,11 +46,11 @@ def test_review_route_threads_include_authors_true_into_review_config(monkeypatc
 
 
 def test_review_route_include_authors_defaults_to_false(monkeypatch):
-    from prisma.server import app as app_module
+    from prismarium.server import app as app_module
 
     coordinator = MagicMock()
     coordinator.run_review.return_value = _coordinator_result()
-    monkeypatch.setattr(app_module, "PrismaCoordinator", lambda: coordinator)
+    monkeypatch.setattr(app_module, "PrismariumCoordinator", lambda: coordinator)
 
     r = client.post("/review", json={"topic": "quantum computing"})
     job_id = r.json()["job_id"]

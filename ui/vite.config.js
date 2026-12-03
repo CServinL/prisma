@@ -58,15 +58,15 @@ export default defineConfig({
         // this plugin's precache scan, so there's never a real artifact to
         // bind an offline-navigation route to (produces a runtime
         // "non-precached-url" error regardless of the URL configured). Also
-        // of no real value here: Prisma requires a live local/LAN server to
+        // of no real value here: Prismarium requires a live local/LAN server to
         // do anything, so a cached shell with no backend isn't a capability
         // worth having. Online navigation is unaffected — the browser just
         // fetches fresh HTML normally.
         navigateFallback: undefined,
       },
       manifest: {
-        name: "Prisma",
-        short_name: "Prisma",
+        name: "Prismarium",
+        short_name: "Prismarium",
         description: "Research workspace with semantic search over your papers and notes",
         theme_color: "#1a1a2e",
         background_color: "#1a1a2e",
@@ -84,14 +84,14 @@ export default defineConfig({
             sizes: "1280x800",
             type: "image/png",
             form_factor: "wide",
-            label: "Prisma vault dashboard on desktop",
+            label: "Prismarium vault dashboard on desktop",
           },
           {
             src: "/app/screenshots/mobile-narrow.png",
             sizes: "390x844",
             type: "image/png",
             form_factor: "narrow",
-            label: "Prisma vault dashboard on mobile",
+            label: "Prismarium vault dashboard on mobile",
           },
         ],
       },

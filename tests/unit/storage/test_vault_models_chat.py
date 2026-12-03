@@ -3,8 +3,8 @@ the pure-JSON .sess format, node types, versioning (schema_gov.VersionedModel),
 the 2026-08-04 alternates decision, and the v1->v2 migration."""
 from pathlib import Path
 
-from prisma.schema_gov import ContentFormat, RichContent
-from prisma.storage.models.vault_models import (
+from prismarium.schema_gov import ContentFormat, RichContent
+from prismarium.storage.models.vault_models import (
     CHAT_SCHEMA_VERSION, AssetMediaNode, Chat, ChatRole, CitedClaimNode, InferenceNode,
     InlineMediaNode, MediaKind, NodeType, Qualifier, ThinkingNode, ToolCallNode, TurnNode,
     WarrantNode,

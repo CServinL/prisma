@@ -1,4 +1,4 @@
-"""prisma — vault data model (ER diagram).
+"""prismarium — vault data model (ER diagram).
 
 Run: .venv/bin/python docs/dev/diagrams/04_vault_data_model.py
 
@@ -10,7 +10,7 @@ from sysatlas import ERMap
 
 OUT = Path(__file__).with_suffix(".html")
 
-m = ERMap(title="prisma — vault data model")
+m = ERMap(title="prismarium — vault data model")
 
 # Entities
 m.entity("VaultNote",   label="Note")

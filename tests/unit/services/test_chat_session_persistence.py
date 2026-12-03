@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from prisma.schema_gov import RichContent
-from prisma.services.vault import load_chat_session, save_chat_session
-from prisma.storage.models.vault_models import CHAT_SCHEMA_VERSION, Chat, ChatRole, TurnNode
+from prismarium.schema_gov import RichContent
+from prismarium.services.vault import load_chat_session, save_chat_session
+from prismarium.storage.models.vault_models import CHAT_SCHEMA_VERSION, Chat, ChatRole, TurnNode
 
 
 @pytest.fixture

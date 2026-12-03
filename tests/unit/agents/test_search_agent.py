@@ -7,11 +7,11 @@ from unittest.mock import patch, MagicMock
 import sys
 from pathlib import Path
 
-# Add prisma to path
+# Add prismarium to path
 sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
 
-from prisma.agents.search_agent import SearchAgent
-from prisma.storage.models.agent_models import SearchResult, PaperMetadata
+from prismarium.agents.search_agent import SearchAgent
+from prismarium.storage.models.agent_models import SearchResult, PaperMetadata
 
 
 class TestSearchAgent(unittest.TestCase):
@@ -26,7 +26,7 @@ class TestSearchAgent(unittest.TestCase):
         expected = {"arxiv", "semanticscholar", "openlibrary", "googlebooks", "pubmed", "ieee_xplore"}
         self.assertEqual(self.search_agent.available_sources, expected)
 
-    @patch('prisma.integrations.sources.arxiv.requests.get')
+    @patch('prismarium.integrations.sources.arxiv.requests.get')
     def test_search_success(self, mock_get):
         """Test successful search operation."""
         # Mock response

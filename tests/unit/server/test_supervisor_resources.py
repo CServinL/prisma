@@ -1,4 +1,4 @@
-"""Unit tests for prisma.server.supervisor.ResourceManager.
+"""Unit tests for prismarium.server.supervisor.ResourceManager.
 
 Covers the compute-pool lease model: capacity limiting, release paths
 (explicit, by-worker on restart, and the PID/timeout-based reaper), and
@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 from unittest.mock import patch
 
-from prisma.server.supervisor import (
+from prismarium.server.supervisor import (
     ResourceManager,
     _check_pool_vram_fit,
     _load_compute_pools,
@@ -149,7 +149,7 @@ def test_model_affinity_denies_a_different_model_while_busy():
     pid = os.getpid()
 
     rm.acquire("api", pid, model="qwen2.5:7b")
-    r2, rid2 = rm.acquire("api", pid, model="prisma-kg:7b")
+    r2, rid2 = rm.acquire("api", pid, model="prismarium-kg:7b")
 
     assert r2 is None and rid2 is None
 
@@ -161,9 +161,9 @@ def test_model_affinity_allows_switch_once_pool_drains():
     resource, request_id = rm.acquire("api", pid, model="qwen2.5:7b")
     rm.release(resource, request_id)
 
-    r2, rid2 = rm.acquire("api", pid, model="prisma-kg:7b")
+    r2, rid2 = rm.acquire("api", pid, model="prismarium-kg:7b")
     assert r2 == "local-ollama" and rid2 is not None
-    assert rm.status()["local-ollama"]["active_model"] == "prisma-kg:7b"
+    assert rm.status()["local-ollama"]["active_model"] == "prismarium-kg:7b"
 
 
 def test_model_affinity_reaper_clears_active_model_when_lease_dies():
@@ -174,13 +174,13 @@ def test_model_affinity_reaper_clears_active_model_when_lease_dies():
     rm.reap()
 
     assert rm.status()["local-ollama"]["active_model"] is None
-    r2, rid2 = rm.acquire("api", os.getpid(), model="prisma-kg:7b")
+    r2, rid2 = rm.acquire("api", os.getpid(), model="prismarium-kg:7b")
     assert r2 == "local-ollama" and rid2 is not None
 
 
 def test_load_compute_pools_reads_model_affinity_flag(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    cfg_dir = tmp_path / ".config" / "prisma"
+    cfg_dir = tmp_path / ".config" / "prismarium"
     cfg_dir.mkdir(parents=True)
     (cfg_dir / "config.toml").write_text(
         '[[compute_pools]]\n'
@@ -213,7 +213,7 @@ def test_load_compute_pools_defaults_when_config_missing(tmp_path, monkeypatch):
 
 def test_load_compute_pools_model_affinity_defaults_true_unless_disabled(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    cfg_dir = tmp_path / ".config" / "prisma"
+    cfg_dir = tmp_path / ".config" / "prismarium"
     cfg_dir.mkdir(parents=True)
     (cfg_dir / "config.toml").write_text(
         '[[compute_pools]]\n'
@@ -233,7 +233,7 @@ def test_load_compute_pools_model_affinity_defaults_true_unless_disabled(tmp_pat
 
 def test_load_compute_pools_type_field_is_authoritative_over_model_affinity(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    cfg_dir = tmp_path / ".config" / "prisma"
+    cfg_dir = tmp_path / ".config" / "prismarium"
     cfg_dir.mkdir(parents=True)
     (cfg_dir / "config.toml").write_text(
         '[[compute_pools]]\n'
@@ -243,10 +243,10 @@ def test_load_compute_pools_type_field_is_authoritative_over_model_affinity(tmp_
         "max_concurrent = 3\n"
         "\n"
         '[[compute_pools.models]]\n'
-        'name = "prisma-kg:7b"\n'
+        'name = "prismarium-kg:7b"\n'
         "\n"
         '[[compute_pools.models]]\n'
-        'name = "prisma-chat:7b"\n'
+        'name = "prismarium-chat:7b"\n'
         "\n"
         '[[compute_pools]]\n'
         'name = "cloud_api"\n'
@@ -263,29 +263,29 @@ def test_load_compute_pools_type_field_is_authoritative_over_model_affinity(tmp_
     assert capacity == {"local-ollama": 3, "cloud_api": 8}
     assert affinity == {"local-ollama"}
     assert pool_models == {
-        "local-ollama": {"prisma-kg:7b", "prisma-chat:7b"},
+        "local-ollama": {"prismarium-kg:7b", "prismarium-chat:7b"},
         "cloud_api": {"anthropic/claude-3.5-sonnet"},
     }
 
 
 # _read_raw_config's precedence mirrors ConfigLoader._get_config_path
-# (prisma/utils/config.py) exactly: $PRISMA_CONFIG, then
-# ~/.config/prisma/config.toml, then ./config.toml, then ./prisma-config.toml.
+# (prismarium/utils/config.py) exactly: $PRISMARIUM_CONFIG, then
+# ~/.config/prismarium/config.toml, then ./config.toml, then ./prismarium-config.toml.
 # These tests pin that order down at this (stdlib-only) side too.
 
 def test_read_raw_config_returns_empty_dict_when_nothing_found(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.delenv("PRISMA_CONFIG", raising=False)
-    monkeypatch.chdir(tmp_path)  # no ./config.toml or ./prisma-config.toml here either
+    monkeypatch.delenv("PRISMARIUM_CONFIG", raising=False)
+    monkeypatch.chdir(tmp_path)  # no ./config.toml or ./prismarium-config.toml here either
 
     assert _read_raw_config() == {}
 
 
 def test_read_raw_config_finds_home_config(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.delenv("PRISMA_CONFIG", raising=False)
+    monkeypatch.delenv("PRISMARIUM_CONFIG", raising=False)
     monkeypatch.chdir(tmp_path)
-    cfg_dir = tmp_path / ".config" / "prisma"
+    cfg_dir = tmp_path / ".config" / "prismarium"
     cfg_dir.mkdir(parents=True)
     (cfg_dir / "config.toml").write_text('vault_root = "/home-config-vault"\n')
 
@@ -295,39 +295,39 @@ def test_read_raw_config_finds_home_config(tmp_path, monkeypatch):
 def test_read_raw_config_env_var_wins_over_home_config(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.chdir(tmp_path)
-    cfg_dir = tmp_path / ".config" / "prisma"
+    cfg_dir = tmp_path / ".config" / "prismarium"
     cfg_dir.mkdir(parents=True)
     (cfg_dir / "config.toml").write_text('vault_root = "/home-config-vault"\n')
     env_cfg = tmp_path / "custom.toml"
     env_cfg.write_text('vault_root = "/env-config-vault"\n')
-    monkeypatch.setenv("PRISMA_CONFIG", str(env_cfg))
+    monkeypatch.setenv("PRISMARIUM_CONFIG", str(env_cfg))
 
     assert _read_raw_config() == {"vault_root": "/env-config-vault"}
 
 
 def test_read_raw_config_falls_back_to_cwd_config_toml(tmp_path, monkeypatch):
-    monkeypatch.setattr(Path, "home", lambda: tmp_path)  # no ~/.config/prisma/config.toml
-    monkeypatch.delenv("PRISMA_CONFIG", raising=False)
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)  # no ~/.config/prismarium/config.toml
+    monkeypatch.delenv("PRISMARIUM_CONFIG", raising=False)
     monkeypatch.chdir(tmp_path)
     (tmp_path / "config.toml").write_text('vault_root = "/cwd-config-vault"\n')
 
     assert _read_raw_config() == {"vault_root": "/cwd-config-vault"}
 
 
-def test_read_raw_config_falls_back_to_cwd_prisma_config_toml(tmp_path, monkeypatch):
+def test_read_raw_config_falls_back_to_cwd_prismarium_config_toml(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.delenv("PRISMA_CONFIG", raising=False)
+    monkeypatch.delenv("PRISMARIUM_CONFIG", raising=False)
     monkeypatch.chdir(tmp_path)
-    (tmp_path / "prisma-config.toml").write_text('vault_root = "/cwd-prisma-config-vault"\n')
+    (tmp_path / "prismarium-config.toml").write_text('vault_root = "/cwd-prismarium-config-vault"\n')
 
-    assert _read_raw_config() == {"vault_root": "/cwd-prisma-config-vault"}
+    assert _read_raw_config() == {"vault_root": "/cwd-prismarium-config-vault"}
 
 
 def test_resolve_vault_root_reads_from_config(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.delenv("PRISMA_CONFIG", raising=False)
+    monkeypatch.delenv("PRISMARIUM_CONFIG", raising=False)
     monkeypatch.chdir(tmp_path)
-    cfg_dir = tmp_path / ".config" / "prisma"
+    cfg_dir = tmp_path / ".config" / "prismarium"
     cfg_dir.mkdir(parents=True)
     (cfg_dir / "config.toml").write_text(f'vault_root = "{tmp_path / "my-vault"}"\n')
 
@@ -336,17 +336,17 @@ def test_resolve_vault_root_reads_from_config(tmp_path, monkeypatch):
 
 def test_resolve_vault_root_defaults_when_config_missing(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.delenv("PRISMA_CONFIG", raising=False)
+    monkeypatch.delenv("PRISMARIUM_CONFIG", raising=False)
     monkeypatch.chdir(tmp_path)
 
-    assert _resolve_vault_root() == tmp_path / "prisma-vault"
+    assert _resolve_vault_root() == tmp_path / "prismarium-vault"
 
 
 def test_ollama_base_url_reads_llm_host_from_config(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.delenv("PRISMA_CONFIG", raising=False)
+    monkeypatch.delenv("PRISMARIUM_CONFIG", raising=False)
     monkeypatch.chdir(tmp_path)
-    cfg_dir = tmp_path / ".config" / "prisma"
+    cfg_dir = tmp_path / ".config" / "prismarium"
     cfg_dir.mkdir(parents=True)
     (cfg_dir / "config.toml").write_text('[llm]\nhost = "gpu-box:11434"\n')
 
@@ -355,7 +355,7 @@ def test_ollama_base_url_reads_llm_host_from_config(tmp_path, monkeypatch):
 
 def test_ollama_base_url_defaults_when_config_missing(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.delenv("PRISMA_CONFIG", raising=False)
+    monkeypatch.delenv("PRISMARIUM_CONFIG", raising=False)
     monkeypatch.chdir(tmp_path)
 
     assert _ollama_base_url() == "http://localhost:11434"
@@ -379,7 +379,7 @@ def test_stats_count_model_busy_denials_separately_from_capacity():
     pid = os.getpid()
 
     rm.acquire("api", pid, model="qwen2.5:7b")               # granted
-    rm.acquire("api", pid, model="prisma-kg:7b")      # denied — different model, pool has room
+    rm.acquire("api", pid, model="prismarium-kg:7b")      # denied — different model, pool has room
 
     stats = rm.status()["local-ollama"]["stats"]
     assert stats["granted"] == 1
@@ -403,7 +403,7 @@ def test_pools_without_model_affinity_ignore_model_identity():
     pid = os.getpid()
 
     r1, _ = rm.acquire("api", pid, model="qwen2.5:7b")
-    r2, _ = rm.acquire("api", pid, model="prisma-kg:7b")
+    r2, _ = rm.acquire("api", pid, model="prismarium-kg:7b")
 
     assert r1 == "remote-ollama" and r2 == "remote-ollama"
     assert rm.status()["remote-ollama"]["active_model"] is None
@@ -416,14 +416,14 @@ def test_acquire_auto_routes_by_declared_model():
         {"local-ollama": 3, "cloud_api": 8},
         model_affinity={"local-ollama"},
         pool_models={
-            "local-ollama": {"prisma-kg:7b", "prisma-chat:7b"},
+            "local-ollama": {"prismarium-kg:7b", "prismarium-chat:7b"},
             "cloud_api": {"anthropic/claude-3.5-sonnet"},
         },
     )
     pid = os.getpid()
 
     r1, _ = rm.acquire("api", pid, model="anthropic/claude-3.5-sonnet")
-    r2, _ = rm.acquire("kg", pid, model="prisma-kg:7b")
+    r2, _ = rm.acquire("kg", pid, model="prismarium-kg:7b")
 
     assert r1 == "cloud_api"
     assert r2 == "local-ollama"
@@ -437,25 +437,25 @@ def test_acquire_cloud_model_never_lands_in_gpu_pool_even_when_gpu_pool_idle():
         {"local-ollama": 3, "cloud_api": 8},
         model_affinity={"local-ollama"},
         pool_models={
-            "local-ollama": {"prisma-kg:7b"},
+            "local-ollama": {"prismarium-kg:7b"},
             "cloud_api": {"anthropic/claude-3.5-sonnet"},
         },
     )
     pid = os.getpid()
 
     rm.acquire("api", pid, model="anthropic/claude-3.5-sonnet")
-    r2, _ = rm.acquire("kg", pid, model="prisma-kg:7b")
+    r2, _ = rm.acquire("kg", pid, model="prismarium-kg:7b")
 
     # The cloud call never touched local-ollama at all — its active_model
     # reflects only the legitimate local kg call, never the cloud model name.
-    assert rm.status()["local-ollama"]["active_model"] == "prisma-kg:7b"
+    assert rm.status()["local-ollama"]["active_model"] == "prismarium-kg:7b"
     assert r2 == "local-ollama"  # not denied
 
 
 def test_acquire_falls_back_to_untyped_pool_when_model_not_declared_anywhere():
     rm = ResourceManager(
         {"local-ollama": 3, "misc": 2},
-        pool_models={"local-ollama": {"prisma-kg:7b"}, "misc": set()},
+        pool_models={"local-ollama": {"prismarium-kg:7b"}, "misc": set()},
     )
     pid = os.getpid()
 
@@ -478,11 +478,11 @@ def test_acquire_falls_back_to_any_pool_when_no_pool_models_configured_at_all():
 def test_acquire_explicit_pool_overrides_model_based_auto_routing():
     rm = ResourceManager(
         {"local-ollama": 3, "cloud_api": 8},
-        pool_models={"local-ollama": {"prisma-kg:7b"}, "cloud_api": {"anthropic/claude-3.5-sonnet"}},
+        pool_models={"local-ollama": {"prismarium-kg:7b"}, "cloud_api": {"anthropic/claude-3.5-sonnet"}},
     )
     pid = os.getpid()
 
-    r, _ = rm.acquire("api", pid, pool="cloud_api", model="prisma-kg:7b")
+    r, _ = rm.acquire("api", pid, pool="cloud_api", model="prismarium-kg:7b")
 
     assert r == "cloud_api"  # explicit pool wins even though the model is declared elsewhere
 
@@ -490,17 +490,17 @@ def test_acquire_explicit_pool_overrides_model_based_auto_routing():
 # ── Per-model concurrency within one GPU pool ─────────────────────────────────
 
 def test_per_model_concurrency_override_caps_below_pool_default():
-    # prisma-kg:7b runs at a much bigger num_ctx than prisma-chat:7b, so it
+    # prismarium-kg:7b runs at a much bigger num_ctx than prismarium-chat:7b, so it
     # gets a tighter concurrency ceiling on the same physical GPU pool.
     rm = ResourceManager(
         {"local-ollama": 3},
         model_affinity={"local-ollama"},
-        model_concurrency={"local-ollama": {"prisma-kg:7b": 1}},
+        model_concurrency={"local-ollama": {"prismarium-kg:7b": 1}},
     )
     pid = os.getpid()
 
-    r1, rid1 = rm.acquire("kg", pid, model="prisma-kg:7b")
-    r2, rid2 = rm.acquire("kg", pid, model="prisma-kg:7b")
+    r1, rid1 = rm.acquire("kg", pid, model="prismarium-kg:7b")
+    r2, rid2 = rm.acquire("kg", pid, model="prismarium-kg:7b")
 
     assert r1 == "local-ollama"
     assert r2 is None  # denied at 1, even though the pool's own max_concurrent is 3
@@ -510,13 +510,13 @@ def test_per_model_concurrency_override_allows_above_default_for_a_different_mod
     rm = ResourceManager(
         {"local-ollama": 1},
         model_affinity={"local-ollama"},
-        model_concurrency={"local-ollama": {"prisma-chat:7b": 3}},
+        model_concurrency={"local-ollama": {"prismarium-chat:7b": 3}},
     )
     pid = os.getpid()
 
-    r1, _ = rm.acquire("api", pid, model="prisma-chat:7b")
-    r2, _ = rm.acquire("api", pid, model="prisma-chat:7b")
-    r3, _ = rm.acquire("api", pid, model="prisma-chat:7b")
+    r1, _ = rm.acquire("api", pid, model="prismarium-chat:7b")
+    r2, _ = rm.acquire("api", pid, model="prismarium-chat:7b")
+    r3, _ = rm.acquire("api", pid, model="prismarium-chat:7b")
 
     assert [r1, r2, r3] == ["local-ollama"] * 3  # all 3 granted despite pool default of 1
 
@@ -525,7 +525,7 @@ def test_model_without_override_falls_back_to_pool_default():
     rm = ResourceManager(
         {"local-ollama": 2},
         model_affinity={"local-ollama"},
-        model_concurrency={"local-ollama": {"prisma-kg:7b": 1}},
+        model_concurrency={"local-ollama": {"prismarium-kg:7b": 1}},
     )
     pid = os.getpid()
 
@@ -555,7 +555,7 @@ def test_non_affinity_pool_ignores_model_concurrency_overrides():
 
 def test_load_compute_pools_parses_per_model_concurrency_overrides(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    cfg_dir = tmp_path / ".config" / "prisma"
+    cfg_dir = tmp_path / ".config" / "prismarium"
     cfg_dir.mkdir(parents=True)
     (cfg_dir / "config.toml").write_text(
         '[[compute_pools]]\n'
@@ -564,11 +564,11 @@ def test_load_compute_pools_parses_per_model_concurrency_overrides(tmp_path, mon
         "max_concurrent = 3\n"
         "\n"
         '[[compute_pools.models]]\n'
-        'name = "prisma-kg:7b"\n'
+        'name = "prismarium-kg:7b"\n'
         "max_concurrent = 1\n"
         "\n"
         '[[compute_pools.models]]\n'
-        'name = "prisma-chat:7b"\n'
+        'name = "prismarium-chat:7b"\n'
         "max_concurrent = 3\n"
         "\n"
         '[[compute_pools.models]]\n'
@@ -577,13 +577,13 @@ def test_load_compute_pools_parses_per_model_concurrency_overrides(tmp_path, mon
 
     capacity, affinity, pool_models, model_concurrency, vram_budget, model_vram, model_background_limit, pool_provider = _load_compute_pools()
 
-    assert pool_models["local-ollama"] == {"prisma-kg:7b", "prisma-chat:7b", "nomic-embed-text"}
-    assert model_concurrency["local-ollama"] == {"prisma-kg:7b": 1, "prisma-chat:7b": 3}
+    assert pool_models["local-ollama"] == {"prismarium-kg:7b", "prismarium-chat:7b", "nomic-embed-text"}
+    assert model_concurrency["local-ollama"] == {"prismarium-kg:7b": 1, "prismarium-chat:7b": 3}
 
 
 def test_load_compute_pools_parses_vram_budget_and_model_vram(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    cfg_dir = tmp_path / ".config" / "prisma"
+    cfg_dir = tmp_path / ".config" / "prismarium"
     cfg_dir.mkdir(parents=True)
     (cfg_dir / "config.toml").write_text(
         '[[compute_pools]]\n'
@@ -622,7 +622,7 @@ def test_acquire_admits_second_model_when_ollama_reports_room():
     )
     pid = os.getpid()
 
-    with patch("prisma.server.supervisor._query_ollama_resident_mb", return_value={"qwen2.5:7b-32k": 7000}):
+    with patch("prismarium.server.supervisor._query_ollama_resident_mb", return_value={"qwen2.5:7b-32k": 7000}):
         r1, rid1 = rm.acquire("kg", pid, model="qwen2.5:7b-32k")  # already resident per the mock
         r2, rid2 = rm.acquire("chroma", pid, model="nomic-embed-text")  # not yet resident, but fits
 
@@ -638,7 +638,7 @@ def test_acquire_denies_second_model_when_over_vram_budget():
     )
     pid = os.getpid()
 
-    with patch("prisma.server.supervisor._query_ollama_resident_mb", return_value={"qwen2.5:7b-32k": 7500}):
+    with patch("prismarium.server.supervisor._query_ollama_resident_mb", return_value={"qwen2.5:7b-32k": 7500}):
         r, rid = rm.acquire("api", pid, model="some-other-model")  # 7500 + 5000 > 8000
 
     assert r is None and rid is None
@@ -653,7 +653,7 @@ def test_acquire_grants_already_resident_model_regardless_of_new_model_cost():
     )
     pid = os.getpid()
 
-    with patch("prisma.server.supervisor._query_ollama_resident_mb", return_value={"qwen2.5:7b-32k": 7500}):
+    with patch("prismarium.server.supervisor._query_ollama_resident_mb", return_value={"qwen2.5:7b-32k": 7500}):
         r, rid = rm.acquire("kg", pid, model="qwen2.5:7b-32k")  # already resident — no budget math needed
 
     assert r == "local-ollama" and rid is not None
@@ -667,7 +667,7 @@ def test_acquire_falls_back_to_strict_affinity_when_ollama_unreachable():
     )
     pid = os.getpid()
 
-    with patch("prisma.server.supervisor._query_ollama_resident_mb", return_value=None):
+    with patch("prismarium.server.supervisor._query_ollama_resident_mb", return_value=None):
         rm.acquire("kg", pid, model="qwen2.5:7b-32k")
         r2, rid2 = rm.acquire("chroma", pid, model="nomic-embed-text")
 
@@ -706,7 +706,7 @@ def test_acquire_per_model_concurrency_still_enforced_on_vram_budget_pool():
     )
     pid = os.getpid()
 
-    with patch("prisma.server.supervisor._query_ollama_resident_mb", return_value={}):
+    with patch("prismarium.server.supervisor._query_ollama_resident_mb", return_value={}):
         r1, rid1 = rm.acquire("kg", pid, model="qwen2.5:7b-32k")
         r2, rid2 = rm.acquire("chat", pid, model="qwen2.5:7b-32k")  # same model, but over its own max_concurrent=1
 
@@ -721,7 +721,7 @@ def test_status_reports_resident_models_and_vram_budget():
     )
     pid = os.getpid()
 
-    with patch("prisma.server.supervisor._query_ollama_resident_mb", return_value={}):
+    with patch("prismarium.server.supervisor._query_ollama_resident_mb", return_value={}):
         rm.acquire("kg", pid, model="qwen2.5:7b-32k")
         rm.acquire("chroma", pid, model="nomic-embed-text")
 
@@ -743,7 +743,7 @@ def test_status_reports_per_model_effective_capacity_not_flat_pool_default():
     )
     pid = os.getpid()
 
-    with patch("prisma.server.supervisor._query_ollama_resident_mb", return_value={}):
+    with patch("prismarium.server.supervisor._query_ollama_resident_mb", return_value={}):
         rm.acquire("kg", pid, model="qwen2.5:7b-32k")
 
     model_capacity = rm.status()["local-ollama"]["model_capacity"]
@@ -861,7 +861,7 @@ def test_no_background_limit_configured_uses_full_concurrency_for_both_tiers():
 
 def test_load_compute_pools_parses_background_max_concurrent(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    cfg_dir = tmp_path / ".config" / "prisma"
+    cfg_dir = tmp_path / ".config" / "prismarium"
     cfg_dir.mkdir(parents=True)
     (cfg_dir / "config.toml").write_text(
         '[[compute_pools]]\n'
@@ -902,7 +902,7 @@ def test_system_info_reports_cpu_count_and_memory():
 
 def test_probe_model_vram_returns_measured_value():
     with patch("urllib.request.urlopen"), \
-         patch("prisma.server.supervisor._query_ollama_resident_mb", return_value={"qwen3:14b-32k": 11900}):
+         patch("prismarium.server.supervisor._query_ollama_resident_mb", return_value={"qwen3:14b-32k": 11900}):
         assert _probe_model_vram("http://localhost:11434", "qwen3:14b-32k") == 11900
 
 
@@ -913,13 +913,13 @@ def test_probe_model_vram_returns_none_when_load_call_fails():
 
 def test_probe_model_vram_returns_none_when_model_not_resident_after_load():
     with patch("urllib.request.urlopen"), \
-         patch("prisma.server.supervisor._query_ollama_resident_mb", return_value={"other-model": 500}):
+         patch("prismarium.server.supervisor._query_ollama_resident_mb", return_value={"other-model": 500}):
         assert _probe_model_vram("http://localhost:11434", "qwen3:14b-32k") is None
 
 
 def test_save_and_load_vram_profiles_roundtrip(tmp_path, monkeypatch):
     profile_path = tmp_path / "model_vram_profiles.json"
-    monkeypatch.setattr("prisma.server.supervisor._model_vram_profile_path", lambda: profile_path)
+    monkeypatch.setattr("prismarium.server.supervisor._model_vram_profile_path", lambda: profile_path)
 
     assert _load_vram_profiles() == {}
     _save_vram_profile("qwen3:14b-32k", 11900)
@@ -935,7 +935,7 @@ def test_note_model_vram_updates_live_resource_manager():
 
 def test_profile_missing_models_skips_configured_and_saved_probes_only_the_rest(tmp_path, monkeypatch):
     profile_path = tmp_path / "model_vram_profiles.json"
-    monkeypatch.setattr("prisma.server.supervisor._model_vram_profile_path", lambda: profile_path)
+    monkeypatch.setattr("prismarium.server.supervisor._model_vram_profile_path", lambda: profile_path)
     _save_vram_profile("already-profiled", 1234)
 
     rm = ResourceManager(
@@ -944,7 +944,7 @@ def test_profile_missing_models_skips_configured_and_saved_probes_only_the_rest(
     )
     pool_models = {"local-ollama": {"already-configured", "already-profiled", "needs-probe"}}
 
-    with patch("prisma.server.supervisor._probe_model_vram", return_value=9000) as probe:
+    with patch("prismarium.server.supervisor._probe_model_vram", return_value=9000) as probe:
         _profile_missing_models(
             rm, pool_models, {"local-ollama": 14000}, {"local-ollama"},
             {"local-ollama": {"already-configured": 5000}}, "http://localhost:11434",
@@ -956,7 +956,7 @@ def test_profile_missing_models_skips_configured_and_saved_probes_only_the_rest(
 
 
 def test_check_pool_vram_fit_flags_pool_over_budget_from_config_alone(tmp_path, monkeypatch):
-    monkeypatch.setattr("prisma.server.supervisor._model_vram_profile_path", lambda: tmp_path / "profiles.json")
+    monkeypatch.setattr("prismarium.server.supervisor._model_vram_profile_path", lambda: tmp_path / "profiles.json")
     pool_models = {"local-ollama": {"qwen2.5:7b-32k", "qwen3:14b-32k", "nomic-embed-text"}}
     model_vram = {"local-ollama": {"qwen2.5:7b-32k": 7500, "qwen3:14b-32k": 11900, "nomic-embed-text": 1000}}
 
@@ -967,7 +967,7 @@ def test_check_pool_vram_fit_flags_pool_over_budget_from_config_alone(tmp_path, 
 
 def test_check_pool_vram_fit_falls_back_to_saved_profile_when_config_missing(tmp_path, monkeypatch):
     profile_path = tmp_path / "profiles.json"
-    monkeypatch.setattr("prisma.server.supervisor._model_vram_profile_path", lambda: profile_path)
+    monkeypatch.setattr("prismarium.server.supervisor._model_vram_profile_path", lambda: profile_path)
     _save_vram_profile("qwen3:14b-32k", 11900)
     pool_models = {"local-ollama": {"qwen2.5:7b-32k", "qwen3:14b-32k"}}
     model_vram = {"local-ollama": {"qwen2.5:7b-32k": 7500}}  # qwen3:14b-32k only has a saved profile
@@ -978,7 +978,7 @@ def test_check_pool_vram_fit_falls_back_to_saved_profile_when_config_missing(tmp
 
 
 def test_check_pool_vram_fit_excludes_unknown_models_from_sum_and_reports_them(tmp_path, monkeypatch):
-    monkeypatch.setattr("prisma.server.supervisor._model_vram_profile_path", lambda: tmp_path / "profiles.json")
+    monkeypatch.setattr("prismarium.server.supervisor._model_vram_profile_path", lambda: tmp_path / "profiles.json")
     pool_models = {"local-ollama": {"qwen2.5:7b-32k", "qwen3:14b-32k", "brand-new-model"}}
     model_vram = {"local-ollama": {"qwen2.5:7b-32k": 7500, "qwen3:14b-32k": 11900}}
 
@@ -989,7 +989,7 @@ def test_check_pool_vram_fit_excludes_unknown_models_from_sum_and_reports_them(t
 
 
 def test_check_pool_vram_fit_returns_empty_when_pool_fits(tmp_path, monkeypatch):
-    monkeypatch.setattr("prisma.server.supervisor._model_vram_profile_path", lambda: tmp_path / "profiles.json")
+    monkeypatch.setattr("prismarium.server.supervisor._model_vram_profile_path", lambda: tmp_path / "profiles.json")
     pool_models = {"local-ollama": {"qwen2.5:7b-32k", "nomic-embed-text"}}
     model_vram = {"local-ollama": {"qwen2.5:7b-32k": 7500, "nomic-embed-text": 1000}}
 
@@ -997,7 +997,7 @@ def test_check_pool_vram_fit_returns_empty_when_pool_fits(tmp_path, monkeypatch)
 
 
 def test_check_pool_vram_fit_skips_pool_without_vram_budget(tmp_path, monkeypatch):
-    monkeypatch.setattr("prisma.server.supervisor._model_vram_profile_path", lambda: tmp_path / "profiles.json")
+    monkeypatch.setattr("prismarium.server.supervisor._model_vram_profile_path", lambda: tmp_path / "profiles.json")
     pool_models = {"local-ollama": {"model-a", "model-b"}}
     model_vram = {"local-ollama": {"model-a": 999999, "model-b": 999999}}
 

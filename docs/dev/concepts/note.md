@@ -16,7 +16,7 @@ Notes are created in `vault/notes/` as `.md` files. They can also carry a compan
 `.md` — an HTML research output produced by docu-craft (e.g. a sysatlas diagram, a Plotly report),
 or (since the v3 chat attachment work, `POST /chats/{slug}/attachments/promote`) a `.jpg`/`.pdf`/
 `.svg`/`.tex`/`.drawio` a user attached to a chat and promoted into the vault. `COMPANION_EXTS`
-(`prisma/services/vault.py`) is the authoritative recognized-extension list; `.jpg`/`.jpeg`/`.tex`/
+(`prismarium/services/vault.py`) is the authoritative recognized-extension list; `.jpg`/`.jpeg`/`.tex`/
 `.drawio` were added to it specifically for that promotion path. `original_ext` (below) is how a
 loaded `Note` reports which one — if any — actually exists.
 

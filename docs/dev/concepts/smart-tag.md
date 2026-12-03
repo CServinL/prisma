@@ -22,7 +22,7 @@ user having to tag manually.
 
 | Category | Examples |
 |---|---|
-| `prisma` | Internal Prisma labels (`prisma-stream`, `prisma-reviewed`) |
+| `prismarium` | Internal Prismarium labels (`prismarium-stream`, `prismarium-reviewed`) |
 | `temporal` | `recent-2024`, `foundational-pre-2010` |
 | `methodology` | `empirical`, `survey`, `theoretical`, `benchmark` |
 | `status` | `to-read`, `in-progress`, `archived` |

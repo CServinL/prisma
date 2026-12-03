@@ -1,5 +1,5 @@
 """
-Tests for the source-aware offline guard in PrismaCoordinator.run_review().
+Tests for the source-aware offline guard in PrismariumCoordinator.run_review().
 
 Rules under test (coordinator.py):
   - If requested sources include any internet source AND is_online is False → fail fast.
@@ -10,7 +10,7 @@ Rules under test (coordinator.py):
 import unittest
 from unittest.mock import patch, MagicMock
 
-from prisma.storage.models.agent_models import CoordinatorResult, SearchResult, AnalysisResult
+from prismarium.storage.models.agent_models import CoordinatorResult, SearchResult, AnalysisResult
 
 from .conftest import CoordinatorTestBase
 
@@ -25,7 +25,7 @@ class TestOfflineGuard(CoordinatorTestBase):
             "sources": sources,
             "limit": 5,
         }
-        with patch("prisma.coordinator.connectivity") as mock_conn:
+        with patch("prismarium.coordinator.connectivity") as mock_conn:
             mock_conn.is_online = False
             result = self.coordinator.run_review(config)
         return result
@@ -37,7 +37,7 @@ class TestOfflineGuard(CoordinatorTestBase):
             "sources": sources,
             "limit": 5,
         }
-        with patch("prisma.coordinator.connectivity") as mock_conn, \
+        with patch("prismarium.coordinator.connectivity") as mock_conn, \
              patch.object(self.coordinator.search_agent, "search",
                           return_value=self.sample_search_result), \
              patch.object(self.coordinator.analysis_agent, "analyze",
@@ -82,7 +82,7 @@ class TestOfflineGuard(CoordinatorTestBase):
             "sources": ["zotero"],
             "limit": 5,
         }
-        with patch("prisma.coordinator.connectivity") as mock_conn, \
+        with patch("prismarium.coordinator.connectivity") as mock_conn, \
              patch.object(self.coordinator.search_agent, "search",
                           return_value=self.sample_search_result), \
              patch.object(self.coordinator.analysis_agent, "analyze",

@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch, mock_open
 
-from prisma.storage.pending_queue import PendingAction, PendingWriteQueue, _MAX_ATTEMPTS
+from prismarium.storage.pending_queue import PendingAction, PendingWriteQueue, _MAX_ATTEMPTS
 
 
 def _make_queue(tmp_path: Path = None) -> PendingWriteQueue:

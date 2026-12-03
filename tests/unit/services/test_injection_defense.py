@@ -1,7 +1,7 @@
 """Unit tests for the shared injection-defense helpers (used by both
 knowledge_graph_service.py and the chat module's tool results).
 """
-from prisma.services.injection_defense import neutralise_injection_sentinels, wrap_untrusted
+from prismarium.services.injection_defense import neutralise_injection_sentinels, wrap_untrusted
 
 
 def test_neutralise_defangs_forged_closing_tag():

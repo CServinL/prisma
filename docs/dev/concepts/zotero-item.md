@@ -3,7 +3,7 @@
 ## What it is
 
 A **ZoteroItem** is a bookmark in the Zotero library — the record that a paper exists and
-was found by one of Prisma's searches. It means: *we know this paper exists.* It does not
+was found by one of Prismarium's searches. It means: *we know this paper exists.* It does not
 mean you have read it, that it is relevant to any particular stream, or that you are working
 with it.
 

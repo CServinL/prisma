@@ -1,6 +1,6 @@
 """Unit tests for the allowlist HTML sanitizer applied to every
-renderer.render() output (see prisma/services/html_sanitize.py)."""
-from prisma.services.html_sanitize import sanitize_html
+renderer.render() output (see prismarium/services/html_sanitize.py)."""
+from prismarium.services.html_sanitize import sanitize_html
 
 
 def test_strips_script_tags():

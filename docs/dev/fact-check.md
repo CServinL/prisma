@@ -14,7 +14,7 @@ The method is one of these, strongest first:
 - **Not checked.**
 
 Checked against `main` at `0447989`. Guarded by tests: every route (`test_docs_routes.py`), every
-`prisma` command and option (`test_docs_cli.py`), every TOML example (`test_docs_toml.py`), every
+`prismarium` command and option (`test_docs_cli.py`), every TOML example (`test_docs_toml.py`), every
 concept field table (`test_concept_fields.py`), and that every code-style name in the docs exists in the code
 (`test_docs_identifiers.py`). A name existing does not prove the sentence around it is true.
 
@@ -23,7 +23,7 @@ concept field table (`test_concept_fields.py`), and that every code-style name i
 ### reference/cli.md, reference/configuration.md
 - **Test:** commands, options, routes, and every TOML block (including `[[compute_pools]]`, parsed by the
   supervisor's own loader).
-- **Run:** defaults, by comparing with `PrismaConfig()`.
+- **Run:** defaults, by comparing with `PrismariumConfig()`.
 - **Read:** exit codes; which variables the code reads; the config file lookup order; what a missing
   `*_env` variable does for Zotero, chat and `[llm]`.
 - **Not checked:** the semantics of every compute-pool key beyond the loader's docstring.
@@ -79,7 +79,7 @@ concept field table (`test_concept_fields.py`), and that every code-style name i
 ### using/zotero.md
 - **Read:** the configuration fields, what makes Zotero available (credentials only), what a missing variable
   does, the routes, the import route.
-- **External:** where to create a key (the URLs come from the messages `prisma status` prints).
+- **External:** where to create a key (the URLs come from the messages `prismarium status` prints).
 - **Not checked:** any real Zotero connection.
 
 ### README.md
@@ -89,7 +89,7 @@ concept field table (`test_concept_fields.py`), and that every code-style name i
 ## Developer documentation
 
 - **architecture.md:** checked. Every file in the repository tree exists (the tree is partial; the 29 modules it
-  omits are in `prisma/README.md`); every method named in the flows exists; every documented route (test); the
+  omits are in `prismarium/README.md`); every method named in the flows exists; every documented route (test); the
   port table, worker names, indexer start delay, storage paths, search caps, the UI's runtime detection and
   reload polling, and the desktop shell's settings were read in the code. Not checked: ADR cross-references.
 - **data-models.md:** its code examples were executed and print the documented values.

@@ -1,7 +1,7 @@
-"""Unit tests for prisma.services.backoff — the generic retry/backoff helper."""
+"""Unit tests for prismarium.services.backoff — the generic retry/backoff helper."""
 from unittest.mock import patch
 
-from prisma.services import backoff
+from prismarium.services import backoff
 
 
 def test_returns_immediately_on_first_success():
@@ -11,7 +11,7 @@ def test_returns_immediately_on_first_success():
         calls.append(1)
         return "ok"
 
-    with patch("prisma.services.backoff.time.sleep") as mock_sleep:
+    with patch("prismarium.services.backoff.time.sleep") as mock_sleep:
         result = backoff.retry_with_backoff(attempt, is_success=lambda r: r == "ok")
 
     assert result == "ok"
@@ -25,7 +25,7 @@ def test_retries_until_success():
     def attempt():
         return next(responses)
 
-    with patch("prisma.services.backoff.time.sleep"):
+    with patch("prismarium.services.backoff.time.sleep"):
         result = backoff.retry_with_backoff(attempt, is_success=lambda r: r == "ok")
 
     assert result == "ok"
@@ -39,7 +39,7 @@ def test_gives_up_after_max_wait_and_returns_last_result():
         call_count += 1
         return "busy"
 
-    with patch("prisma.services.backoff.time.sleep"):
+    with patch("prismarium.services.backoff.time.sleep"):
         result = backoff.retry_with_backoff(
             attempt, is_success=lambda r: r == "ok", max_wait=0.01,
         )
@@ -58,7 +58,7 @@ def test_delay_doubles_up_to_max_delay():
     def fake_sleep(seconds):
         delays.append(seconds)
 
-    with patch("prisma.services.backoff.time.sleep", side_effect=fake_sleep):
+    with patch("prismarium.services.backoff.time.sleep", side_effect=fake_sleep):
         backoff.retry_with_backoff(
             attempt, is_success=lambda r: r == "ok",
             max_wait=100.0, base_delay=1.0, max_delay=4.0, jitter=0.0,

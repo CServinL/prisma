@@ -2,7 +2,7 @@ name: Build and publish image
 
 # Podman/buildah, not Docker -- daemonless, rootless by design, no root
 # process needed to build (see docs/wiki for the rationale). Builds and
-# pushes prisma:VERSION / prisma:latest / prisma:<sha> to ghcr.io on every
+# pushes prismarium-server:VERSION / prismarium-server:latest / prismarium-server:<sha> to ghcr.io on every
 # push to main. This is the *only* place the UI ever gets compiled --
 # never inside a running deployment.
 on:
@@ -27,7 +27,7 @@ jobs:
         id: build
         uses: redhat-actions/buildah-build@v3
         with:
-          image: prisma
+          image: prismarium-server
           tags: latest ${{ steps.version.outputs.value }} ${{ github.sha }}
           containerfiles: |
             ./Dockerfile

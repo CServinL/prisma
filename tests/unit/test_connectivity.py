@@ -1,25 +1,25 @@
 """
-Unit tests for prisma.connectivity — LazyMonitor proxy and ConnectivityMonitor.
+Unit tests for prismarium.connectivity — LazyMonitor proxy and ConnectivityMonitor.
 """
 
 import threading
 import unittest
 from unittest.mock import patch, MagicMock, call
 
-from prisma.connectivity import ConnectivityMonitor, _LazyMonitor, _is_reachable
+from prismarium.connectivity import ConnectivityMonitor, _LazyMonitor, _is_reachable
 
 
 class TestIsReachable(unittest.TestCase):
     """Tests for the _is_reachable helper."""
 
     def test_returns_true_when_socket_connects(self):
-        with patch("prisma.connectivity.socket.create_connection") as mock_conn:
+        with patch("prismarium.connectivity.socket.create_connection") as mock_conn:
             mock_conn.return_value.__enter__ = lambda s: s
             mock_conn.return_value.__exit__ = MagicMock(return_value=False)
             self.assertTrue(_is_reachable())
 
     def test_returns_false_on_oserror(self):
-        with patch("prisma.connectivity.socket.create_connection", side_effect=OSError):
+        with patch("prismarium.connectivity.socket.create_connection", side_effect=OSError):
             self.assertFalse(_is_reachable())
 
 
@@ -36,28 +36,28 @@ class TestConnectivityMonitor(unittest.TestCase):
         self.assertIsNone(m._thread)
 
     def test_start_sets_started_flag(self):
-        with patch("prisma.connectivity._is_reachable", return_value=True):
+        with patch("prismarium.connectivity._is_reachable", return_value=True):
             m = self._make_monitor()
             m.start()
             self.assertTrue(m._started)
             m.stop()
 
     def test_start_probes_and_sets_is_online_true(self):
-        with patch("prisma.connectivity._is_reachable", return_value=True):
+        with patch("prismarium.connectivity._is_reachable", return_value=True):
             m = self._make_monitor()
             m.start()
             self.assertTrue(m.is_online)
             m.stop()
 
     def test_start_probes_and_sets_is_online_false(self):
-        with patch("prisma.connectivity._is_reachable", return_value=False):
+        with patch("prismarium.connectivity._is_reachable", return_value=False):
             m = self._make_monitor()
             m.start()
             self.assertFalse(m.is_online)
             m.stop()
 
     def test_start_launches_daemon_thread(self):
-        with patch("prisma.connectivity._is_reachable", return_value=False):
+        with patch("prismarium.connectivity._is_reachable", return_value=False):
             m = self._make_monitor()
             m.start()
             self.assertIsNotNone(m._thread)
@@ -65,7 +65,7 @@ class TestConnectivityMonitor(unittest.TestCase):
             m.stop()
 
     def test_start_idempotent(self):
-        with patch("prisma.connectivity._is_reachable", return_value=False) as mock_probe:
+        with patch("prismarium.connectivity._is_reachable", return_value=False) as mock_probe:
             m = self._make_monitor()
             m.start()
             m.start()
@@ -74,7 +74,7 @@ class TestConnectivityMonitor(unittest.TestCase):
             m.stop()
 
     def test_stop_signals_thread(self):
-        with patch("prisma.connectivity._is_reachable", return_value=False):
+        with patch("prismarium.connectivity._is_reachable", return_value=False):
             m = self._make_monitor()
             m.start()
             m.stop()
@@ -88,7 +88,7 @@ class TestConnectivityMonitor(unittest.TestCase):
 
     def test_callbacks_fired_on_status_change(self):
         # Use a controlled _stop event so we can drive _loop manually
-        with patch("prisma.connectivity._is_reachable", return_value=False):
+        with patch("prismarium.connectivity._is_reachable", return_value=False):
             m = self._make_monitor()
             m.start()
 
@@ -96,7 +96,7 @@ class TestConnectivityMonitor(unittest.TestCase):
         m.on_change(cb)
 
         # Simulate the loop detecting a change
-        with patch("prisma.connectivity._is_reachable", return_value=True):
+        with patch("prismarium.connectivity._is_reachable", return_value=True):
             # Drive one loop iteration manually
             status = True
             with m._lock:
@@ -130,14 +130,14 @@ class TestLazyMonitor(unittest.TestCase):
         self.assertFalse(proxy._monitor._started)
 
     def test_starts_on_first_attribute_access(self):
-        with patch("prisma.connectivity._is_reachable", return_value=False):
+        with patch("prismarium.connectivity._is_reachable", return_value=False):
             proxy = _LazyMonitor()
             _ = proxy.is_online
             self.assertTrue(proxy._monitor._started)
             proxy._monitor.stop()
 
     def test_does_not_restart_on_subsequent_access(self):
-        with patch("prisma.connectivity._is_reachable", return_value=False) as mock_probe:
+        with patch("prismarium.connectivity._is_reachable", return_value=False) as mock_probe:
             proxy = _LazyMonitor()
             _ = proxy.is_online
             _ = proxy.is_online
@@ -145,13 +145,13 @@ class TestLazyMonitor(unittest.TestCase):
             proxy._monitor.stop()
 
     def test_proxies_is_online_value(self):
-        with patch("prisma.connectivity._is_reachable", return_value=True):
+        with patch("prismarium.connectivity._is_reachable", return_value=True):
             proxy = _LazyMonitor()
             self.assertTrue(proxy.is_online)
             proxy._monitor.stop()
 
     def test_proxies_on_change(self):
-        with patch("prisma.connectivity._is_reachable", return_value=False):
+        with patch("prismarium.connectivity._is_reachable", return_value=False):
             proxy = _LazyMonitor()
             cb = MagicMock()
             proxy.on_change(cb)

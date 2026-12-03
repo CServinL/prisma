@@ -37,12 +37,12 @@ def normalize_path(path: str) -> str:
 
 
 def real_routes() -> set[tuple[str, str]]:
-    """(METHOD, normalized path) for every route declared with a decorator in prisma/server.
+    """(METHOD, normalized path) for every route declared with a decorator in prismarium/server.
 
     Read from the source with `ast` rather than by importing the app: importing it runs
     startup code against the real vault and configuration."""
     routes: set[tuple[str, str]] = set()
-    for source in sorted((REPO / "prisma" / "server").glob("*.py")):
+    for source in sorted((REPO / "prismarium" / "server").glob("*.py")):
         tree = ast.parse(source.read_text(encoding="utf-8"))
         prefix = ""
         for node in ast.walk(tree):

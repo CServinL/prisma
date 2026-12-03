@@ -3,13 +3,13 @@ Status command state matrix — tests OUR diagnostic decision tree, not external
 
 All network boundaries mocked: requests.get (Ollama), connectivity monitor,
 check_web_api_reachable (Zotero), _is_wsl, _wsl_windows_ip.
-Config controlled per-case via temp files set through PRISMA_CONFIG env var.
+Config controlled per-case via temp files set through PRISMARIUM_CONFIG env var.
 """
 
 import pytest
 from unittest.mock import patch, MagicMock
 from click.testing import CliRunner
-from prisma.cli.prisma_cli import cli
+from prismarium.cli.prismarium_cli import cli
 
 from toml_write import dict_to_toml
 
@@ -29,14 +29,14 @@ MINIMAL_CONFIG = {
 
 def _run_status(tmp_path, config_data=None, wsl=False, windows_ip="10.0.0.1",
                 zotero_reachable=False, ollama_ping=None, online=True, env=None):
-    """Helper: write config, patch boundaries, invoke `prisma status`."""
+    """Helper: write config, patch boundaries, invoke `prismarium status`."""
     runner = CliRunner()
 
     invoke_env = {}
     if config_data is not None:
         cfg = tmp_path / "config.toml"
         cfg.write_text(dict_to_toml(config_data))
-        invoke_env["PRISMA_CONFIG"] = str(cfg)
+        invoke_env["PRISMARIUM_CONFIG"] = str(cfg)
     if env:
         invoke_env.update(env)
 
@@ -50,10 +50,10 @@ def _run_status(tmp_path, config_data=None, wsl=False, windows_ip="10.0.0.1",
             return resp
         raise ConnectionError("unexpected url")
 
-    with patch("prisma.cli.prisma_cli._is_wsl", return_value=wsl), \
-         patch("prisma.cli.prisma_cli._wsl_windows_ip", return_value=windows_ip), \
-         patch("prisma.connectivity.monitor.is_online", online), \
-         patch("prisma.integrations.zotero.client.check_web_api_reachable", return_value=zotero_reachable), \
+    with patch("prismarium.cli.prismarium_cli._is_wsl", return_value=wsl), \
+         patch("prismarium.cli.prismarium_cli._wsl_windows_ip", return_value=windows_ip), \
+         patch("prismarium.connectivity.monitor.is_online", online), \
+         patch("prismarium.integrations.zotero.client.check_web_api_reachable", return_value=zotero_reachable), \
          patch("requests.get", side_effect=fake_requests_get):
         result = runner.invoke(cli, ["status"], env=invoke_env, catch_exceptions=False)
 
@@ -65,13 +65,13 @@ def _run_status(tmp_path, config_data=None, wsl=False, windows_ip="10.0.0.1",
 def test_no_config_file(tmp_path):
     runner = CliRunner()
     missing = str(tmp_path / "nonexistent.yaml")
-    with patch("prisma.cli.prisma_cli._is_wsl", return_value=False), \
-         patch("prisma.connectivity.monitor.is_online", True):
-        result = runner.invoke(cli, ["status"], env={"PRISMA_CONFIG": missing},
+    with patch("prismarium.cli.prismarium_cli._is_wsl", return_value=False), \
+         patch("prismarium.connectivity.monitor.is_online", True):
+        result = runner.invoke(cli, ["status"], env={"PRISMARIUM_CONFIG": missing},
                                catch_exceptions=False)
     assert result.exit_code == 1
     assert "No config file found" in result.output
-    assert "mkdir -p ~/.config/prisma" in result.output
+    assert "mkdir -p ~/.config/prismarium" in result.output
 
 
 # ── Case 2: Config present, offline ──────────────────────────────────────────
@@ -208,4 +208,4 @@ def test_all_green(tmp_path):
     }
     result = _run_status(tmp_path, cfg, zotero_reachable=True, ollama_ping=200)
     assert result.exit_code == 0
-    assert "Prisma is ready" in result.output
+    assert "Prismarium is ready" in result.output

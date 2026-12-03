@@ -1,9 +1,9 @@
-"""Unit tests for export_schemas -- standalone, no prisma-domain models."""
+"""Unit tests for export_schemas -- standalone, no prismarium-domain models."""
 from enum import Enum
 
 from pydantic import BaseModel
 
-from prisma.schema_gov import TypeRegistry, export_schemas
+from prismarium.schema_gov import TypeRegistry, export_schemas
 
 
 class Kind(str, Enum):

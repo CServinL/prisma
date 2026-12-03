@@ -24,7 +24,7 @@ appendix for why):
   session's own memory, not the vault's.
 
 Tool results are wrapped as untrusted content before entering the model's context (same
-mechanism ingested documents use, see `prisma/services/injection_defense.py`) and shown in the
+mechanism ingested documents use, see `prismarium/services/injection_defense.py`) and shown in the
 UI as a `used <tool>: <query>` line above the reply.
 
 ## Claims
@@ -116,10 +116,10 @@ Chat's system prompt is two layers (`chat_prompts.py`), kept deliberately separa
 customization can never shadow a future improvement to the base prompt:
 
 - `CHAT_SYSTEM_PROMPT` — fixed in code, not persisted to disk, always reflects the current
-  release. The old design wrote this to `~/.config/prisma/chat_system_prompt.md` the first
+  release. The old design wrote this to `~/.config/prismarium/chat_system_prompt.md` the first
   time it materialized and read only that file forever after; a deployment that had already
   materialized the file before some later prompt improvement would never see it, silently.
-- The user prompt — `~/.config/prisma/chat_user_prompt.md`, blank by default, editable from
+- The user prompt — `~/.config/prismarium/chat_user_prompt.md`, blank by default, editable from
   the Settings page's "Chat instructions" panel (`GET`/`PUT /chat/user-prompt`). A place for
   standing preferences ("keep answers under 200 words"), not one-off requests, which belong in
   the chat itself. Layered on top of `CHAT_SYSTEM_PROMPT` by `build_system_prompt()`.
@@ -147,7 +147,7 @@ a separate, deliberate action").
 ## Rendering
 
 Model-generated text is treated as untrusted (same posture as tool results, see
-`prisma/services/injection_defense.py`) — the UI deliberately renders a turn's `content.value`
+`prismarium/services/injection_defense.py`) — the UI deliberately renders a turn's `content.value`
 as escaped plain text with just its `[^N]` claim markers turned into clickable elements
 (`renderContentSegments()` in `+page.svelte`), never `{@html}`. `content.rendered_html` (sanitized
 markdown → HTML, via `services/chat_render.py` + the `nh3`-based sanitizer in
@@ -162,5 +162,5 @@ page's tables above, `schema_version`-governed (`schema_gov.VersionedModel`). No
 frontmatter, no embedded-comment convention: only the Excerpt (below) is genuinely prose, so only
 the Excerpt stays a `.md` file. `VaultService`'s chat methods (`get_chat`/`create_chat`/
 `save_chat`/`append_messages`/`set_pinned_turns`/`save_excerpt`) all read/write this JSON
-directly. A legacy `.md`-with-`<!-- prisma:meta {...} -->`-comment reader survives, read-only, in
-`vault.py`, solely so `prisma migrate-chats-to-sess` can convert chats saved before this cutover.
+directly. A legacy `.md`-with-`<!-- prismarium:meta {...} -->`-comment reader survives, read-only, in
+`vault.py`, solely so `prismarium migrate-chats-to-sess` can convert chats saved before this cutover.

@@ -4,8 +4,8 @@ is routed through html_sanitize.sanitize_html before ever reaching a
 caller's {@html}."""
 import pytest
 
-from prisma.services.renderer import render
-from prisma.services.vault import VaultService
+from prismarium.services.renderer import render
+from prismarium.services.vault import VaultService
 
 
 @pytest.fixture

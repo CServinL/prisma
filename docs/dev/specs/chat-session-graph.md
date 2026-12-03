@@ -2,7 +2,7 @@
 
 - **Status:** implemented; see [Status](#status) below for what shipped and what is schema only
 - **Verified against code:** partly. The node and edge tables were compared with
-  `prisma/agents/session_graph.py` and the models (see [Verification notes](#verification-notes)). Every other
+  `prismarium/agents/session_graph.py` and the models (see [Verification notes](#verification-notes)). Every other
   section moved here from `concepts/` unchanged and has not been checked; treat it as the design, and check the
   code before relying on a detail.
 
@@ -120,7 +120,7 @@ pull in is reached only by following a branch edge, on demand.
 ## Thinking blocks (sequentialthinking)
 
 Motivated by [MCP's `sequentialthinking` reference server](https://github.com/modelcontextprotocol/servers/tree/main/src/sequentialthinking):
-studied for its field shape, not adopted as an MCP integration (Prisma has no MCP client — its
+studied for its field shape, not adopted as an MCP integration (Prismarium has no MCP client — its
 tool loop is pattern-based markers, per [ADR-014](../adr/ADR-014-chat-llm-backend-interface.md)'s
 appendix). Its tool does no inference itself — a calling model drives it by invoking it
 repeatedly, self-reporting one reasoning step per call; per its own docs, it "requires only
@@ -138,7 +138,7 @@ deferred), not a separate mechanism.
 ## Argumentation structure (Toulmin)
 
 **Schema shipped in `CHAT_SCHEMA_VERSION = 3`; populated from the model's own `FOOTNOTES_JSON`
-self-report as of 2026-09-10** (`prisma/agents/chat_agent.py`'s `_RawFootnote`/`_claim_from_raw`/
+self-report as of 2026-09-10** (`prismarium/agents/chat_agent.py`'s `_RawFootnote`/`_claim_from_raw`/
 `_resolve_rebuts` — same typed-block-plus-deterministic-validation path `sources`/`relation`
 already use, not prompt-behaviour coaching). Formal academic
 writing is this chat harness's primary use case, and `CitedClaimNode`/`InferenceNode` alone only
@@ -228,7 +228,7 @@ for now.
 
 **Shipped (schema + the human-input/`ATTACHES` direction) — no generator exists for the
 assistant-output/`PRODUCES` direction (`TurnNode.media`), for any of the four kinds.** Distinct
-from `RichContent.format` (`prisma/schema_gov/content.py`), which already has dormant `svg`/
+from `RichContent.format` (`prismarium/schema_gov/content.py`), which already has dormant `svg`/
 `latex` support — but that tags the format of an *entire turn's content*. `MediaNode` is for a
 normal markdown turn that also *produces* an attached artifact (a diagram, a figure, a formula) —
 same "branch off the turn" pattern as `ToolCallNode`/`ClaimNode`, not a competing mechanism.
@@ -355,7 +355,7 @@ distinction the mechanism was named for.
   unstyled code block, never actually rendered as a diagram/formula. No pipeline exists.
 - `jpg`: stored, servable (`GET /vault/assets/{path}`, `.jpg` was already in `_ALLOWED_ASSET_EXTS`
   before this pass), and shown in the UI as a real `<img>` — but the *model* still can't see it.
-  `ChatLLM.complete()` (`prisma/services/chat_llm.py:152`) takes `messages: list[dict]` of plain
+  `ChatLLM.complete()` (`prismarium/services/chat_llm.py:152`) takes `messages: list[dict]` of plain
   `{"role", "content": str}` — no multimodal/vision path exists anywhere in the transport layer.
   This is unchanged by attachment promotion; promoting a jpg makes it a searchable vault Note, not
   a visible one.
@@ -657,7 +657,7 @@ Still genuinely open:
 knowledge-graph-tools grand plan, no schema/migration change — the v3 fields above had shipped
 with nothing populating them):
 
-- `_RawFootnote` (`prisma/agents/chat_agent.py`) validates the three optional keys on parse —
+- `_RawFootnote` (`prismarium/agents/chat_agent.py`) validates the three optional keys on parse —
   same terms as `relation`, a malformed value fails that entry rather than silently degrading.
 - `_resolve_rebuts` translates the model's same-turn `[^N]` index (the only handle its self-report
   has) into the target claim's real `id`; an index with no matching claim, or equal to the claim's
@@ -697,7 +697,7 @@ with nothing populating them):
 
 ## Verification notes
 
-Checked against `build_session_graph` in `prisma/agents/session_graph.py`:
+Checked against `build_session_graph` in `prismarium/agents/session_graph.py`:
 
 - Eleven of the fifteen edge types in the table are created as graph edges: `NEXT`, `INVOKES`, `REASONS`, `REVISES`,
   `BRANCHES_FROM`, `REGENERATES`, `ASSERTS`, `WARRANTS`, `REBUTS`, `PRODUCES` and `ATTACHES`.

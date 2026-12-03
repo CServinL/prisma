@@ -1,6 +1,6 @@
 """Unit tests for the two API routes added when the CLI was minimized
 (2026-07-27): GET /zotero/stats and POST /zotero/sync-pending replace the
-old `prisma zotero stats` and `prisma sync` CLI commands.
+old `prismarium zotero stats` and `prismarium sync` CLI commands.
 
 The tests below this point (isolated router section) instead build
 zotero_routes.py's router in isolation (bare FastAPI app + a tmp_path
@@ -16,10 +16,10 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from prisma.server.app import app
-from prisma.server.zotero_routes import build_zotero_router
-from prisma.services.vault import VaultService
-from prisma.storage.models.zotero_models import ZoteroCreator, ZoteroItem, ZoteroTag
+from prismarium.server.app import app
+from prismarium.server.zotero_routes import build_zotero_router
+from prismarium.services.vault import VaultService
+from prismarium.storage.models.zotero_models import ZoteroCreator, ZoteroItem, ZoteroTag
 
 client = TestClient(app, client=("127.0.0.1", 12345))
 
@@ -33,7 +33,7 @@ def _item(item_type="journalArticle", doi="10.1/x", abstract="abs", authors=("A"
 
 
 def test_zotero_stats_empty_library(monkeypatch):
-    from prisma.server import app as app_module
+    from prismarium.server import app as app_module
     monkeypatch.setattr(app_module._zotero, "get_all_items", lambda **kw: [])
 
     r = client.get("/zotero/stats")
@@ -44,7 +44,7 @@ def test_zotero_stats_empty_library(monkeypatch):
 
 
 def test_zotero_stats_counts_and_quality(monkeypatch):
-    from prisma.server import app as app_module
+    from prismarium.server import app as app_module
     items = [
         _item(),
         _item(doi=None),
@@ -68,7 +68,7 @@ def test_sync_pending_no_actions_queued(monkeypatch):
         def __init__(self, *a, **kw):
             self.pending_count = 0
 
-    monkeypatch.setattr("prisma.storage.pending_queue.PendingWriteQueue", _EmptyQueue)
+    monkeypatch.setattr("prismarium.storage.pending_queue.PendingWriteQueue", _EmptyQueue)
 
     r = client.post("/zotero/sync-pending")
     assert r.status_code == 200
@@ -80,8 +80,8 @@ def test_sync_pending_offline_returns_503(monkeypatch):
         def __init__(self, *a, **kw):
             self.pending_count = 3
 
-    monkeypatch.setattr("prisma.storage.pending_queue.PendingWriteQueue", _NonEmptyQueue)
-    monkeypatch.setattr("prisma.server.app.connectivity.is_online", False)
+    monkeypatch.setattr("prismarium.storage.pending_queue.PendingWriteQueue", _NonEmptyQueue)
+    monkeypatch.setattr("prismarium.server.app.connectivity.is_online", False)
 
     r = client.post("/zotero/sync-pending")
     assert r.status_code == 503
@@ -92,7 +92,7 @@ def test_zotero_items_passes_query_through_when_scoped_to_collection(monkeypatch
     # substring when both collection and q were given; it must now pass q
     # straight through to get_collection_items so Zotero's own richer
     # search (title/creators/abstract/etc.) applies, scoped to the collection.
-    from prisma.server import app as app_mod
+    from prismarium.server import app as app_mod
     from unittest.mock import MagicMock
 
     mock_zotero = MagicMock()
@@ -110,7 +110,7 @@ def test_zotero_items_response_includes_authors_and_year(monkeypatch):
     # (itemType, abstractNote, ...) and silently drops `authors`/`year`
     # since those are computed @property accessors, not declared Pydantic
     # fields -- the UI's item list reads exactly these two fields.
-    from prisma.server import app as app_mod
+    from prismarium.server import app as app_mod
 
     mock_zotero = MagicMock()
     mock_zotero.get_all_items.return_value = [_item(authors=("Ada Lovelace",))]
@@ -133,8 +133,8 @@ def test_sync_pending_online_flushes_queue(monkeypatch):
         def flush(self, zotero_client):
             return (2, 0)
 
-    monkeypatch.setattr("prisma.storage.pending_queue.PendingWriteQueue", _NonEmptyQueue)
-    monkeypatch.setattr("prisma.server.app.connectivity.is_online", True)
+    monkeypatch.setattr("prismarium.storage.pending_queue.PendingWriteQueue", _NonEmptyQueue)
+    monkeypatch.setattr("prismarium.server.app.connectivity.is_online", True)
 
     r = client.post("/zotero/sync-pending")
     assert r.status_code == 200
@@ -188,7 +188,7 @@ def _zotero_item(**overrides) -> ZoteroItem:
 
 
 def test_zotero_status(isolated_client, zotero):
-    from prisma.integrations.zotero.client import ZoteroStatus
+    from prismarium.integrations.zotero.client import ZoteroStatus
     zotero.status.return_value = ZoteroStatus(mode="web_api", available=True, reachable=True)
     r = isolated_client.get("/zotero/status")
     assert r.status_code == 200
@@ -196,7 +196,7 @@ def test_zotero_status(isolated_client, zotero):
 
 
 def test_zotero_collections_success(isolated_client, zotero):
-    from prisma.storage.models.zotero_models import ZoteroCollection
+    from prismarium.storage.models.zotero_models import ZoteroCollection
     zotero.get_collections.return_value = [ZoteroCollection(key="C1", name="My Collection")]
     r = isolated_client.get("/zotero/collections")
     assert r.status_code == 200
@@ -291,7 +291,7 @@ def test_zotero_import_existing_source_response_also_echoes_fields(isolated_clie
 # ── /zotero/items/relevance (lightweight stream-triage-by-graph-relevance) ────
 
 def test_zotero_items_relevance_attaches_scores_and_sorts_descending(isolated_client, zotero, indexer):
-    from prisma.storage.models.kg_models import GraphRelevance
+    from prismarium.storage.models.kg_models import GraphRelevance
 
     zotero.get_all_items.return_value = [
         _zotero_item(key="LOW"), _zotero_item(key="HIGH"),
@@ -318,7 +318,7 @@ def test_zotero_items_relevance_handles_a_missing_title(isolated_client, zotero,
     # against KG entity labels instead of being skipped (caught in
     # review). Asserted via the text graph_relevance() actually receives,
     # not just that the route doesn't crash.
-    from prisma.storage.models.kg_models import GraphRelevance
+    from prismarium.storage.models.kg_models import GraphRelevance
 
     zotero.get_all_items.return_value = [_zotero_item(title=None)]
     indexer.graph_relevance.return_value = [GraphRelevance(score=0, matched_entities=[])]
@@ -331,7 +331,7 @@ def test_zotero_items_relevance_handles_a_missing_title(isolated_client, zotero,
 
 
 def test_zotero_items_relevance_passes_collection_and_query_through(isolated_client, zotero, indexer):
-    from prisma.storage.models.kg_models import GraphRelevance
+    from prismarium.storage.models.kg_models import GraphRelevance
 
     zotero.get_collection_items.return_value = [_zotero_item()]
     indexer.graph_relevance.return_value = [GraphRelevance(score=0, matched_entities=[])]

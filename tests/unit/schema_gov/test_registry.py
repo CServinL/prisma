@@ -1,9 +1,9 @@
-"""Unit tests for TypeRegistry -- standalone, no prisma-domain models."""
+"""Unit tests for TypeRegistry -- standalone, no prismarium-domain models."""
 from enum import Enum
 
 from pydantic import BaseModel
 
-from prisma.schema_gov import TypeRegistry
+from prismarium.schema_gov import TypeRegistry
 
 
 class Kind(str, Enum):

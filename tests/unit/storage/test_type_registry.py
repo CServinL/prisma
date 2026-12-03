@@ -1,9 +1,9 @@
-"""Unit tests for prisma's type registry glue (ADR-019)."""
+"""Unit tests for prismarium's type registry glue (ADR-019)."""
 import pytest
 
-from prisma.services.vault import VaultService
-from prisma.storage.models.vault_models import Chat, Note, NodeType, Source, Stream
-from prisma.storage.type_registry import REGISTRY, find, get_by_type
+from prismarium.services.vault import VaultService
+from prismarium.storage.models.vault_models import Chat, Note, NodeType, Source, Stream
+from prismarium.storage.type_registry import REGISTRY, find, get_by_type
 
 
 @pytest.fixture

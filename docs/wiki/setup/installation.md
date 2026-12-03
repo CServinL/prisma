@@ -1,24 +1,24 @@
 # Installation
 
-Prisma runs as a container on an always-on Linux host. Read [Requirements](requirements.md)
+Prismarium runs as a container on an always-on Linux host. Read [Requirements](requirements.md)
 first: you need a host, access to an LLM backend, and patience for slow indexing.
 
-To run Prisma from source for development instead, see [Development setup](../../dev/setup.md).
+To run Prismarium from source for development instead, see [Development setup](../../dev/setup.md).
 
 ## The image
 
-`ghcr.io/cservinl/prisma` is built on every push to `main`. Each build is tagged `latest`, with
+`ghcr.io/prismarium/prismarium-server` is built on every push to `main`. Each build is tagged `latest`, with
 the contents of the `VERSION` file, and with the commit SHA. The version tag is overwritten by
 every push until `VERSION` changes, so for a reproducible deployment pin the commit-SHA tag.
 
-The image runs `prisma serve --host 0.0.0.0` and expects:
+The image runs `prismarium serve --host 0.0.0.0` and expects:
 
 | What | Where |
 |---|---|
 | Ports | `8765` API, `8766` web UI (`/app`). `8767` (ChromaDB, loopback only) and `8768` (knowledge graph) are internal: do not publish them |
 | Home and working directory | `/data` — mount persistent storage here |
-| Config file | `/data/.config/prisma/config.toml` (when `HOME=/data`) |
-| Vault | `/data/prisma-vault` by default |
+| Config file | `/data/.config/prismarium/config.toml` (when `HOME=/data`) |
+| Vault | `/data/prismarium-vault` by default |
 | Secrets | environment variables named by the config's `*_env` options |
 
 The vault, the search and graph indexes, and the offline write queue all live under `/data`;
@@ -37,7 +37,7 @@ read [Deployment models](deployment-models.md) before exposing the server to any
 Create the password hash for password mode:
 
 ```bash
-podman run --rm -it ghcr.io/cservinl/prisma:<tag> prisma auth hash-password
+podman run --rm -it ghcr.io/prismarium/prismarium-server:<tag> prismarium auth hash-password
 ```
 
 and put it in `config.toml`:
@@ -53,34 +53,34 @@ password_hash = "<hash>"
 This mirrors how the Kubernetes deployment runs the image. `docker run` takes the same options.
 
 ```bash
-podman run -d --name prisma --restart unless-stopped \
+podman run -d --name prismarium --restart unless-stopped \
   -p 8765:8765 -p 8766:8766 \
-  -e PRISMA_CORS_EXTRA_ORIGINS="http://<host>:8766" \
+  -e PRISMARIUM_CORS_EXTRA_ORIGINS="http://<host>:8766" \
   -e HOME=/data -w /data \
-  -v prisma-data:/data \
-  -v "$PWD/config.toml":/data/.config/prisma/config.toml:ro \
+  -v prismarium-data:/data \
+  -v "$PWD/config.toml":/data/.config/prismarium/config.toml:ro \
   -e OPENROUTER_API_KEY \
-  ghcr.io/cservinl/prisma:<tag>
+  ghcr.io/prismarium/prismarium-server:<tag>
 ```
 
 Drop the `-e` line if you use only local backends. Pass any variable your `*_env` options name.
 
-Publish the ports only on the interfaces that should reach Prisma, for example
+Publish the ports only on the interfaces that should reach Prismarium, for example
 `-p 127.0.0.1:8765:8765`.
 
 ## 3. Check it
 
 ```bash
 curl http://<host>:8765/health
-podman exec prisma prisma status --verbose
+podman exec prismarium prismarium status --verbose
 ```
 
-`prisma status` only understands Ollama in its LLM check, so a correct setup with another
+`prismarium status` only understands Ollama in its LLM check, so a correct setup with another
 backend reports a failure there; see [suspected bugs](../../dev/suspected-bugs.md).
 
 A literature review (`POST /review`) writes its report to `outputs/` under the working directory, `/data/outputs`
-in this setup. Prisma does not create that directory, and a review fails at its last step if it is missing, so
-create it first (`podman exec prisma mkdir -p /data/outputs`).
+in this setup. Prismarium does not create that directory, and a review fails at its last step if it is missing, so
+create it first (`podman exec prismarium mkdir -p /data/outputs`).
 
 Open `http://<host>:8766/app` in a browser. A newly created vault is empty. Indexing and research
 streams run in the background and take a long time.
@@ -91,14 +91,14 @@ Pull the new tag, remove the container, and run it again with the same volume an
 data in the volume is kept.
 
 ```bash
-podman pull ghcr.io/cservinl/prisma:<tag>
-podman rm -f prisma
+podman pull ghcr.io/prismarium/prismarium-server:<tag>
+podman rm -f prismarium
 # repeat the podman run command above
 ```
 
 ## Kubernetes
 
-The maintainer runs the image on Kubernetes with the chart `charts/prisma-dev` in
+The maintainer runs the image on Kubernetes with the chart `charts/prismarium-dev` in
 [CServinL/charts](https://github.com/CServinL/charts). It is configured for that cluster and is
 not a general-purpose chart.
 
@@ -110,7 +110,7 @@ screen". Service workers, and so offline use, need HTTPS everywhere except `loca
 
 **Desktop app, Linux.** The desktop app keeps a synced local copy of your vault. Set the server
 hostname and the API and web ports (`8765`, `8766`) in its settings. Download the AppImage from
-the releases of [prisma-desktop](https://github.com/Prismarium/prismarium-desktop) when one is
+the releases of [prismarium-desktop](https://github.com/Prismarium/prismarium-desktop) when one is
 published, or build it from source — see [Development setup](../../dev/setup.md).
 
 ## Zotero

@@ -1,9 +1,9 @@
-"""Unit tests for the shared vault-path relevance check (prisma.utils.vault_paths)
+"""Unit tests for the shared vault-path relevance check (prismarium.utils.vault_paths)
 — consolidates what used to be three independently-drifting inline copies in
 KnowledgeGraphService's is_relevant_path/watcher and ChromaIndexer's watcher."""
 from pathlib import Path
 
-from prisma.utils.vault_paths import is_relevant_vault_path
+from prismarium.utils.vault_paths import is_relevant_vault_path
 
 
 def test_accepts_matching_extension_in_scope():

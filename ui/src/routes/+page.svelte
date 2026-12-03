@@ -85,7 +85,7 @@
   // ADR-019: a turn's claims are one of two node kinds -- CitedClaimNode
   // (traceable to vault sources, `relation` meaningful) or InferenceNode
   // (the model's own reasoning, structurally no sources) -- discriminated
-  // on `kind`, matching prisma.storage.models.vault_models.ClaimNode.
+  // on `kind`, matching prismarium.storage.models.vault_models.ClaimNode.
   // Rendered as an inline [^N] marker in the turn's content plus a list at
   // the end of the turn — see renderContentSegments() below.
   type ClaimRelation = "citation" | "paraphrase" | "attribution" | "relational";
@@ -439,9 +439,9 @@
 
   // Real persisted value arrives async via loadSettings() -> apiUrl(cfg)
   // (platform.ts's own loadSettings: Tauri reads settings.json via the Rust
-  // side, browser/PWA reads a "prisma-settings" localStorage key) -- this
+  // side, browser/PWA reads a "prismarium-settings" localStorage key) -- this
   // is just the synchronous placeholder $state needs at declaration time.
-  // Previously read a "prisma.server" localStorage key directly here, but
+  // Previously read a "prismarium.server" localStorage key directly here, but
   // nothing ever wrote that specific key in either mode (dead code left
   // over from before the Settings/saved_servers redesign) -- removed
   // rather than fixed, since loadSettings() below is the real source of
@@ -473,7 +473,7 @@
 
   function connectWS() {
     const wsBase = apiBase.replace(/^http/, "ws");
-    // Same subprotocol scheme as prisma-desktop's own pull.rs — the
+    // Same subprotocol scheme as prismarium-desktop's own pull.rs — the
     // browser WebSocket API can't set an Authorization header, only
     // subprotocols. Connecting with no token when auth is required just
     // fails and falls into the existing reconnect-with-backoff below,
@@ -508,7 +508,7 @@
   let _wsRetry = 0;
 
   // ── UI dev hot-reload (polling the Web process — dev-only, self-contained) ───
-  // GET /ui/dev/version only exists meaningfully for a local `prisma serve`
+  // GET /ui/dev/version only exists meaningfully for a local `prismarium serve`
   // running from source (web_app.py's watcher never starts against a baked
   // image with no ui/src -- version stays 0 forever). It also isn't reachable
   // at all through an ingress-fronted deployment: the ingress only proxies
@@ -544,13 +544,13 @@
   // $state needs at declaration time, same convention as apiBase/cfg.scale.
   let sidebarWidth = $state(SIDEBAR_DEFAULT_WIDTH);
   let sidebarCollapsed = $state(
-    typeof window !== "undefined" && localStorage.getItem("prisma.sidebarCollapsed") === "1"
+    typeof window !== "undefined" && localStorage.getItem("prismarium.sidebarCollapsed") === "1"
   );
   let sidebarResizing = $state(false);
 
   function toggleSidebarCollapsed() {
     sidebarCollapsed = !sidebarCollapsed;
-    localStorage.setItem("prisma.sidebarCollapsed", sidebarCollapsed ? "1" : "0");
+    localStorage.setItem("prismarium.sidebarCollapsed", sidebarCollapsed ? "1" : "0");
   }
 
   function startSidebarResize(e: MouseEvent) {
@@ -1437,7 +1437,7 @@
 
   // ── Reload ──────────────────────────────────────────────────────────────────
 
-  // Matches the supervisor's own worker set (prisma/server/supervisor.py's
+  // Matches the supervisor's own worker set (prismarium/server/supervisor.py's
   // `workers` dict) — see GET /supervisor/status, proxied to the UI as
   // serverStatus.processes.
   const WORKER_NAMES = ["api", "web", "chroma", "kg"] as const;
@@ -1650,7 +1650,7 @@
   }));
   let syncStatus = $state<SyncStatusInfo>({ running: false, server_url: null, vault_path: null, tracked_files: 0, needs_reauth: false });
   // Non-null only when the last applySyncPolicy()/syncStart() call actively
-  // refused to start (e.g. prisma-desktop's same-filesystem collision
+  // refused to start (e.g. prismarium-desktop's same-filesystem collision
   // guard) -- distinct from the ordinary "stopped because Local" case,
   // which needs no explanation.
   let syncBlockedReason = $state<string | null>(null);
@@ -1714,7 +1714,7 @@
 
   // Unlike the sync status above, this applies to every server (Tauri
   // desktop and plain web UI alike) — the file it reads/writes lives on
-  // whichever machine is running `prisma serve`, not the client.
+  // whichever machine is running `prismarium serve`, not the client.
   $effect(() => {
     if (showSettings) loadChatUserPrompt();
   });
@@ -2060,7 +2060,7 @@
       {#if !serverOnline}
         <div class="sidebar-offline">
           Server offline<br/>
-          <code>prisma serve</code>
+          <code>prismarium serve</code>
         </div>
       {:else if searchQuery.trim() && searchResults.length > 0}
         <div class="section-header">Results</div>
@@ -2515,8 +2515,8 @@
     <main class="main">
       {#if !serverOnline}
         <div class="empty-state">
-          <p class="text-body">Prisma server is not running.</p>
-          <code>prisma serve</code>
+          <p class="text-body">Prismarium server is not running.</p>
+          <code>prismarium serve</code>
         </div>
       {:else if loadingNode}
         <div class="empty-state"><span class="spinner"></span></div>
@@ -2671,7 +2671,7 @@
                 {@const wholeTurnInference = msg.claims?.length ? isWholeTurnInference(msg.content.value, msg.claims) : false}
                 <div class="chat-turn chat-turn-{msg.role}" id="chat-turn-{i}">
                   <div class="chat-turn-header">
-                    <span class="chat-turn-role">{msg.role === "user" ? "You" : "Prisma"}</span>
+                    <span class="chat-turn-role">{msg.role === "user" ? "You" : "Prismarium"}</span>
                     <span class="chat-turn-actions">
                       <button
                         class="chat-turn-action chat-pin-toggle"
@@ -3007,7 +3007,7 @@
                 <div class="chat-notes-subheading">Pinned turns</div>
                 {#each activeChat.pinned_turns as idx (idx)}
                   <button class="pinned-turn-item" onclick={() => scrollToTurn(idx)}>
-                    <span class="pinned-turn-role">{activeChat.messages[idx]?.role === "user" ? "You" : "Prisma"}</span>
+                    <span class="pinned-turn-role">{activeChat.messages[idx]?.role === "user" ? "You" : "Prismarium"}</span>
                     <span class="pinned-turn-preview">{truncate(activeChat.messages[idx]?.content?.value ?? "", 70)}</span>
                   </button>
                 {/each}
@@ -3352,7 +3352,7 @@
                     <input type="number" min="1" max="65535" bind:value={cfg.web_port} />
                   </label>
                 </div>
-                <span class="setting-hint">Host/ports of the running <code>prisma serve</code> process — click Save to apply.</span>
+                <span class="setting-hint">Host/ports of the running <code>prismarium serve</code> process — click Save to apply.</span>
               </div>
 
               <div class="resource-card">
@@ -3385,7 +3385,7 @@
                     <span class="server-switch-url">{cfg.vault_path ?? "(default location)"}</span>
                     <button class="btn-secondary" onclick={chooseVaultFolder}>Choose folder…</button>
                   </div>
-                  <span class="setting-hint">Point this at your real vault (e.g. the same folder `prisma serve` uses locally) so syncing actually pushes/pulls your real notes — a fresh default folder starts out empty.</span>
+                  <span class="setting-hint">Point this at your real vault (e.g. the same folder `prismarium serve` uses locally) so syncing actually pushes/pulls your real notes — a fresh default folder starts out empty.</span>
                 </label>
 
                 {#if syncDiffLoading}

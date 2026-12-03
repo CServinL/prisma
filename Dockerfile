@@ -12,7 +12,7 @@ RUN npm run build
 FROM python:3.12-slim
 WORKDIR /app
 
-# Same relative layout `prisma/server/web_app.py` already expects in dev
+# Same relative layout `prismarium/server/web_app.py` already expects in dev
 # mode (Path(__file__).parent.parent.parent / "ui" / "build") -- an
 # editable install keeps that resolution working unchanged, whether the
 # source came from a live git clone (dev mode) or is baked into an image
@@ -22,4 +22,4 @@ COPY --from=ui-build /app/ui/build ./ui/build
 RUN pip install --no-cache-dir -e .
 
 EXPOSE 8765 8766 8767
-CMD ["prisma", "serve", "--host", "0.0.0.0"]
+CMD ["prismarium", "serve", "--host", "0.0.0.0"]

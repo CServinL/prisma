@@ -213,13 +213,9 @@ is a backlog, not a log.
 
 ## Infra
 
-- **PyPI distribution name `prisma` is already taken** — by the unrelated
-  Prisma ORM's Python client ("Prisma Client Python"). `pyproject.toml` still
-  declares `name = "prisma"`; the project was never actually published (docs
-  said "install from PyPI" but that never happened). `pip install prisma`
-  installs the wrong package. Needs a distribution-name decision (the
-  `prisma` console script/CLI name can likely stay as-is even under a
-  different PyPI project name) before ever publishing.
+- **PyPI distribution name:** the old name `prisma` was taken by the unrelated Prisma ORM's Python client.
+  The project is now `prismarium`, which had no PyPI project when checked on 2026-12-03. It has never been
+  published: reserve the name before announcing it.
 - **`pending_queue.py`'s default queue file path is CWD-relative**
   (`./data/pending_writes.json`), not anchored to an explicit data directory —
   works by accident under a working directory that happens to be on
@@ -264,7 +260,7 @@ is a backlog, not a log.
   scoped — needs a decision between the two before either is worth
   designing further.
 - **Browser/PWA has no local vault sync** — only the Tauri build
-  (`prisma-desktop/src-tauri/src/sync/`) has a local vault-sync engine
+  (`prismarium-desktop/src-tauri/src/sync/`) has a local vault-sync engine
   (fs-watcher push, WS pull, offline-first reconciliation); the browser/PWA
   path has no persistent local filesystem at all, so it always talks live to
   the API with no offline copy. Deliberate, not an oversight (Tauri is the
@@ -272,5 +268,5 @@ is a backlog, not a log.
   unstarted gap, not just a lower-priority version of the same feature.
   Would need the File System Access API (Chromium-only, no Firefox/Safari/
   iOS, no native fs-watch, weaker permission persistence) — a genuinely
-  different implementation from `prisma-desktop`'s Rust engine, not a port
+  different implementation from `prismarium-desktop`'s Rust engine, not a port
   of it. Not scoped — its own future session, not a quick follow-up.

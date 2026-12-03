@@ -1,11 +1,11 @@
-"""Unit tests for prisma.utils.text.content_hash — the single source of
+"""Unit tests for prismarium.utils.text.content_hash — the single source of
 truth for the SHA256-content-hash algorithm on the Python side, mirrored by
-prisma-desktop's Rust content_hash() (sync/mod.rs)."""
-from prisma.utils.text import content_hash, make_citekey
+prismarium-desktop's Rust content_hash() (sync/mod.rs)."""
+from prismarium.utils.text import content_hash, make_citekey
 
 
 def test_content_hash_matches_known_digest():
-    # Same pinned digest prisma-desktop's Rust content_hash() test asserts
+    # Same pinned digest prismarium-desktop's Rust content_hash() test asserts
     # (sync/mod.rs's content_hash_is_deterministic_and_content_sensitive) —
     # keeping both languages' tests pinned to the same known value is what
     # actually verifies they stay in lockstep.

@@ -3,13 +3,13 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from prisma.services.chat_tools import (
+from prismarium.services.chat_tools import (
     TOOL_CALL_RE, ChatToolbox, system_prompt_footnote_section, system_prompt_tool_section,
 )
-from prisma.services.vault import VaultService
-from prisma.storage.models.kg_models import GraphQueryResult
-from prisma.storage.models.search_models import GraphSearchResult
-from prisma.storage.models.zotero_models import ZoteroCreator, ZoteroItem
+from prismarium.services.vault import VaultService
+from prismarium.storage.models.kg_models import GraphQueryResult
+from prismarium.storage.models.search_models import GraphSearchResult
+from prismarium.storage.models.zotero_models import ZoteroCreator, ZoteroItem
 
 
 def test_system_prompt_tool_section_includes_all_markers():
@@ -71,7 +71,7 @@ def test_system_prompt_footnote_section_states_the_backing_limit():
     # exceeding it drops the entire otherwise-valid claim, so the model
     # needs to know the ceiling exists rather than discover it by having a
     # claim silently vanish (PR #105 Copilot review).
-    from prisma.services.chat_tools import MAX_WARRANT_BACKING
+    from prismarium.services.chat_tools import MAX_WARRANT_BACKING
     text = system_prompt_footnote_section()
     warrant_section = text[text.index('"warrant"'):text.index('"rebuts"')]
     assert str(MAX_WARRANT_BACKING) in warrant_section
@@ -150,7 +150,7 @@ def test_toolbox_search_vault_returns_wrapped_text_and_raw(vault):
 
 
 def test_toolbox_search_vault_excerpt_is_bounded(vault):
-    from prisma.services.chat_tools import _EXCERPT_CHARS
+    from prismarium.services.chat_tools import _EXCERPT_CHARS
     note = vault.root / "notes" / "big.md"
     note.parent.mkdir(parents=True, exist_ok=True)
     note.write_text("x" * (_EXCERPT_CHARS * 4), encoding="utf-8")
@@ -238,8 +238,8 @@ def test_get_node_text_returns_note_body(vault):
 
 
 def test_get_node_text_joins_chat_messages(vault):
-    from prisma.schema_gov import RichContent
-    from prisma.storage.models.vault_models import ChatRole, TurnNode
+    from prismarium.schema_gov import RichContent
+    from prismarium.storage.models.vault_models import ChatRole, TurnNode
 
     chat = vault.create_chat(title="Kùzu decision")
     vault.save_chat(chat.slug, [
@@ -298,9 +298,9 @@ def test_slug_resolves_true_for_a_real_but_empty_note(vault):
 def _graph_with_two_turns(text_a: str, text_b: str):
     from pathlib import Path
 
-    from prisma.agents.session_orchestrator import SessionOrchestrator
-    from prisma.schema_gov import RichContent
-    from prisma.storage.models.vault_models import Chat, ChatRole, TurnNode
+    from prismarium.agents.session_orchestrator import SessionOrchestrator
+    from prismarium.schema_gov import RichContent
+    from prismarium.storage.models.vault_models import Chat, ChatRole, TurnNode
 
     chat = Chat(slug="s", title="S", path=Path("/tmp/s.sess"), messages=[
         TurnNode(role=ChatRole.user, content=RichContent(value=text_a)),
@@ -424,8 +424,8 @@ def test_recall_without_chat_slug_result_has_no_chat_slug(vault):
 # ── Cross-chat RECALL (raised 2026-08-05, docs/dev/specs/chat-session-graph.md#status) ─────
 
 def _vault_chat_with_two_turns(vault: VaultService, title: str, text_a: str, text_b: str):
-    from prisma.schema_gov import RichContent
-    from prisma.storage.models.vault_models import ChatRole, TurnNode
+    from prismarium.schema_gov import RichContent
+    from prismarium.storage.models.vault_models import ChatRole, TurnNode
 
     chat = vault.create_chat(title=title)
     vault.append_messages(chat.slug, [
@@ -457,7 +457,7 @@ def test_recall_excludes_the_active_chat_from_its_own_cross_chat_search(vault):
     # discoverable via vault.list_chats() -- the exclusion filter has to
     # actually find and skip it, this isn't just "nothing else exists yet."
     current = _vault_chat_with_two_turns(vault, "Current chat", "only turn a", "only turn b")
-    from prisma.agents.session_orchestrator import SessionOrchestrator
+    from prismarium.agents.session_orchestrator import SessionOrchestrator
     graph = SessionOrchestrator(system_prompt="sys", max_history_tokens=16000).graph_for(current.messages)
     chroma = MagicMock()
     chroma.embed_texts.return_value = [[1.0]] * 3  # query + the 2 in-chat candidates only
@@ -474,7 +474,7 @@ def test_recall_excludes_the_active_chat_from_its_own_cross_chat_search(vault):
 
 
 def test_recall_caps_number_of_other_chats_searched(vault):
-    from prisma.services.chat_tools import _RECALL_CROSS_CHAT_LIMIT
+    from prismarium.services.chat_tools import _RECALL_CROSS_CHAT_LIMIT
 
     graph, current = _graph_with_two_turns("current a", "current b")
     for i in range(_RECALL_CROSS_CHAT_LIMIT + 3):
@@ -534,10 +534,10 @@ def test_call_unknown_marker_raises():
 # Three-layer coverage per tool: system-prompt visibility, TOOL_CALL_RE match,
 # ChatToolbox.call() behaviour.
 
-from prisma.storage.models.kg_models import ExpandNodeResponse, TopEntity  # noqa: E402
-from prisma.storage.models.kg_models import EdgeInfo, EntityInfo  # noqa: E402
-from prisma.storage.models.kg_models import SurprisingConnection  # noqa: E402
-from prisma.storage.models.kg_models import SuggestedQuestion  # noqa: E402
+from prismarium.storage.models.kg_models import ExpandNodeResponse, TopEntity  # noqa: E402
+from prismarium.storage.models.kg_models import EdgeInfo, EntityInfo  # noqa: E402
+from prismarium.storage.models.kg_models import SurprisingConnection  # noqa: E402
+from prismarium.storage.models.kg_models import SuggestedQuestion  # noqa: E402
 
 
 @pytest.mark.parametrize("marker", [

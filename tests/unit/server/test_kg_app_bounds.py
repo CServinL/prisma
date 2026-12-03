@@ -3,9 +3,9 @@ so its own routes must validate inputs -- the /graph public router is not
 the only line of defence."""
 from fastapi.testclient import TestClient
 
-from prisma.server import kg_app
-from prisma.services import kg_queries
-from prisma.services.knowledge_graph_service import TOP_ENTITIES_CACHE_SIZE
+from prismarium.server import kg_app
+from prismarium.services import kg_queries
+from prismarium.services.knowledge_graph_service import TOP_ENTITIES_CACHE_SIZE
 
 client = TestClient(kg_app.app)
 

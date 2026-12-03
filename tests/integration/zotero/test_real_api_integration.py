@@ -12,9 +12,9 @@ import pytest
 import os
 from typing import Optional
 from pydantic import ValidationError
-from prisma.integrations.zotero.client import ZoteroClient, ZoteroAPIConfig
-from prisma.storage.models.zotero_models import ZoteroCollection
-from prisma.utils.config import config
+from prismarium.integrations.zotero.client import ZoteroClient, ZoteroAPIConfig
+from prismarium.storage.models.zotero_models import ZoteroCollection
+from prismarium.utils.config import config
 
 
 class TestRealZoteroAPIIntegration:
@@ -51,7 +51,7 @@ class TestRealZoteroAPIIntegration:
     def test_collection_name(self) -> str:
         """Generate a unique test collection name with standard prefix"""
         import time
-        return f"prisma-test: Collection {int(time.time())}"
+        return f"prismarium-test: Collection {int(time.time())}"
     
     def test_client_initialization(self, zotero_client):
         """Test that the Zotero client initializes properly"""
@@ -113,7 +113,7 @@ class TestRealZoteroAPIIntegration:
         """Test creating a collection with a parent collection"""
         # First create a parent collection
         parent_data = {
-            'name': f"prisma-test: Parent Collection {int(__import__('time').time())}",
+            'name': f"prismarium-test: Parent Collection {int(__import__('time').time())}",
             'parentCollection': False
         }
         parent_collection = zotero_client.create_collection(parent_data)
@@ -127,7 +127,7 @@ class TestRealZoteroAPIIntegration:
         try:
             # Now create a child collection
             child_data = {
-                'name': f"prisma-test: Child Collection {int(__import__('time').time())}",
+                'name': f"prismarium-test: Child Collection {int(__import__('time').time())}",
                 'parentCollection': parent_collection.key
             }
             child_collection = zotero_client.create_collection(child_data)
@@ -337,7 +337,7 @@ class TestRealZoteroAPIIntegration:
         
         # Test creating collection with invalid parent
         collection_data = {
-            'name': f"prisma-test: Invalid Parent Test {int(__import__('time').time())}",
+            'name': f"prismarium-test: Invalid Parent Test {int(__import__('time').time())}",
             'parentCollection': 'INVALID_PARENT_123'
         }
         result = zotero_client.create_collection(collection_data)
@@ -358,7 +358,7 @@ class TestRealZoteroAPIIntegration:
             # Create multiple test collections
             for i in range(3):
                 collection_data = {
-                    'name': f"prisma-test: Bulk Collection {i+1} - {int(__import__('time').time())}",
+                    'name': f"prismarium-test: Bulk Collection {i+1} - {int(__import__('time').time())}",
                     'parentCollection': False
                 }
                 collection = zotero_client.create_collection(collection_data)
@@ -458,7 +458,7 @@ class TestZoteroItemOperations:
                 'tags': [
                     {'tag': 'test-item'},
                     {'tag': 'integration-test'},
-                    {'tag': 'prisma-test'}
+                    {'tag': 'prismarium-test'}
                 ]
             }
             
@@ -514,7 +514,7 @@ class TestZoteroItemOperations:
                     'title': f'Test Journal Article {i+1} - {int(time.time())}',
                     'creators': [{'creatorType': 'author', 'firstName': 'Test', 'lastName': f'Author{i+1}'}],
                     'publicationTitle': f'Test Journal {i+1}',
-                    'tags': [{'tag': 'batch-test'}, {'tag': 'prisma-test'}]
+                    'tags': [{'tag': 'batch-test'}, {'tag': 'prismarium-test'}]
                 }
                 for i in range(3)
             ]
@@ -525,7 +525,7 @@ class TestZoteroItemOperations:
                 'creators': [{'creatorType': 'author', 'firstName': 'Book', 'lastName': 'Author'}],
                 'publisher': 'Test Publisher',
                 'date': '2024',
-                'tags': [{'tag': 'batch-test'}, {'tag': 'prisma-test'}]
+                'tags': [{'tag': 'batch-test'}, {'tag': 'prismarium-test'}]
             })
             
             test_items.append({
@@ -534,7 +534,7 @@ class TestZoteroItemOperations:
                 'creators': [{'creatorType': 'author', 'firstName': 'Web', 'lastName': 'Author'}],
                 'url': 'https://example.com/test-page',
                 'accessDate': '2024-09-16',
-                'tags': [{'tag': 'batch-test'}, {'tag': 'prisma-test'}]
+                'tags': [{'tag': 'batch-test'}, {'tag': 'prismarium-test'}]
             })
             
             # Create all items
@@ -591,7 +591,7 @@ class TestZoteroItemOperations:
         try:
             # First create a test collection
             collection_data = {
-                'name': f'prisma-test: Collection for Items - {int(time.time())}'
+                'name': f'prismarium-test: Collection for Items - {int(time.time())}'
             }
             created_collection = zotero_client.create_collection(collection_data)
             assert created_collection is not None
@@ -603,7 +603,7 @@ class TestZoteroItemOperations:
                 'creators': [{'creatorType': 'author', 'firstName': 'Conference', 'lastName': 'Speaker'}],
                 'proceedingsTitle': 'Test Conference Proceedings',
                 'date': '2024',
-                'tags': [{'tag': 'collection-test'}, {'tag': 'prisma-test'}],
+                'tags': [{'tag': 'collection-test'}, {'tag': 'prismarium-test'}],
                 'collections': [created_collection.key]  # Assign to collection
             }
             
@@ -691,7 +691,7 @@ class TestZoteroBatchOperations:
         try:
             # Create multiple collections
             for i in range(5):
-                collection_name = f"prisma-test: Batch Collection {i+1} - {int(time.time())}"
+                collection_name = f"prismarium-test: Batch Collection {i+1} - {int(time.time())}"
                 collection_data = {"name": collection_name}
                 collection = zotero_client.create_collection(collection_data)
                 assert collection is not None
@@ -738,7 +738,7 @@ class TestZoteroBatchOperations:
         try:
             # Create enough collections to test pagination
             for i in range(3):
-                collection_name = f"prisma-test: Pagination {i+1} - {int(time.time())}"
+                collection_name = f"prismarium-test: Pagination {i+1} - {int(time.time())}"
                 collection_data = {"name": collection_name}
                 collection = zotero_client.create_collection(collection_data)
                 assert collection is not None
@@ -817,7 +817,7 @@ class TestZoteroLibraryCleanupVerification:
         all_items = zotero_client.get_items(limit=200)
         
         test_items_found = []
-        test_tags = ['test-item', 'integration-test', 'prisma-test', 'batch-test', 'collection-test']
+        test_tags = ['test-item', 'integration-test', 'prismarium-test', 'batch-test', 'collection-test']
         
         for item in all_items:
             item_tags = item.get('data', {}).get('tags', [])
@@ -829,7 +829,7 @@ class TestZoteroLibraryCleanupVerification:
             # also used here) is not reliable: real academic papers routinely
             # contain generic words like "test" or "testbed" (e.g. a paper
             # about statistical hypothesis testing), and a paper literally
-            # named "Prisma" is a real, legitimate reference — not an artifact
+            # named "Prismarium" is a real, legitimate reference — not an artifact
             # of this test suite sharing the same project name.
             has_test_tags = any(
                 any(tag.get('tag', '').lower() in test_tag for test_tag in test_tags)
@@ -853,8 +853,8 @@ class TestZoteroLibraryCleanupVerification:
     def test_no_test_collections_remain_in_library(self, zotero_client):
         """Verify that no test collections remain in the library - clean up any found
         
-        Uses the standard 'prisma-test:' prefix to safely identify test collections.
-        This ensures production collections (like 'Prisma: Research Stream Name') are never touched.
+        Uses the standard 'prismarium-test:' prefix to safely identify test collections.
+        This ensures production collections (like 'Prismarium: Research Stream Name') are never touched.
         """
         if not zotero_client:
             pytest.skip("Zotero client not available")
@@ -871,7 +871,7 @@ class TestZoteroLibraryCleanupVerification:
         test_collections_found = []
         
         # SAFE AND PRECISE: Only collections with the standard test prefix will be cleaned up
-        PRISMA_TEST_PREFIX = "prisma-test"
+        PRISMARIUM_TEST_PREFIX = "prismarium-test"
         
         for collection in all_collections:
             # Handle both raw dicts and ZoteroCollection objects
@@ -883,9 +883,9 @@ class TestZoteroLibraryCleanupVerification:
                 collection_key = collection.get('key', '')
             
             # SAFETY CHECK: Only delete collections that contain our test prefix
-            # This covers both "prisma-test: Name" and "Prisma: prisma-test: Name" formats
+            # This covers both "prismarium-test: Name" and "Prismarium: prismarium-test: Name" formats
             # This ensures we NEVER accidentally delete production collections
-            if PRISMA_TEST_PREFIX in collection_name:
+            if PRISMARIUM_TEST_PREFIX in collection_name:
                 test_collections_found.append({
                     'key': collection_key,
                     'name': collection_name

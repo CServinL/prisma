@@ -9,10 +9,10 @@ bash tests-sets/run-mocked.sh
 
 echo "=== web-api ==="
 if [[ -n "${ZOTERO_API_KEY:-}" && -n "${ZOTERO_LIBRARY_ID:-}" ]]; then
-  ~/prisma/bin/pytest tests-sets/web-api/ -v || true
+  ~/prismarium/bin/pytest tests-sets/web-api/ -v || true
 else
   echo "  SKIPPED — ZOTERO_API_KEY / ZOTERO_LIBRARY_ID not set"
 fi
 
 echo "=== e2e ==="
-~/prisma/bin/pytest tests-sets/e2e/ -v || true
+~/prismarium/bin/pytest tests-sets/e2e/ -v || true

@@ -5,16 +5,16 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from prisma.agents.chat_agent import (
+from prismarium.agents.chat_agent import (
     MAX_TOOL_ITERATIONS,
     ChatAgent,
     _extract_claims,
     _GROUNDING_TOOLS,
     _turn_had_no_grounding,
 )
-from prisma.schema_gov import RichContent
-from prisma.services.chat_tools import ToolResult
-from prisma.storage.models.vault_models import (
+from prismarium.schema_gov import RichContent
+from prismarium.services.chat_tools import ToolResult
+from prismarium.storage.models.vault_models import (
     ChatRole, CitedClaimNode, InferenceNode, Note, Qualifier, ToolCallNode, TurnNode,
 )
 
@@ -854,7 +854,7 @@ def test_extract_claims_rejects_non_integer_rebuts_values(bad_rebuts):
     # exists and isn't claim 2's own index, so a coercion to 1 would
     # resolve "successfully" if StrictInt weren't in effect -- this isn't
     # caught by the separate no-such-index/self-reference checks
-    # (github.com/CServinL/prisma/pull/105, Copilot review).
+    # (github.com/CServinL/prismarium/pull/105, Copilot review).
     footnotes = json.dumps([
         {"index": 1, "relation": "citation", "sources": ["a"]},
         {"index": 2, "relation": "citation", "sources": ["b"], "rebuts": bad_rebuts},
@@ -911,7 +911,7 @@ def test_extract_claims_drops_a_claim_that_rebuts_an_already_dropped_claim():
     # Claim 2 rebuts claim 1 -- resolved successfully at parse time (claim 1
     # was still a valid same-turn index then), but claim 1 no longer
     # exists, so claim 2 must be dropped too, not left pointing at nothing
-    # (github.com/CServinL/prisma/pull/105, Copilot review).
+    # (github.com/CServinL/prismarium/pull/105, Copilot review).
     reply = (
         'Two claims here.\n'
         'FOOTNOTES_JSON: [{"index": 1, "relation": "citation", "sources": ["a"], "rebuts": 99}, '
@@ -927,7 +927,7 @@ def test_extract_claims_drops_both_claims_sharing_a_duplicate_index():
     # Two entries both self-report index 1 -- by_index (and the UI's
     # id="chat-turn-N-claim-1" DOM anchor) can't tell them apart, so both
     # are dropped rather than one winning arbitrarily
-    # (github.com/CServinL/prisma/pull/105, Copilot review).
+    # (github.com/CServinL/prismarium/pull/105, Copilot review).
     reply = (
         'Two claims, same index.\n'
         'FOOTNOTES_JSON: [{"index": 1, "relation": "citation", "sources": ["a"]}, '
@@ -1406,7 +1406,7 @@ def test_respond_drops_a_claim_rebutting_another_dropped_for_bad_sources():
     # checked). Claim 2's sources don't resolve, so it's dropped by
     # respond()'s later filter -- claim 1 must cascade-drop too, not
     # survive pointing at a claim id no longer in the turn
-    # (github.com/CServinL/prisma/pull/105, Copilot review).
+    # (github.com/CServinL/prismarium/pull/105, Copilot review).
     llm = MagicMock()
     llm.model = "test-model"
     llm.context_window = 1_000_000

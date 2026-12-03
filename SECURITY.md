@@ -2,14 +2,14 @@
 
 ## Current state
 
-This policy mixes what Prisma does today with goals. What is true today:
+This policy mixes what Prismarium does today with goals. What is true today:
 
 - **Versions:** there are no releases or tags yet (`VERSION` reads `0.4.1`). Only the latest `main` is maintained.
 - **Authentication:** an optional password mode (a bcrypt hash and a signed session token) for clients on private
   network addresses. The default mode is `none`, which lets anyone on the private network in; connections from
   public addresses are always rejected. There is no multi-factor authentication and there are no roles. See
   [Deployment models and access](docs/wiki/setup/deployment-models.md).
-- **Transport:** Prisma serves plain HTTP. Put a reverse proxy in front of it for TLS.
+- **Transport:** Prismarium serves plain HTTP. Put a reverse proxy in front of it for TLS.
 - **At rest:** the vault, the indexes and the configuration are stored unencrypted.
 - **Secrets:** API keys can be read from environment variables named in the configuration, so they need not be
   written into the config file.
@@ -17,7 +17,7 @@ This policy mixes what Prisma does today with goals. What is true today:
   untrusted content.
 - **Automated scanning:** GitHub secret scanning and push protection are enabled. Dependabot security updates are
   disabled, and no workflow runs SAST, DAST or container scanning.
-- **Reporting:** GitHub's private vulnerability reporting is enabled (Security tab → Report a vulnerability). Prisma
+- **Reporting:** GitHub's private vulnerability reporting is enabled (Security tab → Report a vulnerability). Prismarium
   publishes no email address: all contact goes through GitHub.
 
 The sections that follow describe goals and intended practice, not what is in place today.
@@ -34,7 +34,7 @@ We take security seriously and provide security updates for the following versio
 
 ## Security Standards
 
-As a research workspace, Prisma handles sensitive academic data and must maintain high security standards:
+As a research workspace, Prismarium handles sensitive academic data and must maintain high security standards:
 
 ### Data Protection
 - **Research Data**: Protect confidentiality of research content and user data

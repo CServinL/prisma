@@ -1,9 +1,9 @@
 """
 e2e: literature review via the API — full flow from search through analysis
-to output file. `prisma review` (CLI) was removed 2026-07-27 in favor of
+to output file. `prismarium review` (CLI) was removed 2026-07-27 in favor of
 POST /review; this test moved with it, matching test_stream_flow.py's
 already-established pattern of exercising the real app directly via
-TestClient against the host's real ~/.config/prisma/config.toml, rather
+TestClient against the host's real ~/.config/prismarium/config.toml, rather
 than invoking the CLI or building an isolated fixture config.
 """
 
@@ -16,7 +16,7 @@ from fastapi.testclient import TestClient
 
 @pytest.fixture(scope="module")
 def client():
-    from prisma.server.app import app
+    from prismarium.server.app import app
     with TestClient(app, raise_server_exceptions=True) as tc:
         yield tc
 

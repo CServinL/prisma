@@ -1,6 +1,6 @@
 """Logic tests for the UI dev watcher (_src_hash, _ui_watcher, /ui/dev/version).
 
-Lives in prisma.server.web_app, not prisma.server.app — the Web process owns
+Lives in prismarium.server.web_app, not prismarium.server.app — the Web process owns
 UI serving and the dev watcher independently of the API process (ADR-012).
 """
 import threading
@@ -15,8 +15,8 @@ import pytest
 
 def test_src_hash_empty_dir(tmp_path):
     """Hash of an empty directory is stable across two calls."""
-    from prisma.server.web_app import _src_hash
-    with patch("prisma.server.web_app._ui_src", tmp_path):
+    from prismarium.server.web_app import _src_hash
+    with patch("prismarium.server.web_app._ui_src", tmp_path):
         h1 = _src_hash()
         h2 = _src_hash()
     assert h1 == h2
@@ -25,10 +25,10 @@ def test_src_hash_empty_dir(tmp_path):
 
 def test_src_hash_changes_on_file_write(tmp_path):
     """Hash changes when a file's mtime_ns changes."""
-    from prisma.server.web_app import _src_hash
+    from prismarium.server.web_app import _src_hash
     f = tmp_path / "Component.svelte"
     f.write_text("export let x = 1;")
-    with patch("prisma.server.web_app._ui_src", tmp_path):
+    with patch("prismarium.server.web_app._ui_src", tmp_path):
         h1 = _src_hash()
         time.sleep(0.01)  # ensure mtime_ns advances
         f.write_text("export let x = 2;")
@@ -38,19 +38,19 @@ def test_src_hash_changes_on_file_write(tmp_path):
 
 def test_src_hash_stable_without_changes(tmp_path):
     """Hash is identical across multiple reads when nothing changes."""
-    from prisma.server.web_app import _src_hash
+    from prismarium.server.web_app import _src_hash
     (tmp_path / "a.svelte").write_text("a")
     (tmp_path / "b.svelte").write_text("b")
-    with patch("prisma.server.web_app._ui_src", tmp_path):
+    with patch("prismarium.server.web_app._ui_src", tmp_path):
         hashes = [_src_hash() for _ in range(5)]
     assert len(set(hashes)) == 1
 
 
 def test_src_hash_new_file_detected(tmp_path):
     """Hash changes when a new file is added."""
-    from prisma.server.web_app import _src_hash
+    from prismarium.server.web_app import _src_hash
     (tmp_path / "existing.svelte").write_text("x")
-    with patch("prisma.server.web_app._ui_src", tmp_path):
+    with patch("prismarium.server.web_app._ui_src", tmp_path):
         h1 = _src_hash()
         (tmp_path / "new.svelte").write_text("y")
         h2 = _src_hash()
@@ -66,7 +66,7 @@ def test_watcher_increments_version_on_change(tmp_path):
     (simulating a file change), then raises StopIteration on the debounce sleep
     so the loop exits after one iteration.
     """
-    import prisma.server.web_app as web_module
+    import prismarium.server.web_app as web_module
 
     original_state = web_module._ui_dev_state.copy()
     try:
@@ -98,9 +98,9 @@ def test_watcher_increments_version_on_change(tmp_path):
             elif sleep_calls[0] >= 3:
                 raise StopIteration
 
-        with patch("prisma.server.web_app._src_hash", side_effect=hash_sequence), \
-             patch("prisma.server.web_app.subprocess.run", side_effect=fake_run), \
-             patch("prisma.server.web_app.time.sleep", side_effect=controlled_sleep):
+        with patch("prismarium.server.web_app._src_hash", side_effect=hash_sequence), \
+             patch("prismarium.server.web_app.subprocess.run", side_effect=fake_run), \
+             patch("prismarium.server.web_app.time.sleep", side_effect=controlled_sleep):
             try:
                 web_module._ui_watcher()
             except StopIteration:
@@ -116,7 +116,7 @@ def test_watcher_increments_version_on_change(tmp_path):
 
 def test_watcher_no_build_when_unchanged(tmp_path):
     """Watcher does not call build if the hash doesn't change."""
-    import prisma.server.web_app as web_module
+    import prismarium.server.web_app as web_module
 
     original_src = web_module._ui_src
     original_state = web_module._ui_dev_state.copy()
@@ -133,7 +133,7 @@ def test_watcher_no_build_when_unchanged(tmp_path):
             if call_count[0] >= 3:
                 raise StopIteration
 
-        with patch("prisma.server.web_app.subprocess.run") as mock_build, \
+        with patch("prismarium.server.web_app.subprocess.run") as mock_build, \
              patch("time.sleep", side_effect=counting_sleep):
             try:
                 web_module._ui_watcher()
@@ -153,7 +153,7 @@ def test_watcher_no_build_when_unchanged(tmp_path):
 def test_dev_version_endpoint_initial():
     """Endpoint returns version=0, building=False at startup."""
     from fastapi.testclient import TestClient
-    import prisma.server.web_app as web_module
+    import prismarium.server.web_app as web_module
 
     original_state = web_module._ui_dev_state.copy()
     try:
@@ -169,7 +169,7 @@ def test_dev_version_endpoint_initial():
 def test_dev_version_endpoint_reflects_state():
     """Endpoint reflects current version and building flag."""
     from fastapi.testclient import TestClient
-    import prisma.server.web_app as web_module
+    import prismarium.server.web_app as web_module
 
     original_state = web_module._ui_dev_state.copy()
     try:

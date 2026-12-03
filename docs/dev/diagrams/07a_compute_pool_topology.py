@@ -1,4 +1,4 @@
-"""prisma — GPU/LLM compute-pool topology (ADR-012 addendum).
+"""prismarium — GPU/LLM compute-pool topology (ADR-012 addendum).
 
 Run: .venv/bin/python docs/dev/diagrams/07a_compute_pool_topology.py
 
@@ -14,7 +14,7 @@ from sysatlas import SystemMap
 
 OUT = Path(__file__).with_suffix(".html")
 
-tp = SystemMap(title="prisma — compute-pool topology")
+tp = SystemMap(title="prismarium — compute-pool topology")
 
 tp.group("Callers",  color="#0ea5e9", label="Three independent Ollama callers")
 tp.group("Arbiter",  color="#f43f5e", label="Supervisor")

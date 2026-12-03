@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from prisma.services.vault import VaultService, save_chat_session
-from prisma.storage.models.vault_models import NodeType, SourceKind, SourceOrigin
+from prismarium.services.vault import VaultService, save_chat_session
+from prismarium.storage.models.vault_models import NodeType, SourceKind, SourceOrigin
 
 
 @pytest.fixture
@@ -414,7 +414,7 @@ class TestCitekeyExists:
         # multi-byte UTF-8 content could otherwise consume up to 4x the
         # ceiling. Re-encodes each read() call's return value back to
         # UTF-8 so the measurement doesn't assume text vs binary mode.
-        from prisma.services.vault import _CITEKEY_SCAN_MAX_BYTES
+        from prismarium.services.vault import _CITEKEY_SCAN_MAX_BYTES
 
         path = vault.default_dirs[NodeType.source] / "malformed.md"
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -751,7 +751,7 @@ class TestAttachSourceCompanion:
             time.sleep(0.15)
             return "extracted text"
 
-        monkeypatch.setattr("prisma.services.vault.pdf_bytes_to_md", slow_pdf_bytes_to_md)
+        monkeypatch.setattr("prismarium.services.vault.pdf_bytes_to_md", slow_pdf_bytes_to_md)
 
         def upload():
             vault.attach_source_companion(source.slug, "paper.pdf", b"pdf bytes")
@@ -810,7 +810,7 @@ class TestAttachSourceCompanion:
     def test_first_attach_does_not_clobber_a_hand_typed_body(self, vault, monkeypatch):
         # A first attachment must not force through the empty-body-only
         # gate -- a genuinely hand-typed body must survive it.
-        monkeypatch.setattr("prisma.services.vault.pdf_bytes_to_md", lambda data: "extracted text")
+        monkeypatch.setattr("prismarium.services.vault.pdf_bytes_to_md", lambda data: "extracted text")
         source = vault.create_source_from_citekey(
             "smith2024", "A Great Paper", "hand-typed body, no companion yet",
             zotero_key="ABC123", authors=[], tags=[],
@@ -822,7 +822,7 @@ class TestAttachSourceCompanion:
         # A .jpg cover attached first never runs extraction, so a
         # following .pdf attach is still a first real extraction, not a
         # replace -- it must not force through the empty-body-only gate.
-        monkeypatch.setattr("prisma.services.vault.pdf_bytes_to_md", lambda data: "extracted text")
+        monkeypatch.setattr("prismarium.services.vault.pdf_bytes_to_md", lambda data: "extracted text")
         source = vault.create_source_from_citekey(
             "smith2024", "A Great Paper", "My own hand-typed summary.",
             zotero_key="ABC123", authors=[], tags=[],
@@ -837,7 +837,7 @@ class TestAttachSourceCompanion:
         # conversion isn't installed in this dev venv (degrades to ""),
         # so pdf_bytes_to_md is monkeypatched to exercise the force gate.
         calls = iter(["first extracted text", "second extracted text"])
-        monkeypatch.setattr("prisma.services.vault.pdf_bytes_to_md", lambda data: next(calls))
+        monkeypatch.setattr("prismarium.services.vault.pdf_bytes_to_md", lambda data: next(calls))
         source = vault.create_source_from_citekey(
             "smith2024", "A Great Paper", "", zotero_key="ABC123", authors=[], tags=[],
         )
@@ -851,7 +851,7 @@ class TestAttachSourceCompanion:
         # the JPG swap in between must not make it look like a first
         # extraction.
         calls = iter(["first extracted text", "second extracted text"])
-        monkeypatch.setattr("prisma.services.vault.pdf_bytes_to_md", lambda data: next(calls))
+        monkeypatch.setattr("prismarium.services.vault.pdf_bytes_to_md", lambda data: next(calls))
         source = vault.create_source_from_citekey(
             "smith2024", "A Great Paper", "", zotero_key="ABC123", authors=[], tags=[],
         )
@@ -867,7 +867,7 @@ class TestAttachSourceCompanion:
         # after a hand edit, body_extracted must no longer read as True, or
         # the next companion replace force-reextracts and discards the edit.
         calls = iter(["first extracted text", "second extracted text"])
-        monkeypatch.setattr("prisma.services.vault.pdf_bytes_to_md", lambda data: next(calls))
+        monkeypatch.setattr("prismarium.services.vault.pdf_bytes_to_md", lambda data: next(calls))
         source = vault.create_source_from_citekey(
             "smith2024", "A Great Paper", "", zotero_key="ABC123", authors=[], tags=[],
         )
@@ -879,7 +879,7 @@ class TestAttachSourceCompanion:
 
     def test_reuploading_identical_bytes_does_not_reextract(self, vault, monkeypatch):
         calls = []
-        monkeypatch.setattr("prisma.services.vault.pdf_bytes_to_md", lambda data: calls.append(data) or "extracted once")
+        monkeypatch.setattr("prismarium.services.vault.pdf_bytes_to_md", lambda data: calls.append(data) or "extracted once")
         source = vault.create_source_from_citekey(
             "smith2024", "A Great Paper", "", zotero_key="ABC123", authors=[], tags=[],
         )
@@ -954,7 +954,7 @@ class TestEnsureMdFormatCleansUpOnFailure:
     def test_failed_final_write_preserves_the_existing_md_body(self, vault, monkeypatch):
         # A failed final write must not destroy the body this Source
         # already had.
-        monkeypatch.setattr("prisma.services.vault.pdf_bytes_to_md", lambda data: "extracted text")
+        monkeypatch.setattr("prismarium.services.vault.pdf_bytes_to_md", lambda data: "extracted text")
         source = vault.create_source_from_citekey(
             "smith2024", "A Great Paper", "original body", zotero_key="ABC123", authors=[], tags=[],
         )
@@ -991,7 +991,7 @@ class TestEnsureMdFormatCleansUpOnFailure:
             time.sleep(0.15)
             return "extracted text"
 
-        monkeypatch.setattr("prisma.services.vault.pdf_bytes_to_md", slow_pdf_bytes_to_md)
+        monkeypatch.setattr("prismarium.services.vault.pdf_bytes_to_md", slow_pdf_bytes_to_md)
 
         def generate():
             vault.ensure_md_format(source.slug)
@@ -1025,7 +1025,7 @@ class TestEnsureMdFormatCleansUpOnFailure:
         )
         companion_path = source.path.with_suffix(".pdf")
         companion_path.write_bytes(b"pdf bytes")
-        monkeypatch.setattr("prisma.services.vault.pdf_bytes_to_md", lambda data: "extracted text")
+        monkeypatch.setattr("prismarium.services.vault.pdf_bytes_to_md", lambda data: "extracted text")
 
         lock_key = vault._key_for(source.path.with_suffix(".md"))
         real_find_companion = VaultService.find_companion
@@ -1563,7 +1563,7 @@ class TestDeleteNode:
             proceed.wait(timeout=2)
             return real_save_chat_session(chat_obj, path)
 
-        monkeypatch.setattr("prisma.services.vault.save_chat_session", blocking_save_chat_session)
+        monkeypatch.setattr("prismarium.services.vault.save_chat_session", blocking_save_chat_session)
 
         t_append = threading.Thread(target=lambda: vault.append_messages(chat.slug, []))
         t_append.start()
@@ -1758,7 +1758,7 @@ class TestMoveAndRenameNodeLocking:
                 proceed.wait(timeout=2)
             return real_save_chat_session(chat_obj, path)
 
-        monkeypatch.setattr("prisma.services.vault.save_chat_session", blocking_save_chat_session)
+        monkeypatch.setattr("prismarium.services.vault.save_chat_session", blocking_save_chat_session)
 
         t_append = threading.Thread(target=lambda: vault.append_messages(chat.slug, []))
         t_append.start()
@@ -1829,7 +1829,7 @@ class TestMoveAndRenameNodeLocking:
                 proceed.wait(timeout=2)
             return real_save_chat_session(chat_obj, path)
 
-        monkeypatch.setattr("prisma.services.vault.save_chat_session", blocking_save_chat_session)
+        monkeypatch.setattr("prismarium.services.vault.save_chat_session", blocking_save_chat_session)
 
         t_rename = threading.Thread(target=lambda: vault.rename_node(chat.slug, "Renamed"))
         t_rename.start()
@@ -1924,7 +1924,7 @@ class TestPerFileLockIsolation:
             extraction_may_finish.wait(timeout=2)
             return "extracted text"
 
-        monkeypatch.setattr("prisma.services.vault.pdf_bytes_to_md", blocking_pdf_bytes_to_md)
+        monkeypatch.setattr("prismarium.services.vault.pdf_bytes_to_md", blocking_pdf_bytes_to_md)
 
         t_a = threading.Thread(
             target=lambda: vault.attach_source_companion(source_a.slug, "paper.pdf", b"pdf bytes")
@@ -1969,7 +1969,7 @@ class TestPerFileLockIsolation:
             extraction_may_finish.wait(timeout=2)
             return "extracted text"
 
-        monkeypatch.setattr("prisma.services.vault.pdf_bytes_to_md", blocking_pdf_bytes_to_md)
+        monkeypatch.setattr("prismarium.services.vault.pdf_bytes_to_md", blocking_pdf_bytes_to_md)
 
         t_extract = threading.Thread(
             target=lambda: vault.attach_source_companion(source_a.slug, "paper.pdf", b"pdf bytes")

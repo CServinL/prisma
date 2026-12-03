@@ -8,10 +8,10 @@ from unittest.mock import MagicMock
 
 from fastapi.testclient import TestClient
 
-from prisma.schema_gov import RichContent
-from prisma.server.app import app
-from prisma.services.vault import VaultService
-from prisma.storage.models.vault_models import Chat, ChatRole, CitedClaimNode, InferenceNode, NodeType, TurnNode
+from prismarium.schema_gov import RichContent
+from prismarium.server.app import app
+from prismarium.services.vault import VaultService
+from prismarium.storage.models.vault_models import Chat, ChatRole, CitedClaimNode, InferenceNode, NodeType, TurnNode
 
 client = TestClient(app, client=("127.0.0.1", 12345))
 
@@ -25,7 +25,7 @@ def _msg(role: ChatRole, text: str, **overrides) -> TurnNode:
 
 
 def test_chat_route_returns_claims_from_assistant_message(monkeypatch):
-    from prisma.server import app as app_module
+    from prismarium.server import app as app_module
 
     vault = MagicMock()
     vault.get_chat.return_value = _chat()
@@ -55,7 +55,7 @@ def test_chat_route_returns_claims_from_assistant_message(monkeypatch):
 
 
 def test_chat_route_claims_default_to_empty_list(monkeypatch):
-    from prisma.server import app as app_module
+    from prismarium.server import app as app_module
 
     vault = MagicMock()
     vault.get_chat.return_value = _chat()
@@ -74,7 +74,7 @@ def test_chat_route_claims_default_to_empty_list(monkeypatch):
 
 
 def test_chat_route_passes_chat_slug_to_respond(monkeypatch):
-    from prisma.server import app as app_module
+    from prismarium.server import app as app_module
 
     vault = MagicMock()
     vault.get_chat.return_value = _chat(slug="my-chat")
@@ -92,9 +92,9 @@ def test_chat_route_passes_chat_slug_to_respond(monkeypatch):
 
 
 def test_chat_route_returns_recalls_from_assistant_message(monkeypatch):
-    from prisma.storage.models.vault_models import RecallRef
+    from prismarium.storage.models.vault_models import RecallRef
 
-    from prisma.server import app as app_module
+    from prismarium.server import app as app_module
 
     vault = MagicMock()
     vault.get_chat.return_value = _chat()
@@ -116,7 +116,7 @@ def test_chat_route_returns_recalls_from_assistant_message(monkeypatch):
 
 
 def test_chat_route_returns_sanitized_html_with_footnote_marker_span(monkeypatch, tmp_path):
-    from prisma.server import app as app_module
+    from prismarium.server import app as app_module
 
     # A real VaultService, not a MagicMock -- _render_chat_html actually
     # renders through docu_craft (citekey indexing, etc.), which a mock
@@ -146,7 +146,7 @@ def test_chat_route_returns_sanitized_html_with_footnote_marker_span(monkeypatch
 
 
 def test_get_chat_route_populates_html_on_historical_assistant_messages(monkeypatch, tmp_path):
-    from prisma.server import app as app_module
+    from prismarium.server import app as app_module
 
     real_vault = VaultService(vault_root=tmp_path / "vault")
     real_vault.ensure_dirs()
@@ -176,7 +176,7 @@ def test_create_chat_falls_back_to_auto_title_for_whitespace_only_title(monkeypa
     # truthy, so a blank/whitespace-only title was kept verbatim instead
     # of falling back to the auto-generated timestamp title -- same class
     # of bug Note/Source's _reject_blank_title() closes for those models.
-    from prisma.server import app as app_module
+    from prismarium.server import app as app_module
 
     real_vault = VaultService(vault_root=tmp_path / "vault")
     real_vault.ensure_dirs()
@@ -194,7 +194,7 @@ def test_create_chat_falls_back_to_auto_title_for_whitespace_only_title(monkeypa
 
 
 def test_chat_route_404_when_chat_not_found(monkeypatch):
-    from prisma.server import app as app_module
+    from prismarium.server import app as app_module
 
     vault = MagicMock()
     vault.get_chat.side_effect = FileNotFoundError()
@@ -208,7 +208,7 @@ def test_chat_route_404_when_chat_not_found(monkeypatch):
 # ── v3: attachments/attached_slugs flow into the user TurnNode ──────────────
 
 def test_chat_route_passes_attachments_and_attached_slugs_to_user_turn(monkeypatch):
-    from prisma.server import app as app_module
+    from prismarium.server import app as app_module
 
     vault = MagicMock()
     vault.get_chat.return_value = _chat()
@@ -233,7 +233,7 @@ def test_chat_route_passes_attachments_and_attached_slugs_to_user_turn(monkeypat
 
 
 def test_chat_route_attachments_default_to_empty(monkeypatch):
-    from prisma.server import app as app_module
+    from prismarium.server import app as app_module
 
     vault = MagicMock()
     vault.get_chat.return_value = _chat()
@@ -258,7 +258,7 @@ _JPG_MAGIC = b"\xff\xd8\xff" + b"\x00" * 16
 
 
 def test_upload_attachment_writes_file_and_returns_asset_media_node(monkeypatch, tmp_path):
-    from prisma.server import app as app_module
+    from prismarium.server import app as app_module
 
     real_vault = VaultService(vault_root=tmp_path / "vault")
     real_vault.ensure_dirs()
@@ -278,7 +278,7 @@ def test_upload_attachment_writes_file_and_returns_asset_media_node(monkeypatch,
 
 
 def test_upload_attachment_svg_file_returns_inline_media_node(monkeypatch, tmp_path):
-    from prisma.server import app as app_module
+    from prismarium.server import app as app_module
 
     real_vault = VaultService(vault_root=tmp_path / "vault")
     real_vault.ensure_dirs()
@@ -301,7 +301,7 @@ def test_upload_attachment_svg_file_returns_inline_media_node(monkeypatch, tmp_p
 
 
 def test_upload_attachment_drawio_file_returns_inline_media_node(monkeypatch, tmp_path):
-    from prisma.server import app as app_module
+    from prismarium.server import app as app_module
 
     real_vault = VaultService(vault_root=tmp_path / "vault")
     real_vault.ensure_dirs()
@@ -321,7 +321,7 @@ def test_upload_attachment_drawio_file_returns_inline_media_node(monkeypatch, tm
 
 
 def test_upload_attachment_tex_file_falls_back_to_filename(monkeypatch, tmp_path):
-    from prisma.server import app as app_module
+    from prismarium.server import app as app_module
 
     real_vault = VaultService(vault_root=tmp_path / "vault")
     real_vault.ensure_dirs()
@@ -341,7 +341,7 @@ def test_upload_attachment_tex_file_falls_back_to_filename(monkeypatch, tmp_path
 
 
 def test_upload_attachment_rejects_non_jpg_bytes(monkeypatch, tmp_path):
-    from prisma.server import app as app_module
+    from prismarium.server import app as app_module
 
     real_vault = VaultService(vault_root=tmp_path / "vault")
     real_vault.ensure_dirs()
@@ -357,7 +357,7 @@ def test_upload_attachment_rejects_non_jpg_bytes(monkeypatch, tmp_path):
 
 
 def test_upload_attachment_404_when_chat_not_found(monkeypatch):
-    from prisma.server import app as app_module
+    from prismarium.server import app as app_module
 
     vault = MagicMock()
     vault.get_chat.side_effect = FileNotFoundError()
@@ -374,8 +374,8 @@ def test_upload_attachment_404_when_chat_not_found(monkeypatch):
 # ── GET /models ───────────────────────────────────────────────────────────
 
 def test_list_models_returns_ollama_tags(monkeypatch):
-    from prisma.server import app as app_module
-    from prisma.utils.config import ChatConfig, ConfigLoader, LLMConfig
+    from prismarium.server import app as app_module
+    from prismarium.utils.config import ChatConfig, ConfigLoader, LLMConfig
 
     class FakeResp:
         def raise_for_status(self):
@@ -387,7 +387,7 @@ def test_list_models_returns_ollama_tags(monkeypatch):
     cfg = MagicMock(spec=ConfigLoader)
     cfg.get_chat_config.return_value = ChatConfig(model="qwen2.5:7b-32k")
     cfg.get_llm_config.return_value = LLMConfig(host="localhost:11434")
-    monkeypatch.setattr("prisma.utils.config.ConfigLoader", lambda: cfg)
+    monkeypatch.setattr("prismarium.utils.config.ConfigLoader", lambda: cfg)
     monkeypatch.setattr("requests.get", lambda *a, **k: FakeResp())
 
     r = client.get("/models")
@@ -399,8 +399,8 @@ def test_list_models_returns_ollama_tags(monkeypatch):
 
 
 def test_list_models_degrades_to_current_only_when_ollama_unreachable(monkeypatch):
-    from prisma.server import app as app_module
-    from prisma.utils.config import ChatConfig, ConfigLoader, LLMConfig
+    from prismarium.server import app as app_module
+    from prismarium.utils.config import ChatConfig, ConfigLoader, LLMConfig
 
     def _raise(*a, **k):
         raise ConnectionError("no route to host")
@@ -408,7 +408,7 @@ def test_list_models_degrades_to_current_only_when_ollama_unreachable(monkeypatc
     cfg = MagicMock(spec=ConfigLoader)
     cfg.get_chat_config.return_value = ChatConfig(model="qwen2.5:7b-32k")
     cfg.get_llm_config.return_value = LLMConfig(host="localhost:11434")
-    monkeypatch.setattr("prisma.utils.config.ConfigLoader", lambda: cfg)
+    monkeypatch.setattr("prismarium.utils.config.ConfigLoader", lambda: cfg)
     monkeypatch.setattr("requests.get", _raise)
 
     r = client.get("/models")
@@ -422,8 +422,8 @@ def test_list_models_returns_llama_swap_openai_models(monkeypatch):
     # /v1/models ({"data": [{"id": ...}]}), NOT Ollama's /api/tags shape.
     # Found live: querying /api/tags against llama-swap 404s, silently
     # degrading to a single-model list that hides the picker entirely.
-    from prisma.server import app as app_module
-    from prisma.utils.config import ChatConfig, ConfigLoader, LLMConfig
+    from prismarium.server import app as app_module
+    from prismarium.utils.config import ChatConfig, ConfigLoader, LLMConfig
 
     class FakeResp:
         def raise_for_status(self):
@@ -435,7 +435,7 @@ def test_list_models_returns_llama_swap_openai_models(monkeypatch):
     cfg = MagicMock(spec=ConfigLoader)
     cfg.get_chat_config.return_value = ChatConfig(provider="llama_cpp", model="qwen2.5-3b")
     cfg.get_llm_config.return_value = LLMConfig(host="localhost:8090")
-    monkeypatch.setattr("prisma.utils.config.ConfigLoader", lambda: cfg)
+    monkeypatch.setattr("prismarium.utils.config.ConfigLoader", lambda: cfg)
     monkeypatch.setattr("requests.get", lambda *a, **k: FakeResp())
 
     r = client.get("/models")
@@ -447,8 +447,8 @@ def test_list_models_returns_llama_swap_openai_models(monkeypatch):
 
 
 def test_list_models_degrades_to_current_only_when_llama_swap_unreachable(monkeypatch):
-    from prisma.server import app as app_module
-    from prisma.utils.config import ChatConfig, ConfigLoader, LLMConfig
+    from prismarium.server import app as app_module
+    from prismarium.utils.config import ChatConfig, ConfigLoader, LLMConfig
 
     def _raise(*a, **k):
         raise ConnectionError("no route to host")
@@ -456,7 +456,7 @@ def test_list_models_degrades_to_current_only_when_llama_swap_unreachable(monkey
     cfg = MagicMock(spec=ConfigLoader)
     cfg.get_chat_config.return_value = ChatConfig(provider="llama_cpp", model="qwen2.5-3b")
     cfg.get_llm_config.return_value = LLMConfig(host="localhost:8090")
-    monkeypatch.setattr("prisma.utils.config.ConfigLoader", lambda: cfg)
+    monkeypatch.setattr("prismarium.utils.config.ConfigLoader", lambda: cfg)
     monkeypatch.setattr("requests.get", _raise)
 
     r = client.get("/models")
@@ -468,7 +468,7 @@ def test_list_models_degrades_to_current_only_when_llama_swap_unreachable(monkey
 # ── POST /chats/{slug}/attachments/promote ───────────────────────────────────
 
 def test_promote_asset_media_node_copies_file_and_returns_note_slug(monkeypatch, tmp_path):
-    from prisma.server import app as app_module
+    from prismarium.server import app as app_module
 
     real_vault = VaultService(vault_root=tmp_path / "vault")
     real_vault.ensure_dirs()
@@ -494,7 +494,7 @@ def test_promote_asset_media_node_copies_file_and_returns_note_slug(monkeypatch,
 
 
 def test_promote_inline_media_node_writes_companion_text(monkeypatch, tmp_path):
-    from prisma.server import app as app_module
+    from prismarium.server import app as app_module
 
     real_vault = VaultService(vault_root=tmp_path / "vault")
     real_vault.ensure_dirs()
@@ -514,14 +514,14 @@ def test_promote_inline_media_node_writes_companion_text(monkeypatch, tmp_path):
 
 
 def test_promote_pdf_attachment_generates_real_md_body(monkeypatch, tmp_path):
-    from prisma.server import app as app_module
+    from prismarium.server import app as app_module
 
     real_vault = VaultService(vault_root=tmp_path / "vault")
     real_vault.ensure_dirs()
     chat_slug = real_vault.create_chat(title="Test Chat").slug
     monkeypatch.setattr(app_module, "_vault", real_vault)
     monkeypatch.setattr(app_module, "_indexer", MagicMock())
-    monkeypatch.setattr("prisma.services.vault.pdf_bytes_to_md", lambda data: "Extracted PDF text.")
+    monkeypatch.setattr("prismarium.services.vault.pdf_bytes_to_md", lambda data: "Extracted PDF text.")
 
     upload = client.post(
         f"/chats/{chat_slug}/attachments/upload",
@@ -537,7 +537,7 @@ def test_promote_pdf_attachment_generates_real_md_body(monkeypatch, tmp_path):
 
 
 def test_promote_attachment_404_when_chat_not_found(monkeypatch):
-    from prisma.server import app as app_module
+    from prismarium.server import app as app_module
 
     vault = MagicMock()
     vault.get_chat.side_effect = FileNotFoundError()
@@ -551,13 +551,13 @@ def test_promote_attachment_404_when_chat_not_found(monkeypatch):
 
 
 def test_list_models_degrades_for_non_ollama_provider(monkeypatch):
-    from prisma.server import app as app_module
-    from prisma.utils.config import ChatConfig, ConfigLoader, LLMConfig
+    from prismarium.server import app as app_module
+    from prismarium.utils.config import ChatConfig, ConfigLoader, LLMConfig
 
     cfg = MagicMock(spec=ConfigLoader)
     cfg.get_chat_config.return_value = ChatConfig(provider="openrouter", model="claude-opus")
     cfg.get_llm_config.return_value = LLMConfig()
-    monkeypatch.setattr("prisma.utils.config.ConfigLoader", lambda: cfg)
+    monkeypatch.setattr("prismarium.utils.config.ConfigLoader", lambda: cfg)
 
     r = client.get("/models")
 
@@ -579,7 +579,7 @@ def _seeded_regen_vault(tmp_path):
 
 
 def test_regenerate_turn_replaces_content_and_preserves_alternate(monkeypatch, tmp_path):
-    from prisma.server import app as app_module
+    from prismarium.server import app as app_module
 
     vault, slug = _seeded_regen_vault(tmp_path)
     monkeypatch.setattr(app_module, "_vault", vault)
@@ -602,7 +602,7 @@ def test_regenerate_turn_replaces_content_and_preserves_alternate(monkeypatch, t
 
 
 def test_regenerate_turn_with_model_override_does_not_change_chat_model(monkeypatch, tmp_path):
-    from prisma.server import app as app_module
+    from prismarium.server import app as app_module
 
     vault, slug = _seeded_regen_vault(tmp_path)
     monkeypatch.setattr(app_module, "_vault", vault)
@@ -621,7 +621,7 @@ def test_regenerate_turn_with_model_override_does_not_change_chat_model(monkeypa
 
 
 def test_regenerate_turn_404_when_chat_not_found(monkeypatch):
-    from prisma.server import app as app_module
+    from prismarium.server import app as app_module
 
     vault = MagicMock()
     vault.get_chat.side_effect = FileNotFoundError()
@@ -633,7 +633,7 @@ def test_regenerate_turn_404_when_chat_not_found(monkeypatch):
 
 
 def test_regenerate_turn_400_for_a_user_turn(tmp_path, monkeypatch):
-    from prisma.server import app as app_module
+    from prismarium.server import app as app_module
 
     vault, slug = _seeded_regen_vault(tmp_path)
     monkeypatch.setattr(app_module, "_vault", vault)
@@ -644,7 +644,7 @@ def test_regenerate_turn_400_for_a_user_turn(tmp_path, monkeypatch):
 
 
 def test_regenerate_turn_400_for_an_out_of_range_index(tmp_path, monkeypatch):
-    from prisma.server import app as app_module
+    from prismarium.server import app as app_module
 
     vault, slug = _seeded_regen_vault(tmp_path)
     monkeypatch.setattr(app_module, "_vault", vault)

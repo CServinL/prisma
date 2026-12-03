@@ -3,8 +3,8 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from prisma.services.chat_llm import ChatLLM
-from prisma.utils.config import ChatConfig, LLMConfig
+from prismarium.services.chat_llm import ChatLLM
+from prismarium.utils.config import ChatConfig, LLMConfig
 
 
 def _llm(**overrides) -> ChatLLM:
@@ -83,8 +83,8 @@ def test_complete_returns_none_when_env_var_missing(monkeypatch):
 
 def test_complete_returns_none_when_lease_denied():
     llm = _llm()
-    with patch("prisma.services.chat_llm.resource_lock.acquire", return_value=(False, None, None)), \
-         patch("prisma.services.chat_llm.resource_lock.backoff.retry_with_backoff",
+    with patch("prismarium.services.chat_llm.resource_lock.acquire", return_value=(False, None, None)), \
+         patch("prismarium.services.chat_llm.resource_lock.backoff.retry_with_backoff",
                side_effect=lambda attempt, is_success, **kw: attempt()):
         result = llm.complete([{"role": "user", "content": "hi"}])
     assert result is None
@@ -94,8 +94,8 @@ def test_complete_returns_content_on_success():
     llm = _llm()
     mock_resp = MagicMock()
     mock_resp.choices = [MagicMock(message=MagicMock(content="hello there"))]
-    with patch("prisma.services.chat_llm.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
-         patch("prisma.services.chat_llm.resource_lock.release"), \
+    with patch("prismarium.services.chat_llm.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
+         patch("prismarium.services.chat_llm.resource_lock.release"), \
          patch.object(llm._client.chat.completions, "create", return_value=mock_resp):
         result = llm.complete([{"role": "user", "content": "hi"}])
     assert result == "hello there"
@@ -107,9 +107,9 @@ def test_complete_leases_with_interactive_priority():
     llm = _llm()
     mock_resp = MagicMock()
     mock_resp.choices = [MagicMock(message=MagicMock(content="ok"))]
-    with patch("prisma.services.chat_llm.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")) as mock_acquire, \
-         patch("prisma.services.chat_llm.resource_lock.release"), \
-         patch("prisma.services.chat_llm.resource_lock.backoff.retry_with_backoff",
+    with patch("prismarium.services.chat_llm.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")) as mock_acquire, \
+         patch("prismarium.services.chat_llm.resource_lock.release"), \
+         patch("prismarium.services.chat_llm.resource_lock.backoff.retry_with_backoff",
                side_effect=lambda attempt, is_success, **kw: attempt()), \
          patch.object(llm._client.chat.completions, "create", return_value=mock_resp):
         llm.complete([{"role": "user", "content": "hi"}])
@@ -119,8 +119,8 @@ def test_complete_leases_with_interactive_priority():
 
 def test_complete_returns_none_on_client_exception():
     llm = _llm()
-    with patch("prisma.services.chat_llm.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
-         patch("prisma.services.chat_llm.resource_lock.release"), \
+    with patch("prismarium.services.chat_llm.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
+         patch("prismarium.services.chat_llm.resource_lock.release"), \
          patch.object(llm._client.chat.completions, "create", side_effect=RuntimeError("boom")):
         result = llm.complete([{"role": "user", "content": "hi"}])
     assert result is None
@@ -133,8 +133,8 @@ def test_complete_returns_none_when_response_has_no_choices():
     mock_resp = MagicMock()
     mock_resp.choices = []
     mock_resp.model_dump_json.return_value = "{}"
-    with patch("prisma.services.chat_llm.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
-         patch("prisma.services.chat_llm.resource_lock.release"), \
+    with patch("prismarium.services.chat_llm.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
+         patch("prismarium.services.chat_llm.resource_lock.release"), \
          patch.object(llm._client.chat.completions, "create", return_value=mock_resp):
         result = llm.complete([{"role": "user", "content": "hi"}])
     assert result is None
@@ -144,8 +144,8 @@ def test_complete_uses_config_max_tokens_by_default():
     llm = _llm(max_tokens=2000)
     mock_resp = MagicMock()
     mock_resp.choices = [MagicMock(message=MagicMock(content="ok"))]
-    with patch("prisma.services.chat_llm.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
-         patch("prisma.services.chat_llm.resource_lock.release"), \
+    with patch("prismarium.services.chat_llm.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
+         patch("prismarium.services.chat_llm.resource_lock.release"), \
          patch.object(llm._client.chat.completions, "create", return_value=mock_resp) as mock_create:
         llm.complete([{"role": "user", "content": "hi"}])
     assert mock_create.call_args.kwargs["max_tokens"] == 2000
@@ -159,8 +159,8 @@ def test_complete_per_call_max_tokens_and_timeout_override_config():
     llm = _llm(max_tokens=2000)
     mock_resp = MagicMock()
     mock_resp.choices = [MagicMock(message=MagicMock(content="ok"))]
-    with patch("prisma.services.chat_llm.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
-         patch("prisma.services.chat_llm.resource_lock.release"), \
+    with patch("prismarium.services.chat_llm.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
+         patch("prismarium.services.chat_llm.resource_lock.release"), \
          patch.object(llm._client.chat.completions, "create", return_value=mock_resp) as mock_create:
         llm.complete([{"role": "user", "content": "hi"}], max_tokens=42, timeout=7)
     assert mock_create.call_args.kwargs["max_tokens"] == 42
@@ -177,9 +177,9 @@ def test_explicit_priority_is_honored_in_lease():
     llm = ChatLLM(ChatConfig(), ollama_host="localhost:11434", priority="background")
     mock_resp = MagicMock()
     mock_resp.choices = [MagicMock(message=MagicMock(content="ok"))]
-    with patch("prisma.services.chat_llm.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")) as mock_acquire, \
-         patch("prisma.services.chat_llm.resource_lock.release"), \
-         patch("prisma.services.chat_llm.resource_lock.backoff.retry_with_backoff",
+    with patch("prismarium.services.chat_llm.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")) as mock_acquire, \
+         patch("prismarium.services.chat_llm.resource_lock.release"), \
+         patch("prismarium.services.chat_llm.resource_lock.backoff.retry_with_backoff",
                side_effect=lambda attempt, is_success, **kw: attempt()), \
          patch.object(llm._client.chat.completions, "create", return_value=mock_resp):
         llm.complete([{"role": "user", "content": "hi"}])

@@ -6,7 +6,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from prisma.services.chroma_service import ChromaIndexer, _chunk_markdown, _embed_texts
+from prismarium.services.chroma_service import ChromaIndexer, _chunk_markdown, _embed_texts
 
 
 # ── _chunk_markdown ───────────────────────────────────────────────────────────
@@ -54,7 +54,7 @@ def test_embed_texts_returns_embeddings_on_200():
     mock_resp = MagicMock()
     mock_resp.status_code = 200
     mock_resp.json.return_value = {"embeddings": [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6]]}
-    with patch("prisma.services.chroma_service.requests.post", return_value=mock_resp):
+    with patch("prismarium.services.chroma_service.requests.post", return_value=mock_resp):
         result = _embed_texts(["hello", "world"], model="nomic-embed-text")
     assert result == [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6]]
 
@@ -62,13 +62,13 @@ def test_embed_texts_returns_embeddings_on_200():
 def test_embed_texts_returns_none_on_non_200():
     mock_resp = MagicMock()
     mock_resp.status_code = 500
-    with patch("prisma.services.chroma_service.requests.post", return_value=mock_resp):
+    with patch("prismarium.services.chroma_service.requests.post", return_value=mock_resp):
         result = _embed_texts(["hello"], model="nomic-embed-text")
     assert result is None
 
 
 def test_embed_texts_returns_none_on_exception():
-    with patch("prisma.services.chroma_service.requests.post", side_effect=ConnectionError("down")):
+    with patch("prismarium.services.chroma_service.requests.post", side_effect=ConnectionError("down")):
         result = _embed_texts(["hello"], model="nomic-embed-text")
     assert result is None
 
@@ -77,7 +77,7 @@ def test_embed_texts_returns_none_on_exception():
 
 @pytest.fixture
 def vault(tmp_path):
-    from prisma.services.vault import VaultService
+    from prismarium.services.vault import VaultService
     v = VaultService(vault_root=tmp_path / "vault")
     v.ensure_dirs()
     return v
@@ -123,9 +123,9 @@ def test_full_index_sets_activity_per_file_then_clears(indexer, vault):
 
     with patch("chromadb.HttpClient", return_value=client):
         indexer._ensure_client()
-        with patch("prisma.services.chroma_service.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
-             patch("prisma.services.chroma_service.resource_lock.release"), \
-             patch("prisma.services.chroma_service._embed_texts", return_value=embed), \
+        with patch("prismarium.services.chroma_service.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
+             patch("prismarium.services.chroma_service.resource_lock.release"), \
+             patch("prismarium.services.chroma_service._embed_texts", return_value=embed), \
              patch.object(indexer, "_set_activity", wraps=indexer._set_activity) as mock_set_activity:
             indexer._full_index()
 
@@ -151,9 +151,9 @@ def test_full_index_skips_chats_directory(indexer, vault):
 
     with patch("chromadb.HttpClient", return_value=client):
         indexer._ensure_client()
-        with patch("prisma.services.chroma_service.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
-             patch("prisma.services.chroma_service.resource_lock.release"), \
-             patch("prisma.services.chroma_service._embed_texts", return_value=embed):
+        with patch("prismarium.services.chroma_service.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
+             patch("prismarium.services.chroma_service.resource_lock.release"), \
+             patch("prismarium.services.chroma_service._embed_texts", return_value=embed):
             indexer._full_index()
 
     assert "chats/session.md" not in indexer._manifest
@@ -185,11 +185,11 @@ def test_query_returns_ranked_file_scores(indexer, vault):
     with patch("chromadb.HttpClient", return_value=client):
         # Must mock resource_lock — otherwise this hits whatever supervisor
         # happens to be reachable on the default port on the machine running
-        # the tests (e.g. a real `prisma serve` the developer has up), which
+        # the tests (e.g. a real `prismarium serve` the developer has up), which
         # is both flaky and an unintended side effect on production state.
-        with patch("prisma.services.chroma_service.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
-             patch("prisma.services.chroma_service.resource_lock.release"), \
-             patch("prisma.services.chroma_service._embed_texts", return_value=embed):
+        with patch("prismarium.services.chroma_service.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
+             patch("prismarium.services.chroma_service.resource_lock.release"), \
+             patch("prismarium.services.chroma_service._embed_texts", return_value=embed):
             result = indexer.query("neural networks", top_k=5)
 
     assert len(result) == 2
@@ -217,9 +217,9 @@ def test_query_drops_hits_below_relevance_floor(indexer, vault):
     client = _mock_chroma_client(col)
     embed = [[0.1] * 768]
     with patch("chromadb.HttpClient", return_value=client):
-        with patch("prisma.services.chroma_service.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
-             patch("prisma.services.chroma_service.resource_lock.release"), \
-             patch("prisma.services.chroma_service._embed_texts", return_value=embed):
+        with patch("prismarium.services.chroma_service.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
+             patch("prismarium.services.chroma_service.resource_lock.release"), \
+             patch("prismarium.services.chroma_service._embed_texts", return_value=embed):
             result = indexer.query("something the vault has nothing on", top_k=5)
 
     assert result == []
@@ -238,9 +238,9 @@ def test_query_leases_with_interactive_priority(indexer, vault):
     col.query.return_value = {"metadatas": [[{"path": "notes/a.md", "chunk": 0}]], "distances": [[0.1]]}
     client = _mock_chroma_client(col)
     with patch("chromadb.HttpClient", return_value=client), \
-         patch("prisma.services.chroma_service.resource_lock.acquire", return_value=(True, "local-embeddings", "req-1")) as acquire, \
-         patch("prisma.services.chroma_service.resource_lock.release"), \
-         patch("prisma.services.chroma_service._embed_texts", return_value=[[0.1] * 768]):
+         patch("prismarium.services.chroma_service.resource_lock.acquire", return_value=(True, "local-embeddings", "req-1")) as acquire, \
+         patch("prismarium.services.chroma_service.resource_lock.release"), \
+         patch("prismarium.services.chroma_service._embed_texts", return_value=[[0.1] * 768]):
         indexer.query("anything", top_k=5)
 
     assert acquire.call_args.kwargs["priority"] == "interactive"
@@ -258,7 +258,7 @@ def test_upsert_file_updates_manifest(indexer, vault, tmp_path):
 
     with patch("chromadb.HttpClient", return_value=client):
         indexer._ensure_client()
-        with patch("prisma.services.chroma_service._embed_texts", return_value=embed):
+        with patch("prismarium.services.chroma_service._embed_texts", return_value=embed):
             result = indexer._upsert_file(md_file)
 
     assert result is True
@@ -277,7 +277,7 @@ def test_upsert_file_skips_on_embedding_failure(indexer, vault):
 
     with patch("chromadb.HttpClient", return_value=client):
         indexer._ensure_client()
-        with patch("prisma.services.chroma_service._embed_texts", return_value=None):
+        with patch("prismarium.services.chroma_service._embed_texts", return_value=None):
             result = indexer._upsert_file(md_file)
 
     assert result is False
@@ -295,7 +295,7 @@ def test_upsert_file_skips_when_mtime_unchanged(indexer, vault):
 
     with patch("chromadb.HttpClient", return_value=client):
         indexer._ensure_client()
-        with patch("prisma.services.chroma_service._embed_texts", return_value=embed) as mock_embed:
+        with patch("prismarium.services.chroma_service._embed_texts", return_value=embed) as mock_embed:
             first = indexer._upsert_file(md_file)
             # Simulates a spurious watchdog re-fire (e.g. a metadata-only touch on
             # WSL2) with no actual content change — mtime is identical.
@@ -330,10 +330,10 @@ def test_query_skips_embed_when_lease_denied(indexer, vault):
     client = _mock_chroma_client(col)
 
     with patch("chromadb.HttpClient", return_value=client):
-        with patch("prisma.services.chroma_service.resource_lock.acquire", return_value=(False, None, None)):
-            with patch("prisma.services.resource_lock.backoff.retry_with_backoff",
+        with patch("prismarium.services.chroma_service.resource_lock.acquire", return_value=(False, None, None)):
+            with patch("prismarium.services.resource_lock.backoff.retry_with_backoff",
                        side_effect=lambda attempt, is_success, **kw: attempt()):
-                with patch("prisma.services.chroma_service._embed_texts") as mock_embed:
+                with patch("prismarium.services.chroma_service._embed_texts") as mock_embed:
                     result = indexer.query("neural networks", top_k=5)
 
     assert result == []
@@ -345,8 +345,8 @@ def test_full_index_skips_when_lease_denied(indexer, vault):
     client = _mock_chroma_client(col)
 
     with patch("chromadb.HttpClient", return_value=client):
-        with patch("prisma.services.chroma_service.resource_lock.acquire", return_value=(False, None, None)):
-            with patch("prisma.services.resource_lock.backoff.retry_with_backoff",
+        with patch("prismarium.services.chroma_service.resource_lock.acquire", return_value=(False, None, None)):
+            with patch("prismarium.services.resource_lock.backoff.retry_with_backoff",
                        side_effect=lambda attempt, is_success, **kw: attempt()):
                 with patch.object(indexer, "_upsert_file") as mock_upsert:
                     indexer._full_index()
@@ -361,8 +361,8 @@ def test_process_incremental_requeues_files_when_lease_denied(indexer, vault):
     md_file.parent.mkdir(parents=True, exist_ok=True)
     md_file.write_text("# Title\nSome content.", encoding="utf-8")
 
-    with patch("prisma.services.chroma_service.resource_lock.acquire", return_value=(False, None, None)), \
-         patch("prisma.services.resource_lock.backoff.retry_with_backoff",
+    with patch("prismarium.services.chroma_service.resource_lock.acquire", return_value=(False, None, None)), \
+         patch("prismarium.services.resource_lock.backoff.retry_with_backoff",
                side_effect=lambda attempt, is_success, **kw: attempt()), \
          patch.object(indexer, "_upsert_file") as mock_upsert:
         indexer._process_incremental({md_file})
@@ -374,8 +374,8 @@ def test_process_incremental_requeues_files_when_lease_denied(indexer, vault):
 def test_process_incremental_deletion_unaffected_by_lease_denial(indexer, vault):
     missing_file = vault.root / "notes" / "deleted.md"  # doesn't exist on disk
 
-    with patch("prisma.services.chroma_service.resource_lock.acquire", return_value=(False, None, None)), \
-         patch("prisma.services.resource_lock.backoff.retry_with_backoff",
+    with patch("prismarium.services.chroma_service.resource_lock.acquire", return_value=(False, None, None)), \
+         patch("prismarium.services.resource_lock.backoff.retry_with_backoff",
                side_effect=lambda attempt, is_success, **kw: attempt()), \
          patch.object(indexer, "_delete_file", return_value=True) as mock_delete:
         indexer._process_incremental({missing_file})
@@ -389,8 +389,8 @@ def test_process_incremental_succeeds_and_saves_manifest_when_granted(indexer, v
     md_file.parent.mkdir(parents=True, exist_ok=True)
     md_file.write_text("# Title\nSome content.", encoding="utf-8")
 
-    with patch("prisma.services.chroma_service.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
-         patch("prisma.services.resource_lock.release"), \
+    with patch("prismarium.services.chroma_service.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
+         patch("prismarium.services.resource_lock.release"), \
          patch.object(indexer, "_upsert_file", return_value=True) as mock_upsert, \
          patch.object(indexer, "_save_manifest") as mock_save:
         indexer._process_incremental({md_file})
@@ -513,7 +513,7 @@ def test_query_returns_empty_without_embedding_when_mismatched(indexer):
         indexer._ensure_client()
     indexer._embedding_model_mismatch = True
 
-    with patch("prisma.services.chroma_service._embed_texts") as mock_embed:
+    with patch("prismarium.services.chroma_service._embed_texts") as mock_embed:
         result = indexer.query("test question", top_k=5)
 
     assert result == []
@@ -526,7 +526,7 @@ def test_upsert_file_skips_when_mismatched(indexer, vault):
     f.write_text("some content", encoding="utf-8")
     indexer._embedding_model_mismatch = True
 
-    with patch("prisma.services.chroma_service._embed_texts") as mock_embed:
+    with patch("prismarium.services.chroma_service._embed_texts") as mock_embed:
         result = indexer._upsert_file(f)
 
     assert result is False

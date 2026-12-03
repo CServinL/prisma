@@ -1,6 +1,6 @@
 # LLM backends
 
-Prisma bundles no LLM. You configure one or more backends, and each kind of work — knowledge
+Prismarium bundles no LLM. You configure one or more backends, and each kind of work — knowledge
 graph extraction and analysis (`[llm]`), chat (`[chat]`), embeddings (`[retrieval]`) — can use a
 different one. Which backends each section accepts is in the
 [configuration reference](../reference/configuration.md); what each needs in hardware is in
@@ -41,7 +41,7 @@ another machine, and point `llm.host` (chat uses it too, unless `chat.base_url` 
 Run `llama-server` (or a `llama-swap` instance in front of it) and set `provider = "llama_cpp"`
 in the sections that use it, with `host` or `ollama_base_url` pointing at it. A compute pool for
 it takes `provider = "llama_cpp"`. Unlike Ollama, `llama-swap` has no endpoint that reports which
-models are loaded, so Prisma tracks pool usage from its own leases instead.
+models are loaded, so Prismarium tracks pool usage from its own leases instead.
 
 ## Cloud providers
 

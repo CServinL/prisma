@@ -1,4 +1,4 @@
-"""Unit tests for prisma.services.asset_rewrite — asset_prefix and rewrite_html.
+"""Unit tests for prismarium.services.asset_rewrite — asset_prefix and rewrite_html.
 
 Previously this rewriting logic lived inline in three FastAPI route
 handlers (get_note's two .html branches, view_html) and could only be
@@ -7,7 +7,7 @@ makes it directly testable, closing that coverage gap.
 """
 from pathlib import Path
 
-from prisma.services.asset_rewrite import asset_prefix, rewrite_html
+from prismarium.services.asset_rewrite import asset_prefix, rewrite_html
 
 
 class TestAssetPrefix:

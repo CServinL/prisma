@@ -10,7 +10,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from prisma.integrations.zotero.client import (
+from prismarium.integrations.zotero.client import (
     ZoteroAPIConfig,
     ZoteroClient,
     ZoteroClientError,
@@ -83,7 +83,7 @@ def test_status_unconfigured():
 
 def test_status_configured_and_reachable(monkeypatch):
     c = _client()
-    monkeypatch.setattr("prisma.integrations.zotero.client.check_web_api_reachable", lambda *a, **kw: True)
+    monkeypatch.setattr("prismarium.integrations.zotero.client.check_web_api_reachable", lambda *a, **kw: True)
     body = c.status()
     assert body.model_dump() == {"mode": "web-api", "available": True, "reachable": True}
 
@@ -95,7 +95,7 @@ def test_status_passes_library_type_to_reachability_check(monkeypatch):
     def _fake_reachable(api_key, library_id, library_type="user"):
         captured["library_type"] = library_type
         return True
-    monkeypatch.setattr("prisma.integrations.zotero.client.check_web_api_reachable", _fake_reachable)
+    monkeypatch.setattr("prismarium.integrations.zotero.client.check_web_api_reachable", _fake_reachable)
     c.status()
     assert captured["library_type"] == "group"
 

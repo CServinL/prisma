@@ -9,9 +9,9 @@ against.
 """
 from unittest.mock import MagicMock
 
-from prisma.server.app import _chat_blocked_reason
-from prisma.storage.models.chroma_models import ChromaStatus
-from prisma.storage.models.kg_models import KGStatus
+from prismarium.server.app import _chat_blocked_reason
+from prismarium.storage.models.chroma_models import ChromaStatus
+from prismarium.storage.models.kg_models import KGStatus
 
 
 def _kg_status(**overrides) -> KGStatus:

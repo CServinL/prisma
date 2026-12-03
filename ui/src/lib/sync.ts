@@ -1,4 +1,4 @@
-// Vault-sync engine controls (prisma-desktop's Rust src-tauri/src/sync/) —
+// Vault-sync engine controls (prismarium-desktop's Rust src-tauri/src/sync/) —
 // Tauri-only, mirrors auth.ts's isTauri-gated pattern. See the vault-sync
 // plan: only the Tauri build gets a local vault mirror at all.
 import { invoke } from "@tauri-apps/api/core";
@@ -46,7 +46,7 @@ const EMPTY_DIFF: SyncDiffInfo = {
 
 /// Returns null on success (or a no-op "already running" — status already
 /// reflects that). A non-null string is a real reason sync did NOT start
-/// (e.g. the same-filesystem collision guard in prisma-desktop's
+/// (e.g. the same-filesystem collision guard in prismarium-desktop's
 /// sync::sync_start) worth surfacing to the user, not just discarding.
 export async function syncStart(): Promise<string | null> {
   if (!isTauri) return null;

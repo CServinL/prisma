@@ -1,6 +1,6 @@
-"""Unit tests for prisma.server.search_routes — built in isolation (a bare
+"""Unit tests for prismarium.server.search_routes — built in isolation (a bare
 FastAPI app wrapping just build_search_router + a tmp_path VaultService),
-not the full prisma.server.app singleton, same approach as
+not the full prismarium.server.app singleton, same approach as
 test_sync_routes.py/test_notes_routes.py. Previously /search and
 /search/deep had zero dedicated test coverage anywhere.
 """
@@ -11,8 +11,8 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from prisma.server.search_routes import build_search_router
-from prisma.services.vault import VaultService
+from prismarium.server.search_routes import build_search_router
+from prismarium.services.vault import VaultService
 
 
 @pytest.fixture
@@ -76,7 +76,7 @@ class TestTextSearch:
 class TestDeepSearch:
     def test_uses_ollama_results_when_available(self, client, vault, indexer, chroma):
         vault.create_note("AI Paper", "body about neural networks")
-        from prisma.storage.models.search_models import DeepSearchCandidate
+        from prismarium.storage.models.search_models import DeepSearchCandidate
         indexer.ollama_deep_search.return_value = [
             DeepSearchCandidate(source_file="ai-paper.md", score=0.9, reason="relevant")
         ]

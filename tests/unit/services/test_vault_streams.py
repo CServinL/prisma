@@ -7,8 +7,8 @@ import pytest
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from prisma.services.vault import VaultService
-from prisma.storage.models.vault_models import Stream, StreamStatus, RefreshFrequency
+from prismarium.services.vault import VaultService
+from prismarium.storage.models.vault_models import Stream, StreamStatus, RefreshFrequency
 
 
 @pytest.fixture
@@ -84,7 +84,7 @@ class TestListStreams:
         assert "b" in slugs
 
     def test_ignores_non_yaml_files_in_streams_dir(self, vault):
-        from prisma.storage.models.vault_models import NodeType
+        from prismarium.storage.models.vault_models import NodeType
         vault.create_stream(title="Real", query="q")
         (vault.default_dirs[NodeType.stream] / "junk.txt").write_text("x")
         streams = vault.list_streams()

@@ -2,7 +2,7 @@
 
 ## Current State
 
-Prisma is a production system, not a prototype — the phases below track
+Prismarium is a production system, not a prototype — the phases below track
 active feature work, not "is this usable yet." Core pipeline:
 
 | Feature | Status |
@@ -34,7 +34,7 @@ active feature work, not "is this usable yet." Core pipeline:
 
 ## Phase 2 — Conversational Chat & On-Demand Knowledge Graphs
 
-- **Chat** — ✅ Done on `main`: ask Prisma questions about your vault (papers, notes,
+- **Chat** — ✅ Done on `main`: ask Prismarium questions about your vault (papers, notes,
   sources), grounded via ChromaDB semantic retrieval + native knowledge-graph context,
   synthesized by a backend-agnostic LLM interface (Ollama, llama.cpp, or OpenRouter —
   ADR-014), with tool-calling (`SEARCH_VAULT`/`GRAPH_CONTEXT`/`RECALL`), injection
@@ -56,7 +56,7 @@ active feature work, not "is this usable yet." Core pipeline:
   progress UI page (sync status, chunk stats, dead-letter queue for failed
   extractions). `TODO.md` has what's still deferred
   (`ranked_nodes`/`surprising_connections` sophistication, image extraction).
-- **Knowledge graphs from chat context** — ask Prisma to generate a knowledge graph
+- **Knowledge graphs from chat context** — ask Prismarium to generate a knowledge graph
   for a chat's subject. The knowledge graph module builds this internally to
   re-rank search results; this exposes that capability as a user-facing artifact
   scoped to a specific topic/conversation, rather than only an internal search index.
@@ -67,8 +67,8 @@ active feature work, not "is this usable yet." Core pipeline:
 
 Done as of 2026-07-29: **PubMed** and **IEEE Xplore** are implemented (see
 `docs/wiki/using/sources.md`), alongside a real per-source quota-control system
-(`prisma.services.rate_limiter.RateLimiter`) and a source-module registry
-(`prisma/integrations/sources/`) that replaced the old monolithic
+(`prismarium.services.rate_limiter.RateLimiter`) and a source-module registry
+(`prismarium/integrations/sources/`) that replaced the old monolithic
 `SearchAgent` dispatch. IEEE Xplore's rate limit is a conservative,
 unverified placeholder until the user has a registered key and IEEE's real
 API user guide — don't advertise it as fully reliable until that's
@@ -89,7 +89,7 @@ integration path exists.
 ## Phase 4 — Zotero & Library
 
 - Scheduled stream updates (cron-based, not just on-demand)
-- **"What's new" stream newsletter** — when `prisma streams update` finds new
+- **"What's new" stream newsletter** — when `prismarium streams update` finds new
   papers for a stream, generate a digest ("newsletter") of what's new: the
   papers found, why they're relevant to the stream's query, and (once Phase 5's
   author analysis exists) who wrote them and why that might matter. This is
@@ -109,7 +109,7 @@ integration path exists.
   findings, key publications ranked by `analysis_confidence`) and render it
   as a Markdown section, opt-in via `POST /review`'s `include_authors`
   flag. Scope cut deliberately from the original sketch: **no institutional
-  affiliation** — no search source Prisma indexes captures it anywhere in
+  affiliation** — no search source Prismarium indexes captures it anywhere in
   the pipeline (`PaperMetadata`/`PaperSummary` both lack it), and guessing
   it from an LLM reading the abstract risked fabricating exactly the kind
   of detail an academic tool shouldn't invent. `map_collaboration_networks`
@@ -134,16 +134,16 @@ Platform matrix:
 | Windows / macOS | Planned, native Tauri builds once I've got hardware to test on — not started |
 | iOS / iPadOS / Android | Web client — browser points at a Linux host |
 
-`prisma-desktop` briefly supported WSL2 as a stopgap before native Linux hardware was
+`prismarium-desktop` briefly supported WSL2 as a stopgap before native Linux hardware was
 available, then dropped it (2026-07-30) once that stopgap was no longer needed — Linux-only
 for now. That was never a real multi-platform story (WSL2 just runs the same Linux binary
 under Windows), so it isn't a step toward this Phase; genuine native Windows/macOS builds
 are separate, not-yet-started work.
 
-- **Server** (`prisma serve`) — Linux only. No macOS or Windows native server planned.
+- **Server** (`prismarium serve`) — Linux only. No macOS or Windows native server planned.
 - **Tauri desktop** — Linux only today. Native Windows/macOS builds planned once hardware
   exists to build/test them on — not a port of the old WSL2-aware code.
-- **Web client (PWA)** — ✅ Done. SvelteKit static build with `@vite-pwa/sveltekit` (manifest + Workbox service worker), served alongside `prisma serve` at `/app`. On Android, iOS, and macOS, users install it from the browser ("Add to home screen") and it runs as a standalone app — own icon, no browser chrome, appears in the app launcher. No store, no fee, no review. Remote access (outside the home LAN) is covered by the zone-based deployment model — see [deployment-models.md](../wiki/setup/deployment-models.md) and ADR-011 — rather than Tailscale specifically.
+- **Web client (PWA)** — ✅ Done. SvelteKit static build with `@vite-pwa/sveltekit` (manifest + Workbox service worker), served alongside `prismarium serve` at `/app`. On Android, iOS, and macOS, users install it from the browser ("Add to home screen") and it runs as a standalone app — own icon, no browser chrome, appears in the app launcher. No store, no fee, no review. Remote access (outside the home LAN) is covered by the zone-based deployment model — see [deployment-models.md](../wiki/setup/deployment-models.md) and ADR-011 — rather than Tailscale specifically.
 - Shared research projects and multi-user Zotero group support
 - Distributed processing for large-scale reviews
 

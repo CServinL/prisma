@@ -13,7 +13,7 @@ Tests are organized by what they need to run, not by layer.
 See [`e2e/README.md`](e2e/README.md) for the full index of E2E tests (existing + planned).
 
 Removed 2026-07-27: `local-zotero/` (tested the local-API/hybrid/desktop-connector
-clients against a real running Zotero Desktop) — prisma only talks to Zotero via
+clients against a real running Zotero Desktop) — prismarium only talks to Zotero via
 its Web API now, there is no local-API client left to test.
 
 ## Rule

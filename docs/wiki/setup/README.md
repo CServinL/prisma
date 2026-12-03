@@ -1,6 +1,6 @@
 # Setup
 
-How Prisma is meant to be deployed and what it needs.
+How Prismarium is meant to be deployed and what it needs.
 
 - [Deployment model](#deployment-model)
 - [Requirements](requirements.md) — hosts, LLM access, hardware, what to expect
@@ -10,14 +10,14 @@ How Prisma is meant to be deployed and what it needs.
 
 ## Deployment model
 
-Prisma is a **server**. Its work is long-running — scheduled research streams, knowledge-graph
+Prismarium is a **server**. Its work is long-running — scheduled research streams, knowledge-graph
 indexing, embedding — so it belongs on an always-on Linux host: a home server, a mini PC, or a
 rented VPS. It is not designed to run on the machine you work at.
 
 ```
         always-on Linux host                       your machines
 ┌──────────────────────────────────┐        ┌──────────────────────────┐
-│  Prisma server (container)       │◄──────►│  Browser / PWA (any OS)  │
+│  Prismarium server (container)       │◄──────►│  Browser / PWA (any OS)  │
 │  API · Web · ChromaDB · KG       │  HTTP  │  Desktop app (Linux)     │
 │  vault, streams, indexes         │  sync  │  local copy of the vault │
 └──────────────┬───────────────────┘        └──────────────────────────┘

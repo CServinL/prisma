@@ -6,7 +6,7 @@ A **Stream** is a named, persistent search subscription. You define a topic and 
 the stream remembers it and re-runs automatically on a schedule, accumulating papers over time.
 
 Each run adds new items to a [ZoteroCollection](zotero-collection.md) — it never removes
-what was found in prior runs. The stream is the only entity in Prisma that drives automatic
+what was found in prior runs. The stream is the only entity in Prismarium that drives automatic
 discovery.
 
 Streams are stored as `.yaml` files in `vault/streams/`. They are vault nodes (`NodeType.stream`)

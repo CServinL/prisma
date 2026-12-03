@@ -1,29 +1,29 @@
 # Configuration
 
-Prisma reads one TOML file. Every setting has a default, so only the sections you want to change
+Prismarium reads one TOML file. Every setting has a default, so only the sections you want to change
 need to be present.
 
 ## Where the file is read from
 
 The first of these that exists is used:
 
-1. the path in the `PRISMA_CONFIG` environment variable
-2. `~/.config/prisma/config.toml`
+1. the path in the `PRISMARIUM_CONFIG` environment variable
+2. `~/.config/prismarium/config.toml`
 3. `./config.toml`
-4. `./prisma-config.toml`
+4. `./prismarium-config.toml`
 
 With no file, all defaults apply. Start from the example:
 
 ```bash
-mkdir -p ~/.config/prisma
-cp config.example.toml ~/.config/prisma/config.toml
+mkdir -p ~/.config/prismarium
+cp config.example.toml ~/.config/prismarium/config.toml
 ```
 
-> **A file that fails to parse or validate is not applied.** Prisma logs the error and starts
+> **A file that fails to parse or validate is not applied.** Prismarium logs the error and starts
 > with the defaults for *every* section, so a typo in one value silently resets all of them.
-> After editing, run `prisma status` and check the server log.
+> After editing, run `prismarium status` and check the server log.
 
-Changes take effect on restart. For some sections `prisma reload-config` applies them to a
+Changes take effect on restart. For some sections `prismarium reload-config` applies them to a
 running server — see the [CLI reference](cli.md).
 
 ## Secrets
@@ -38,7 +38,7 @@ If a named variable is not set, the Zotero client is left unconfigured and a war
 Values shown are the defaults unless a comment says otherwise.
 
 ```toml
-vault_root = ""                  # empty = ~/prisma-vault
+vault_root = ""                  # empty = ~/prismarium-vault
 
 [sources.zotero]
 enabled = false                  # not consulted by the server; credentials decide
@@ -101,7 +101,7 @@ max_relationships = 20           # per chunk
 max_output_fraction = 0.25       # share of the context window reserved for output
 
 [output]
-directory = "./outputs"        # where POST /review writes its report; Prisma does not create it
+directory = "./outputs"        # where POST /review writes its report; Prismarium does not create it
 # format is accepted ("markdown" | "json" | "yaml" | "txt") but unused: reports are always Markdown
 
 [analysis]
@@ -115,11 +115,11 @@ nltk_dedup_sensitivity = "medium"
 [server]
 trusted_proxies = ["127.0.0.1", "::1"]   # peers allowed to set X-Forwarded-For
 # host and port exist here but have no effect: the --host and --port options of
-# `prisma serve` decide where Prisma listens.
+# `prismarium serve` decide where Prismarium listens.
 
 [server.auth]
 mode = "none"                    # "none" | "password"; "oidc" is reserved, not implemented
-password_hash = ""               # from `prisma auth hash-password`
+password_hash = ""               # from `prismarium auth hash-password`
 session_ttl_hours = 720
 ```
 

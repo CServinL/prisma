@@ -32,7 +32,7 @@ Before contributing, please ensure you have:
 
 1. Fork the repository
 2. Clone your fork: `git clone https://github.com/YOUR_USERNAME/prisma.git`
-3. Add the upstream remote: `git remote add upstream https://github.com/CServinL/prisma.git`
+3. Add the upstream remote: `git remote add upstream https://github.com/Prismarium/prismarium-server.git`
 4. Set up the development environment: see [Development setup](docs/dev/setup.md)
 
 ## Development Workflow
@@ -220,7 +220,7 @@ We use the following labels to categorize issues:
 
 - **GitHub Issues**: For bugs and feature requests
 - **GitHub Discussions**: For questions, ideas and showing what you built; see [Community](docs/wiki/community.md)
-- **Private matters and security issues**: Prisma publishes no email address; use [private vulnerability reporting](https://github.com/CServinL/prisma/security/advisories/new)
+- **Private matters and security issues**: Prisma publishes no email address; use [private vulnerability reporting](https://github.com/Prismarium/prismarium-server/security/advisories/new)
 
 ### Maintainer Contact
 

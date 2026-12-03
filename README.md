@@ -69,7 +69,7 @@ To run from source, see [Development setup](docs/dev/setup.md).
 ## Built with
 
 Python 3.12 and FastAPI for the API; SvelteKit for the UI, as a PWA or inside a Tauri desktop
-shell ([prisma-desktop](https://github.com/CServinL/prisma-desktop)); ChromaDB for semantic
+shell ([prisma-desktop](https://github.com/Prismarium/prismarium-desktop)); ChromaDB for semantic
 search; Kùzu for the knowledge graph; Ollama, llama.cpp and OpenAI-compatible APIs for LLMs. A
 supervisor process runs the API, web UI, ChromaDB and knowledge-graph module as independent,
 crash-isolated processes ([ADR-012](docs/dev/adr/ADR-012-process-supervision.md)).

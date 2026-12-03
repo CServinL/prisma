@@ -8,8 +8,8 @@ Contribution rules are in [CONTRIBUTING.md](../../CONTRIBUTING.md).
 Requires Python 3.12 or newer and Node.js (for the UI, which is never built on a deployment).
 
 ```bash
-git clone https://github.com/CServinL/prisma.git
-cd prisma
+git clone https://github.com/Prismarium/prismarium-server.git
+cd prismarium-server
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"

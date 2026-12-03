@@ -71,7 +71,7 @@ Please report security vulnerabilities if you discover:
 
 #### Reporting Method
 
-1. **Private Vulnerability Disclosure**: use [GitHub's private vulnerability reporting](https://github.com/CServinL/prisma/security/advisories/new)
+1. **Private Vulnerability Disclosure**: use [GitHub's private vulnerability reporting](https://github.com/Prismarium/prismarium-server/security/advisories/new)
 
 #### Report Contents
 
@@ -86,7 +86,7 @@ Please include:
 
 #### Contact Information
 
-- **Security reports**: [GitHub private vulnerability reporting](https://github.com/CServinL/prisma/security/advisories/new)
+- **Security reports**: [GitHub private vulnerability reporting](https://github.com/Prismarium/prismarium-server/security/advisories/new)
 - **Project Lead**: @CServinL, through GitHub
 
 ### Response Process

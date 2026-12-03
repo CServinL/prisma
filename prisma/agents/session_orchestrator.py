@@ -1,5 +1,5 @@
 """SessionOrchestrator -- per-turn context assembly for chat sessions (ADR-019,
-docs/concepts/chat-session-graph.md). Two responsibilities, kept separate from
+docs/dev/specs/chat-session-graph.md). Two responsibilities, kept separate from
 ChatAgent's tool-calling loop mechanics:
 
 1. Cheap algorithmic default assembly (no LLM call) -- system prompt + tool

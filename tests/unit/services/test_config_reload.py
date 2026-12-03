@@ -1,5 +1,5 @@
 """Unit tests for diff_config_sections() — the smart POST /reload's section
-diffing (see docs/wiki/cli.md's reload-config entry, and
+diffing (see docs/wiki/reference/cli.md's reload-config entry, and
 config_reload.py's own docstring for which sections need this at all).
 """
 

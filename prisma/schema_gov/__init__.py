@@ -3,7 +3,7 @@ schema migration, a type registry, JSON Schema export, and a typed
 multi-format content wrapper.
 
 Nothing under this package imports from `prisma.storage`, `prisma.services`,
-or any other prisma-domain module -- see docs/wiki/adr/ADR-019-persisted-
+or any other prisma-domain module -- see docs/dev/adr/ADR-019-persisted-
 format-governance-and-migrations.md. Prisma's own domain models (Note,
 Source, Chat, ...) depend on this package and register themselves
 into it; this package never depends back. That one-way boundary is what

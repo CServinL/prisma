@@ -293,7 +293,7 @@ def test_slug_resolves_true_for_a_real_but_empty_note(vault):
     assert toolbox.slug_resolves(note.slug) is True
 
 
-# ── RECALL (ADR-019, docs/concepts/chat-session-graph.md) ────────────────────
+# ── RECALL (ADR-019, docs/dev/specs/chat-session-graph.md) ────────────────────
 
 def _graph_with_two_turns(text_a: str, text_b: str):
     from pathlib import Path
@@ -421,7 +421,7 @@ def test_recall_without_chat_slug_result_has_no_chat_slug(vault):
     assert all(item["chat_slug"] is None for item in result.raw)
 
 
-# ── Cross-chat RECALL (raised 2026-08-05, docs/concepts/chat-session-graph.md#status) ─────
+# ── Cross-chat RECALL (raised 2026-08-05, docs/dev/specs/chat-session-graph.md#status) ─────
 
 def _vault_chat_with_two_turns(vault: VaultService, title: str, text_a: str, text_b: str):
     from prisma.schema_gov import RichContent

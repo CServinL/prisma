@@ -1,7 +1,7 @@
 {
   "$defs": {
     "Qualifier": {
-      "description": "Toulmin model's epistemic-strength modifier on a claim -- `tentative`\ndoubles as \"this is a hypothesis, not yet established.\" See\ndocs/concepts/chat-session-graph.md's Argumentation structure section.",
+      "description": "Toulmin model's epistemic-strength modifier on a claim -- `tentative`\ndoubles as \"this is a hypothesis, not yet established.\" See\ndocs/dev/specs/chat-session-graph.md's Argumentation structure section.",
       "enum": [
         "certain",
         "probable",
@@ -12,7 +12,7 @@
       "type": "string"
     },
     "WarrantNode": {
-      "description": "Toulmin model's Warrant -- the reasoning bridge explaining *why* the\nevidence behind a claim supports that specific claim, often left\nimplicit in informal writing but required explicit in formal academic\nargument. For a `CitedClaimNode`, that's why its grounds (`sources`)\nsupport it; `InferenceNode` (no `sources`) can carry a warrant too --\nthere the evidence is the model's own reasoning process, not a\ndocument. `backing` is the Toulmin Backing: support for the warrant\nitself, structurally identical to `sources` (a list of vault-node\nreferences, empty when there's nothing to cite), so it's a field here\nrather than its own node type. Populated from the model's\nFOOTNOTES_JSON self-report (chat_agent.py's _RawFootnote/\n_claim_from_raw) as of 2026-09-10. See\ndocs/concepts/chat-session-graph.md's Argumentation structure section.",
+      "description": "Toulmin model's Warrant -- the reasoning bridge explaining *why* the\nevidence behind a claim supports that specific claim, often left\nimplicit in informal writing but required explicit in formal academic\nargument. For a `CitedClaimNode`, that's why its grounds (`sources`)\nsupport it; `InferenceNode` (no `sources`) can carry a warrant too --\nthere the evidence is the model's own reasoning process, not a\ndocument. `backing` is the Toulmin Backing: support for the warrant\nitself, structurally identical to `sources` (a list of vault-node\nreferences, empty when there's nothing to cite), so it's a field here\nrather than its own node type. Populated from the model's\nFOOTNOTES_JSON self-report (chat_agent.py's _RawFootnote/\n_claim_from_raw) as of 2026-09-10. See\ndocs/dev/specs/chat-session-graph.md's Argumentation structure section.",
       "properties": {
         "backing": {
           "items": {

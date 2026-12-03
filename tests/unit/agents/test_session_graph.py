@@ -1,4 +1,4 @@
-"""Unit tests for build_session_graph() (docs/concepts/chat-session-graph.md)
+"""Unit tests for build_session_graph() (docs/dev/specs/chat-session-graph.md)
 -- the NEXT/INVOKES/REASONS/ASSERTS/REGENERATES edges plus the v3 additions
 (WARRANTS/REBUTS/PRODUCES/ATTACHES)."""
 from prisma.agents.session_graph import build_session_graph

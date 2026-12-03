@@ -132,7 +132,7 @@
   // v3: a media artifact, either the assistant's own output (`media`,
   // PRODUCES) or something a human turn attached as input (`attachments`,
   // ATTACHES). Two shapes, not four-per-format -- see
-  // docs/concepts/chat-session-graph.md's Media nodes section.
+  // docs/dev/specs/chat-session-graph.md's Media nodes section.
   interface InlineMediaOut {
     id: string;
     kind: "svg" | "latex" | "drawio";

@@ -1,5 +1,27 @@
 # Security Policy
 
+## Current state
+
+This policy mixes what Prisma does today with goals. What is true today:
+
+- **Versions:** there are no releases or tags yet (`VERSION` reads `0.4.1`). Only the latest `main` is maintained.
+- **Authentication:** an optional password mode (a bcrypt hash and a signed session token) for clients on private
+  network addresses. The default mode is `none`, which lets anyone on the private network in; connections from
+  public addresses are always rejected. There is no multi-factor authentication and there are no roles. See
+  [Deployment models and access](docs/wiki/setup/deployment-models.md).
+- **Transport:** Prisma serves plain HTTP. Put a reverse proxy in front of it for TLS.
+- **At rest:** the vault, the indexes and the configuration are stored unencrypted.
+- **Secrets:** API keys can be read from environment variables named in the configuration, so they need not be
+  written into the config file.
+- **Input handling:** rendered HTML is sanitized, and results the chat model receives from tools are wrapped as
+  untrusted content.
+- **Automated scanning:** GitHub secret scanning and push protection are enabled. Dependabot security updates are
+  disabled, and no workflow runs SAST, DAST or container scanning.
+- **Reporting:** GitHub's private vulnerability reporting is enabled (Security tab → Report a vulnerability). Prisma
+  publishes no email address: all contact goes through GitHub.
+
+The sections that follow describe goals and intended practice, not what is in place today.
+
 ## Supported Versions
 
 We take security seriously and provide security updates for the following versions:
@@ -12,7 +34,7 @@ We take security seriously and provide security updates for the following versio
 
 ## Security Standards
 
-As an AI-driven academic research tool, Prisma handles sensitive academic data and must maintain high security standards:
+As a research workspace, Prisma handles sensitive academic data and must maintain high security standards:
 
 ### Data Protection
 - **Research Data**: Protect confidentiality of research content and user data
@@ -47,11 +69,9 @@ Please report security vulnerabilities if you discover:
 
 **🔒 For Security Issues - DO NOT use public GitHub issues**
 
-#### Primary Reporting Methods
+#### Reporting Method
 
-1. **Email** (Preferred): Send details to `security@[domain]` (to be updated when available)
-2. **Private Vulnerability Disclosure**: Use GitHub's private vulnerability reporting feature
-3. **Encrypted Communication**: PGP key available on request for sensitive reports
+1. **Private Vulnerability Disclosure**: use [GitHub's private vulnerability reporting](https://github.com/CServinL/prisma/security/advisories/new)
 
 #### Report Contents
 
@@ -66,9 +86,8 @@ Please include:
 
 #### Contact Information
 
-- **Security Team**: `security@[domain]` (to be established)
-- **Project Lead**: @CServinL
-- **Emergency Contact**: `urgent-security@[domain]` (to be established)
+- **Security reports**: [GitHub private vulnerability reporting](https://github.com/CServinL/prisma/security/advisories/new)
+- **Project Lead**: @CServinL, through GitHub
 
 ### Response Process
 
@@ -230,8 +249,7 @@ Please include:
 For non-security issues, please use the normal GitHub issue process.
 
 For security-related questions or concerns:
-- **Email**: `security@[domain]` (to be established)
-- **GitHub**: @CServinL (Project Lead)
+- **GitHub**: @CServinL (Project Lead); use private vulnerability reporting for anything sensitive
 - **Documentation**: This security policy and related documentation
 
 ---

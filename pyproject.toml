@@ -1,7 +1,7 @@
 [project]
 name = "prisma"
 dynamic = ["version"]
-description = "Automated Literature Review Tool"
+description = "Research workspace: a Markdown vault with grounded chat, a knowledge graph and Zotero-fed research streams"
 authors = [
     {name = "CServinL", email = "8943596+CServinL@users.noreply.github.com"}
 ]

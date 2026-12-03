@@ -1,0 +1,118 @@
+# Installation
+
+Prisma runs as a container on an always-on Linux host. Read [Requirements](requirements.md)
+first: you need a host, access to an LLM backend, and patience for slow indexing.
+
+To run Prisma from source for development instead, see [Development setup](../../dev/setup.md).
+
+## The image
+
+`ghcr.io/cservinl/prisma` is built on every push to `main`. Each build is tagged `latest`, with
+the contents of the `VERSION` file, and with the commit SHA. The version tag is overwritten by
+every push until `VERSION` changes, so for a reproducible deployment pin the commit-SHA tag.
+
+The image runs `prisma serve --host 0.0.0.0` and expects:
+
+| What | Where |
+|---|---|
+| Ports | `8765` API, `8766` web UI (`/app`). `8767` (ChromaDB, loopback only) and `8768` (knowledge graph) are internal: do not publish them |
+| Home and working directory | `/data` — mount persistent storage here |
+| Config file | `/data/.config/prisma/config.toml` (when `HOME=/data`) |
+| Vault | `/data/prisma-vault` by default |
+| Secrets | environment variables named by the config's `*_env` options |
+
+The vault, the search and graph indexes, and the offline write queue all live under `/data`;
+without persistent storage there, everything is lost when the container is replaced.
+
+## 1. Write the configuration
+
+```bash
+cp config.example.toml config.toml
+```
+
+Set the LLM backends in `config.toml` — see [LLM backends](llm-backends.md) and the
+[configuration reference](../reference/configuration.md). Then choose how access is controlled;
+read [Deployment models](deployment-models.md) before exposing the server to any network.
+
+Create the password hash for password mode:
+
+```bash
+podman run --rm -it ghcr.io/cservinl/prisma:<tag> prisma auth hash-password
+```
+
+and put it in `config.toml`:
+
+```toml
+[server.auth]
+mode = "password"
+password_hash = "<hash>"
+```
+
+## 2. Run
+
+This mirrors how the Kubernetes deployment runs the image. `docker run` takes the same options.
+
+```bash
+podman run -d --name prisma --restart unless-stopped \
+  -p 8765:8765 -p 8766:8766 \
+  -e PRISMA_CORS_EXTRA_ORIGINS="http://<host>:8766" \
+  -e HOME=/data -w /data \
+  -v prisma-data:/data \
+  -v "$PWD/config.toml":/data/.config/prisma/config.toml:ro \
+  -e OPENROUTER_API_KEY \
+  ghcr.io/cservinl/prisma:<tag>
+```
+
+Drop the `-e` line if you use only local backends. Pass any variable your `*_env` options name.
+
+Publish the ports only on the interfaces that should reach Prisma, for example
+`-p 127.0.0.1:8765:8765`.
+
+## 3. Check it
+
+```bash
+curl http://<host>:8765/health
+podman exec prisma prisma status --verbose
+```
+
+`prisma status` only understands Ollama in its LLM check, so a correct setup with another
+backend reports a failure there; see [suspected bugs](../../dev/suspected-bugs.md).
+
+A literature review (`POST /review`) writes its report to `outputs/` under the working directory, `/data/outputs`
+in this setup. Prisma does not create that directory, and a review fails at its last step if it is missing, so
+create it first (`podman exec prisma mkdir -p /data/outputs`).
+
+Open `http://<host>:8766/app` in a browser. A newly created vault is empty. Indexing and research
+streams run in the background and take a long time.
+
+## Updating
+
+Pull the new tag, remove the container, and run it again with the same volume and config. The
+data in the volume is kept.
+
+```bash
+podman pull ghcr.io/cservinl/prisma:<tag>
+podman rm -f prisma
+# repeat the podman run command above
+```
+
+## Kubernetes
+
+The maintainer runs the image on Kubernetes with the chart `charts/prisma-dev` in
+[CServinL/charts](https://github.com/CServinL/charts). It is configured for that cluster and is
+not a general-purpose chart.
+
+## Clients
+
+**Browser or PWA, any OS.** Open `http://<host>:8766/app`. On Android and iOS, use "Add to home
+screen". Service workers, and so offline use, need HTTPS everywhere except `localhost`; see
+[Deployment models](deployment-models.md).
+
+**Desktop app, Linux.** The desktop app keeps a synced local copy of your vault. Set the server
+hostname and the API and web ports (`8765`, `8766`) in its settings. Download the AppImage from
+the releases of [prisma-desktop](https://github.com/CServinL/prisma-desktop) when one is
+published, or build it from source — see [Development setup](../../dev/setup.md).
+
+## Zotero
+
+Zotero is optional. See [Zotero](../using/zotero.md) for the API key and the configuration.

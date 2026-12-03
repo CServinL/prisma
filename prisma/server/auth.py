@@ -1,6 +1,6 @@
 """Server-side authentication — ADR-011, password mode only.
 
-Zone-based gating (see docs/wiki/deployment-models.md): the `local` zone
+Zone-based gating (see docs/wiki/setup/deployment-models.md): the `local` zone
 (loopback) never needs auth; the `lan` zone (RFC1918) requires a valid
 session token whenever `server.auth.mode: password`; the `wan` zone is
 always rejected — `mode: oidc` is documented for a future WAN tier but is

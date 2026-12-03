@@ -1,5 +1,5 @@
 """Unit tests for KnowledgeGraphService — the native, Kùzu-backed knowledge
-graph module. See docs/wiki/adr/ADR-012-process-supervision.md.
+graph module. See docs/dev/adr/ADR-012-process-supervision.md.
 """
 import hashlib
 from pathlib import Path
@@ -206,11 +206,11 @@ def test_no_context_window_override_defaults_to_unresolved(vault, tmp_path):
 
 
 # ── Escape-sequence sanitization ──────────────────────────────────────────────
-# Confirmed live 2026-07-07 (docs/logs/kg-dead-letter-triage-2026-07-07.md): a real
-# paper's appendix of raw byte-sequence descriptions (e.g. `Hebrew: "\xd6"?`)
-# made the model try to preserve these sequences verbatim inside its JSON
-# string output, producing malformed `\u` escapes that failed Pydantic
-# validation across all 4 retries — every time, deterministically.
+# A paper's appendix of raw byte-sequence descriptions (e.g. `Hebrew: "\xd6"?`)
+# makes the model try to preserve these sequences verbatim inside its JSON
+# string output, producing malformed `\u` escapes that fail Pydantic
+# validation on every retry, deterministically. See
+# docs/dev/research/kg-dead-letter-triage-2026-07-07.md.
 
 def test_sanitize_escape_sequences_strips_hex_and_unicode_escapes():
     text = 'Hebrew: "\\xd6"? and Arabic: unicode start "\\xd8" and Japanese: \\u0e98\\u3000'
@@ -243,15 +243,15 @@ def test_extract_file_sanitizes_escape_sequences_before_calling_model(kg, vault)
 
 
 # ── Dense data-table stripping ─────────────────────────────────────────────────
-# Confirmed live 2026-07-08 (docs/logs/kg-dead-letter-triage-2026-07-07.md follow-up):
-# a real paper's flattened benchmark-score table (e.g. "hyperbaton 54.2 51.7
-# movie_dialog_same_or_diff 54.5 50.7 ...") made the model try to enumerate
+# A flattened benchmark-score table (e.g. "hyperbaton 54.2 51.7
+# movie_dialog_same_or_diff 54.5 50.7 ...") makes the model try to enumerate
 # every row as an entity, blowing past the output-budget instruction (64
-# nodes/61 edges against a stated cap of 15/20) even though it no longer hit
+# nodes/61 edges against a stated cap of 15/20) even without hitting
 # max_tokens. semchunk has no notion of table structure and each chunk is
 # extracted with no memory of neighboring chunks, so stripping this content
 # before chunking — rather than relying on the model to recognize and skip it
-# per chunk — removes the failure mode at the source.
+# per chunk — removes the failure mode at the source. See
+# docs/dev/research/kg-dead-letter-triage-2026-07-07.md.
 
 def test_strip_dense_data_paragraphs_removes_flattened_score_table():
     table = (

@@ -70,7 +70,7 @@ class ReportAgent:
         # Generate main content
         content = self._generate_content(analysis_result, config)
 
-        # Optional author analysis / research directory (docs/wiki/features.md's
+        # Optional author analysis / research directory (docs/wiki/using/features.md's
         # "Optional author analysis" report section) -- off by default, since
         # not every review wants a per-author breakdown appended.
         if config.get('include_authors'):
@@ -187,7 +187,7 @@ This review analyzed **{analysis_result.total_papers} papers** on the topic of "
         No institutional affiliation, research trajectory, or collaboration
         mapping -- see AuthorProfile's docstring for why affiliation is
         left out; trajectory/collaboration are map_collaboration_networks's
-        job (unbuilt, a separate increment per docs/wiki/roadmap.md)."""
+        job (unbuilt, a separate increment per docs/dev/roadmap.md)."""
         by_author: dict[str, list[PaperSummary]] = {}
         for paper in summaries:
             for author in paper.authors:

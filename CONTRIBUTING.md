@@ -1,6 +1,6 @@
 # Contributing to Prisma
 
-We welcome contributions to Prisma! This document outlines how to contribute effectively to this AI-driven systematic literature review system.
+We welcome contributions to Prisma! This document outlines how to contribute effectively to Prisma, a research workspace.
 
 ## Table of Contents
 
@@ -33,13 +33,13 @@ Before contributing, please ensure you have:
 1. Fork the repository
 2. Clone your fork: `git clone https://github.com/YOUR_USERNAME/prisma.git`
 3. Add the upstream remote: `git remote add upstream https://github.com/CServinL/prisma.git`
-4. Install dependencies (specific instructions will be added as the project evolves)
+4. Set up the development environment: see [Development setup](docs/dev/setup.md)
 
 ## Development Workflow
 
 ### Branching Strategy
 
-We use a linear history approach with the following branch strategy:
+Branch names follow this convention:
 
 - `main` - Production-ready code (protected)
 - `feature/description` - Feature development branches
@@ -48,12 +48,12 @@ We use a linear history approach with the following branch strategy:
 
 ### Branch Protection Rules
 
-The `main` branch is protected with the following rules:
-- Linear history required (no merge commits)
-- Pull requests required for all changes
-- Required signatures for commits
-- No direct pushes to main
-- All merge methods allowed (merge, squash, rebase)
+The `main` branch is protected by the repository ruleset `main-protect`:
+- a pull request is required for every change, with no approving review required;
+- commits must carry a verified signature;
+- history must be linear, so merge commits are rejected and a pull request is squashed or rebased;
+- force-pushes and deletion of the branch are blocked;
+- no status check is required, and no one is exempt, the maintainer included.
 
 ## Pull Request Process
 
@@ -62,7 +62,7 @@ The `main` branch is protected with the following rules:
 1. **Create an Issue**: For significant changes, create an issue first to discuss the approach
 2. **Branch Naming**: Use descriptive branch names following the pattern: `type/short-description`
 3. **Sync with Main**: Ensure your branch is up-to-date with the latest main branch
-4. **Local Testing**: Run all tests and ensure they pass locally
+4. **Local Testing**: Run `pytest` and make sure it passes locally
 
 ### PR Requirements
 
@@ -98,10 +98,10 @@ Any additional information or context
 
 ### Review Process
 
-1. **Automated Checks**: All automated checks must pass
-2. **Code Review**: At least one maintainer review required
-3. **Conversation Resolution**: All review conversations must be resolved
-4. **Final Approval**: Maintainer approval required before merge
+1. **Automated Checks**: there are no automated checks on pull requests yet; the only workflow builds the
+   container image after a merge to `main`
+2. **Code Review**: a maintainer reviews the change
+3. **Conversation Resolution**: review conversations are resolved before merging
 
 ## Coding Standards
 
@@ -114,21 +114,21 @@ Any additional information or context
 
 ### Python (when applicable)
 
-- Follow PEP 8 style guidelines
+- Follow PEP 8 and the style of the surrounding code
 - Use type hints for function signatures
-- Maximum line length: 88 characters (Black formatter)
-- Use docstrings for all public functions and classes
+- No formatter or linter is configured or enforced; `black`, `flake8` and `mypy` are installed by the `dev` extra
+- Use docstrings for public functions and classes
 
 ### JavaScript/TypeScript (when applicable)
 
-- Follow ESLint configuration
+- The UI has no ESLint configuration; follow the style of the surrounding code
 - Use TypeScript for type safety
 - Prefer functional programming patterns
 - Use meaningful variable and function names
 
 ### Configuration Files
 
-- Use YAML for human-readable configuration
+- Prisma's own configuration is TOML (see the [configuration reference](docs/wiki/reference/configuration.md))
 - JSON for structured data exchange
 - Include schema validation where appropriate
 
@@ -196,8 +196,7 @@ We use the following labels to categorize issues:
 - `documentation` - Improvements or additions to documentation
 - `good first issue` - Good for newcomers
 - `help wanted` - Extra attention is needed
-- `priority: high/medium/low` - Issue priority
-- `status: in-progress` - Currently being worked on
+- `question` - Further information is requested
 
 ## Security
 
@@ -219,9 +218,9 @@ We use the following labels to categorize issues:
 
 ### Communication Channels
 
-- **GitHub Issues**: For bugs, features, and general discussion
-- **GitHub Discussions**: For questions and community interaction
-- **Email**: For security issues and private matters
+- **GitHub Issues**: For bugs and feature requests
+- **GitHub Discussions**: For questions, ideas and showing what you built; see [Community](docs/wiki/community.md)
+- **Private matters and security issues**: Prisma publishes no email address; use [private vulnerability reporting](https://github.com/CServinL/prisma/security/advisories/new)
 
 ### Maintainer Contact
 
@@ -241,4 +240,4 @@ By contributing to Prisma, you agree that your contributions will be licensed un
 
 ---
 
-Thank you for contributing to Prisma! Your efforts help make systematic literature review more accessible and efficient for the research community.
+Thank you for contributing to Prisma! Your efforts help researchers keep their work in a workspace they own.

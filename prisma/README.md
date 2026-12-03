@@ -1,48 +1,19 @@
-# Source Code
+# Package map
 
-This directory contains all source code for the Prisma literature review system.
+The Python package behind `prisma serve`. For how the processes fit together see
+[Architecture](../docs/dev/architecture.md) and
+[ADR-012](../docs/dev/adr/ADR-012-process-supervision.md); for the folder rationale see
+[ADR-006](../docs/dev/adr/ADR-006-simple-folder-structure.md).
 
-**For complete folder structure documentation, see:** [`docs/ADR-006-simple-folder-structure.md`](../docs/ADR-006-simple-folder-structure.md)
-
-## Current Structure
-
-```
-src/
-├── coordinator.py              # Main pipeline controller
-├── agents/                     # 3 core agents  
-│   ├── search_agent.py        #   Paper search (PubMed, ArXiv)
-│   ├── analysis_agent.py      #   LLM analysis with Ollama
-│   ├── report_agent.py        #   Report generation
-│   └── __init__.py            #   Agent imports
-├── cli/                       # Typer command-line interface
-├── integrations/              # External API connections
-│   ├── llm/                   #   Ollama integration
-│   ├── external_apis/         #   PubMed, ArXiv APIs
-│   └── ...                    #   Other integrations
-├── storage/                   # Data persistence
-│   ├── models/                #   Data models
-│   └── ...                    #   Database operations
-└── utils/                     # Shared utilities
-    ├── config.py              #   Configuration loading
-    └── logging.py             #   Logging setup
-```
-
-## Development Priority
-
-Build components in this order:
-1. **`cli/main.py`** - Basic Typer CLI structure  
-2. **`coordinator.py`** - Main pipeline logic (✅ created)
-3. **`agents/search_agent.py`** - PubMed/ArXiv search (✅ created)
-4. **`agents/analysis_agent.py`** - Ollama integration (✅ created)
-5. **`agents/report_agent.py`** - Markdown generation (✅ created)
-6. **`storage/database.py`** - SQLite operations
-7. **`utils/config.py`** - YAML configuration loading
-
-## Key Design Principles
-
-- **Simple direct calls**: No complex messaging or orchestration
-- **Linear pipeline**: Search → Analysis → Report
-- **SQLite state**: Job status and progress tracking
-- **YAML configuration**: Easy research workflow setup
-- **Modern Python**: Python 3.13.7 with pipenv for dependency management
-- **Minimal dependencies**: Python + Ollama + SQLite + Typer
+| Path | Holds |
+|---|---|
+| `server/` | The processes and their routes: `supervisor.py` starts and watches them, `app.py` is the API, `web_app.py` serves the UI at `/app`, `kg_app.py` owns the knowledge graph. Routes are split by area (`notes_routes.py`, `streams_routes.py`, `zotero_routes.py`, `search_routes.py`, `graph_routes.py`, `sync_routes.py`, `admin_routes.py`); `auth.py` decides who may connect |
+| `services/` | The vault (`vault.py`), the semantic index (`chroma_service.py`), the knowledge graph (`knowledge_graph_service.py`), the stream runner (`stream_runner.py`), duplicate detection (`dedup.py`), rate limiting, rendering, and the chat's LLM, tools, prompts and rendering (`chat_*.py`) |
+| `agents/` | LLM-driven components: search, analysis, report, Zotero, chat, and the chat's session graph and orchestrator |
+| `integrations/` | `sources/` has one module per academic source; `zotero/` is the Zotero Web API client |
+| `storage/` | The Pydantic models (`models/`), the pending-write queue and the JSON Schema export |
+| `schema_gov/` | Versioned persisted formats and their migrations |
+| `cli/` | The `prisma` command (Click) |
+| `utils/` | Configuration loading, text helpers, vault path helpers |
+| `coordinator.py` | The one-off literature review pipeline |
+| `connectivity.py` | The online/offline monitor |

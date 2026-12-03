@@ -1,5 +1,5 @@
 # Multi-stage: the "ui-build" stage is the only place node/npm ever runs —
-# never inside a running deployment (see docs/wiki/adr, "no node on the
+# never inside a running deployment (see docs/dev/adr, "no node on the
 # server" — the UI is compiled here, in CI, and baked into the final image
 # as static files; a server never compiles anything).
 FROM node:22-slim AS ui-build

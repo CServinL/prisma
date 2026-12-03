@@ -191,7 +191,7 @@ TOOLS: list[ToolSpec] = [
             "Searches the user's whole Zotero library (title/author/text, via "
             "Zotero's own search) — including items never imported into the "
             "vault. SEARCH_VAULT only covers what's already been deliberately "
-            "imported (see docs/wiki/architecture.md on the Zotero/vault "
+            "imported (see docs/dev/architecture.md on the Zotero/vault "
             "boundary); call this too when SEARCH_VAULT comes back empty and "
             "the question is the kind a saved paper might answer — a bookmarked "
             "abstract can be useful even before anyone imports the full item."
@@ -268,7 +268,7 @@ def system_prompt_tool_section(has_native_reasoning: bool = True, zotero_availab
 def system_prompt_footnote_section() -> str:
     """ADR-017: mark, per claim, whether it's traceable to a specific vault
     document or is the model's own inference -- mirroring academic citation
-    practice. See docs/concepts/claim.md for the full field reference;
+    practice. See docs/dev/concepts/claim.md for the full field reference;
     this is the operational instruction, not the design rationale."""
     return "\n".join([
         "For every substantive claim in your answer (not filler like "
@@ -645,7 +645,7 @@ class ChatToolbox:
         wrapped = wrap_untrusted(slug, resp.text) if resp.text else ""
         return ToolResult(text=wrapped, raw=[resp.model_dump()])
 
-    # ── RECALL (ADR-019, docs/concepts/chat-session-graph.md) ───────────────
+    # ── RECALL (ADR-019, docs/dev/specs/chat-session-graph.md) ───────────────
 
     def _recall(
         self, query: str, session_graph: "nx.MultiDiGraph | None", remaining_budget: int,

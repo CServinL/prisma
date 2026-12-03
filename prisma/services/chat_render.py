@@ -3,7 +3,7 @@ links -- same docu_craft pipeline services/renderer.py already gives Notes/
 Sources) to sanitized HTML, with ADR-017 footnote markers (`[^N]`) converted
 to a real element the UI can attach click-to-jump/color-by-relation behavior
 to after {@html} mounts it -- see ADR-017's 2026-08-04 rendering addendum
-and docs/concepts/chat.md.
+and docs/dev/specs/chat.md.
 
 Kept separate from renderer.render() rather than folded into it: Notes/
 Sources have no concept of a footnote marker, and this substitution has to

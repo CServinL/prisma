@@ -1,5 +1,5 @@
 """Unit tests for ReportAgent's author analysis / research directory
-(docs/wiki/roadmap.md's Phase 5 MVP: analyze_authors + create_research_directory,
+(docs/dev/roadmap.md's Phase 5 MVP: analyze_authors + create_research_directory,
 map_collaboration_networks stays a separate, unbuilt increment)."""
 from prisma.agents.report_agent import ReportAgent
 from prisma.storage.models.agent_models import AnalysisResult, PaperSummary

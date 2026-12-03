@@ -1,6 +1,6 @@
 # Prisma Project Governance
 
-This document outlines the governance structure and processes for the Prisma project, an AI-driven systematic literature review system.
+This document outlines the governance structure and processes for the Prisma project, a research workspace.
 
 ## Table of Contents
 
@@ -19,11 +19,11 @@ This document outlines the governance structure and processes for the Prisma pro
 
 ## Project Overview
 
-Prisma is an open-source AI-driven systematic literature review system designed to support academic research through automated literature discovery, analysis, and synthesis. The project aims to make systematic literature reviews more accessible, reproducible, and efficient.
+Prisma is an open-source research workspace: a Markdown vault of notes and papers that you can search and chat with, kept growing by research streams from Zotero and academic sources.
 
-**Mission**: To democratize access to comprehensive literature review capabilities through AI-powered automation while maintaining academic rigor and ethical standards.
+**Mission**: To give researchers a workspace they own — their notes, sources and conversations as plain files they own and can take with them — with AI assistance that shows what each claim rests on.
 
-**Vision**: To become the standard platform for systematic literature reviews in academic research, supporting evidence-based decision making across all disciplines.
+**Vision**: To be the research workspace that stays useful for years because the data stays yours and every claim stays traceable to its source.
 
 ## Governance Philosophy
 

@@ -1,4 +1,4 @@
-"""Pure session-graph construction (ADR-019, docs/concepts/chat-session-graph.md)
+"""Pure session-graph construction (ADR-019, docs/dev/specs/chat-session-graph.md)
 -- split out from session_orchestrator.py so chat_tools.py's RECALL can build
 a graph for a chat OTHER than the active one (cross-chat RECALL) without a
 circular import: session_orchestrator.py already imports from chat_tools.py

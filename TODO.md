@@ -1,7 +1,7 @@
 # TODO
 
 Open work only. Resolved/historical entries live in git history (and, where the
-methodology or findings are independently worth citing, `docs/logs/`) — this file
+methodology or findings are independently worth citing, `docs/dev/research/`) — this file
 is a backlog, not a log.
 
 ## Chat
@@ -105,7 +105,7 @@ is a backlog, not a log.
   original" affordance (a tab, in the existing toolbar location).
   Per-format choice is driven by DOM-pollution risk, not by "can a browser
   render this," and not by trust/origin (our own first-party generated HTML,
-  e.g. `docs/diagrams/*.html`, is exactly as DOM-polluting as an imported
+  e.g. `docs/dev/diagrams/*.html`, is exactly as DOM-polluting as an imported
   one if ever shown inline — the format is what matters, not who made it):
   - **html** — `<iframe>`, as today. This is the one format that must always
     be isolated.
@@ -134,7 +134,7 @@ is a backlog, not a log.
   relative `fetch()`/XHR back to the API is silently blocked by `app.py`'s
   CORS middleware — the right default (fail closed on arbitrary imported
   content), not something to special-case `null` into the CORS allow-list
-  for later. Our own self-contained content (e.g. the `docs/diagrams/*.html`
+  for later. Our own self-contained content (e.g. the `docs/dev/diagrams/*.html`
   atlas) doesn't hit this — none of them do a live `fetch()`, data is
   embedded inline.
   The broader per-format viewer above is still not scoped in detail —

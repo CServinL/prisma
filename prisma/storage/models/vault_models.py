@@ -154,7 +154,7 @@ class ThinkingNode(BaseModel):
 class Qualifier(str, Enum):
     """Toulmin model's epistemic-strength modifier on a claim -- `tentative`
     doubles as "this is a hypothesis, not yet established." See
-    docs/concepts/chat-session-graph.md's Argumentation structure section."""
+    docs/dev/specs/chat-session-graph.md's Argumentation structure section."""
     certain = "certain"
     probable = "probable"
     possible = "possible"
@@ -174,7 +174,7 @@ class WarrantNode(BaseModel):
     rather than its own node type. Populated from the model's
     FOOTNOTES_JSON self-report (chat_agent.py's _RawFootnote/
     _claim_from_raw) as of 2026-09-10. See
-    docs/concepts/chat-session-graph.md's Argumentation structure section."""
+    docs/dev/specs/chat-session-graph.md's Argumentation structure section."""
     id: str = Field(default_factory=_new_id)
     text: str
     backing: list[str] = Field(default_factory=list)  # Note/Source/Chat slugs
@@ -190,7 +190,7 @@ class CitedClaimNode(BaseModel):
     """A claim traceable to specific vault document(s) -- `citation`/
     `paraphrase`/`attribution`/`relational` share this shape (all have real
     `sources`, a meaningful `faithfulness_checked`), unlike `InferenceNode`
-    below, which structurally has neither. See docs/ontology.md Axiom 16.
+    below, which structurally has neither. See docs/dev/ontology.md Axiom 16.
     `citation` (verbatim quote) and `paraphrase` (close restatement) were
     split from a single merged `citation` value in schema v4 -- see
     _migrate_chat_v3_to_v4."""
@@ -205,7 +205,7 @@ class CitedClaimNode(BaseModel):
     faithfulness_checked: bool | None = None
     # Toulmin model extension -- populated from the model's FOOTNOTES_JSON
     # self-report (chat_agent.py's _RawFootnote/_claim_from_raw) as of
-    # 2026-09-10; see docs/concepts/chat-session-graph.md:
+    # 2026-09-10; see docs/dev/specs/chat-session-graph.md:
     qualifier: Qualifier | None = None
     warrant: WarrantNode | None = None  # containment, like alternates -- at most one
     rebuts: str | None = None  # another ClaimNode's id this one contradicts/excepts
@@ -269,7 +269,7 @@ class AssetMediaNode(BaseModel):
 # as input (`TurnNode.attachments`, `ATTACHES` edge). Same two concrete
 # types either way; direction is carried by which edge points at it, not by
 # more types. Schema support only -- no generator/renderer pipeline exists
-# for any of the four kinds yet. See docs/concepts/chat-session-graph.md's
+# for any of the four kinds yet. See docs/dev/specs/chat-session-graph.md's
 # Media nodes / Attachments sections.
 MediaNode = Annotated[InlineMediaNode | AssetMediaNode, Field(discriminator="kind")]
 
@@ -295,7 +295,7 @@ class RecallRef(BaseModel):
 # later). A chat is a main line of TurnNodes (list order = NEXT, implicit,
 # no edge objects needed); everything else -- tool calls, reasoning,
 # claims, past regeneration attempts, recalls -- branches off one, never on
-# the main line itself. See docs/concepts/chat-session-graph.md.
+# the main line itself. See docs/dev/specs/chat-session-graph.md.
 
 
 class TurnNode(BaseModel):
@@ -340,7 +340,7 @@ class TurnNode(BaseModel):
     # answers to the same prompt stay comparable, not just the current one.
     alternates: list["TurnNode"] = Field(default_factory=list)
     recalls: list[RecallRef] = Field(default_factory=list)
-    # v3 additions, see docs/concepts/chat-session-graph.md. attachments/
+    # v3 additions, see docs/dev/specs/chat-session-graph.md. attachments/
     # attached_slugs are populated (app.py wires ChatRequest.attachments/
     # attached_slugs straight through); media (the assistant-output,
     # PRODUCES side) is still schema support only -- no generator exists

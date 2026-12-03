@@ -1,6 +1,6 @@
 # Contributing to Prisma
 
-We welcome contributions to Prisma! This document outlines how to contribute effectively to this AI-driven systematic literature review system.
+We welcome contributions to Prisma! This document outlines how to contribute effectively to Prisma, a research workspace.
 
 ## Table of Contents
 
@@ -241,4 +241,4 @@ By contributing to Prisma, you agree that your contributions will be licensed un
 
 ---
 
-Thank you for contributing to Prisma! Your efforts help make systematic literature review more accessible and efficient for the research community.
+Thank you for contributing to Prisma! Your efforts help researchers keep their work in a workspace they own.

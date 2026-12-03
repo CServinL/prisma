@@ -1314,7 +1314,7 @@ def _sniff_asset_kind(data: bytes, filename: str | None = None) -> MediaKind | N
 
 @app.post("/chats/{slug}/attachments/upload", response_model=UploadAttachmentResponse, status_code=201)
 async def upload_chat_attachment(slug: str, file: UploadFile = File(...), caption: Optional[str] = None):
-    """File upload for TurnNode.attachments (v3, docs/concepts/chat-session-
+    """File upload for TurnNode.attachments (v3, docs/dev/concepts/chat-session-
     graph.md's Attachments section). jpg/pdf are written under the chat's
     own <slug>-attachments/ dir as an *ephemeral* (L1/L2) AssetMediaNode,
     served back via the existing GET /vault/assets/{path} route (already in

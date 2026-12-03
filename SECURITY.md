@@ -12,7 +12,7 @@ We take security seriously and provide security updates for the following versio
 
 ## Security Standards
 
-As an AI-driven academic research tool, Prisma handles sensitive academic data and must maintain high security standards:
+As a research workspace, Prisma handles sensitive academic data and must maintain high security standards:
 
 ### Data Protection
 - **Research Data**: Protect confidentiality of research content and user data

@@ -10,7 +10,7 @@ hash-password` (bootstraps server.auth.password_hash before any server/
 password exists).
 Everything else — literature review, research streams, Zotero duplicates/
 stats/status, syncing the offline pending-write queue — is API-only now
-(see docs/wiki/cli.md's "Moved to the API" section for the exact routes).
+(see docs/wiki/reference/cli.md's "Moved to the API" section for the exact routes).
 """
 
 import os
@@ -25,7 +25,7 @@ from .commands.schema import schema_group
 @click.version_option()
 def cli():
     """
-    Prisma - Intelligent Literature Review Tool
+    Prisma - research workspace
 
     Local-machine management: start the server, check its readiness,
     bootstrap auth. Content and research operations go through the API.

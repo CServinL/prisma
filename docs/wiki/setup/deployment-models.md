@@ -1,7 +1,8 @@
 # Deployment models and access
 
-Prisma decides who may connect from the **source address of the connection**. It classifies
-every request into one of three zones before any route runs.
+The API's authentication middleware classifies non-exempt requests into three zones.
+The web and knowledge-graph processes do not install this middleware; password mode does not
+protect those listeners, so restrict their network exposure separately.
 
 | Zone | Source address | `mode = "none"` (default) | `mode = "password"` |
 |---|---|---|---|

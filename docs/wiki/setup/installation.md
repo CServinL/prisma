@@ -55,6 +55,7 @@ This mirrors how the Kubernetes deployment runs the image. `docker run` takes th
 ```bash
 podman run -d --name prisma --restart unless-stopped \
   -p 8765:8765 -p 8766:8766 \
+  -e PRISMA_CORS_EXTRA_ORIGINS="http://<host>:8766" \
   -e HOME=/data -w /data \
   -v prisma-data:/data \
   -v "$PWD/config.toml":/data/.config/prisma/config.toml:ro \

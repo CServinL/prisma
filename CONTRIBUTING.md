@@ -48,8 +48,12 @@ Branch names follow this convention:
 
 ### Branch Protection Rules
 
-The `main` branch requires a pull request for every change. No approving review, status check, linear history
-or commit signature is enforced, and the merge, squash and rebase methods are all allowed.
+The `main` branch is protected by the repository ruleset `main-protect`:
+- a pull request is required for every change, with no approving review required;
+- commits must carry a verified signature;
+- history must be linear, so merge commits are rejected and a pull request is squashed or rebased;
+- force-pushes and deletion of the branch are blocked;
+- no status check is required, and no one is exempt, the maintainer included.
 
 ## Pull Request Process
 

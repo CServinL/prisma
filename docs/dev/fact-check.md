@@ -105,8 +105,9 @@ concept field table (`test_concept_fields.py`), and that every code-style name i
   **specs/chat-session-graph.md**: the node and edge tables were compared with `session_graph.py`; the rest is
   **not checked**. **specs/chat.md** is **not checked**.
 - **adr/** are unchanged records. **research/** are dated measurements.
-- **CONTRIBUTING.md:** the branch protection rules, merge methods, labels and discussions setting were checked
-  through the GitHub API; the workflow list, the PR-template location and the lint configuration through the
+- **CONTRIBUTING.md:** the branch rules (read from the repository ruleset `main-protect`, not only the older
+  branch-protection API, which omits signed commits and linear history), the labels and the discussions setting
+  were checked through the GitHub API; the workflow list, the PR-template location and the lint configuration through the
   repository. The statements that did not match were corrected, and the Discussions channel was restored after
   Discussions was enabled. The workflow text is otherwise guidance.
 - **GOVERNANCE.md:** the repository list, the review process and the communication channels were corrected.

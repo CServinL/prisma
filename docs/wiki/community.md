@@ -28,7 +28,7 @@ Prisma publishes no email address. All communication, including private reports,
 | Sponsor button | on | Links to the maintainer's GitHub Sponsors page, from `.github/FUNDING.yml` |
 | Projects | on | Available for a roadmap board; none has been created yet |
 | Repository description and topics | set | Makes the repository findable: `zotero`, `knowledge-graph`, `llm`, `rag`, `ollama`, `markdown`, `research-tools` |
-| Pull requests required on `main` | on | Every change goes through a pull request. No review, status check, signed commit or linear history is required |
+| Ruleset on `main` | on | Every change goes through a pull request; commits must be signed and verified; history stays linear; force-pushes and deletion are blocked. No approving review or status check is required, and there are no bypass actors |
 | Community profile files | present | Code of Conduct, contributing guide, license, README and security policy are all recognized by GitHub |
 
 ## What is not enabled

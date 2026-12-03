@@ -42,8 +42,8 @@ the code was read, **run** means the behavior was reproduced.
 
 - **`[logging]`** (`level`, `file`): no code consumes these settings. The server's log is
   written to `~/.local/share/prisma/logs/server.log` regardless.
-- **`[output]`** (`directory`, `format`): only `prisma status` prints the directory.
-  `coordinator.py` reads a different key, `output_file`, which is not part of any config model.
+- **`output.format`**: validated (`markdown`, `json`, `yaml`, `txt`) and never read; reports are always Markdown.
+  (`output.directory` is used, by `POST /review`.)
 - **`sources.zotero.library_path` and `data_directory`:** defined on `ZoteroConfig`, never
   used; local Zotero Desktop integration was removed.
 - **Verification:** read (searched the package for consumers).
@@ -165,6 +165,64 @@ axiom.
 - **Axiom 11, "Every `Source` has a `zotero_key`; sources enter the vault only via Zotero import."**
   `Source.zotero_key` is optional (`str | None`), and `POST /sources` plus the companion routes
   create and edit Sources by hand. Verification: read.
-- **Axiom 1, "Sources are immutable."** Routes that edit a Source exist (`PUT /{slug}`,
-  `PATCH /{slug}/source`, `POST /{slug}/companion`); whether they change content or only
-  metadata was not checked. Verification: route list only.
+- **Axiom 9, "`slug` is stable: once assigned, a node's slug never changes, so all DSL links remain
+  valid."** `POST /nodes/{slug}/rename` derives a new slug from the new title and renames the file. No code
+  that rewrites links pointing at the old slug was found, so `[[old-slug]]` would render as broken.
+  Verification: read (`vault.rename_node`, the route); links to a renamed node were not exercised.
+- **Axiom 1, "Sources are immutable."** `PATCH /notes/{slug}/source` edits a Source's bibliographic fields
+  in place (title, authors, tags, year, DOI, kind, journal, volume, issue, pages, publisher, URL, item type).
+  Verification: read the request model; whether `PUT /notes/{slug}` also rewrites a Source's body was not checked.
+
+## `sources.zotero.enabled` has no effect
+
+- **Where:** `prisma/utils/config.py` — `ZoteroConfig.enabled`, `ConfigLoader.has_zotero_credentials`.
+- **Behavior:** only `has_zotero_credentials()` checks `enabled`, and nothing in the product calls it
+  (only tests do). The server decides with `ZoteroClient.is_available()`, which looks at the API key and
+  library ID alone, so `enabled = false` does not turn Zotero off. `prisma status` prints the value, and
+  the review auto-save in `coordinator.py` reads it behind a flag that cannot be set (see above).
+- **Verification:** read; searched the package for every caller.
+
+## A missing Zotero environment variable is swallowed at startup
+
+- **Where:** `prisma/server/app.py` — the Zotero client factory.
+- **Behavior:** `ZoteroConfig.resolve_api_key()` raises when `api_key_env` names an unset variable, but
+  the factory catches every exception, logs a warning and carries on with an unconfigured client. The
+  fail-loud contract documented on `resolve_api_key` therefore does not reach the user.
+- **Verification:** read.
+
+## Two chat tool descriptions disagree with what the tools do
+
+- **Where:** `prisma/services/chat_tools.py`.
+- **Behavior:** the `recall` description given to the model says it searches "THIS conversation's own
+  history", but the handler also searches the most recently modified other chats at a discounted score.
+  The `search_vault` description says it finds "notes/sources/chats", but the semantic index covers
+  Markdown files only and chats are stored as `.sess`.
+- **Verification:** read.
+
+## The knowledge-graph process is reachable on every interface and has no access control
+
+- **Where:** `prisma/server/supervisor.py` (the `kg` worker) and `prisma/server/kg_app.py`.
+- **Behavior:** ChromaDB is started with `--host 127.0.0.1`, and the supervisor's control API binds
+  `127.0.0.1`, but the knowledge-graph worker is started with `--host <the serve host>`. With the image's
+  default `prisma serve --host 0.0.0.0` it listens on all interfaces, and `kg_app.py` adds no
+  authentication or zone check. `architecture.md` described it as "loopback only".
+- **Impact:** harmless while the port is not published, as in the documented container command. Anything
+  that publishes it, such as host networking, exposes the process without a password.
+- **Verification:** read.
+
+## A literature review fails at its last step when the output directory is missing
+
+- **Where:** `prisma/coordinator.py`, `prisma/server/app.py` — `_run_review`.
+- **Behavior:** the report path is `{output.directory}/literature_review_<topic>.md` (default `./outputs`,
+  relative to the server's working directory). Nothing creates the directory, so the write raises after the
+  search, relevance and analysis steps have already run, and the job ends in `error`. In the container the
+  working directory is `/data`, which has no `outputs/`.
+- **Verification:** read; the failure itself was not reproduced.
+
+## Citekeys are not unique on import
+
+- **Where:** `prisma/services/vault.py` — `create_source_from_citekey`; `prisma/services/renderer.py` — `_build_citekey_index`.
+- **Behavior:** `create_source_from_citekey` enforces no citekey uniqueness (its docstring says so; the manual route
+  uses the `_if_free` variant). Two imports with the same first author and year share a citekey, and the index
+  maps a citekey to the last file the vault walk reaches, so `[[@citekey]]` silently points at one of them.
+- **Verification:** read.

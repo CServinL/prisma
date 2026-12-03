@@ -1,9 +1,10 @@
 # Chat session graph
 
 - **Status:** implemented; see [Status](#status) below for what shipped and what is schema only
-- **Verified against code:** not verified. This page moved here from `concepts/` unchanged and
-  has not yet been checked section by section against the code; treat it as the design, and
-  check the code before relying on a detail.
+- **Verified against code:** partly. The node and edge tables were compared with
+  `prisma/agents/session_graph.py` and the models (see [Verification notes](#verification-notes)). Every other
+  section moved here from `concepts/` unchanged and has not been checked; treat it as the design, and check the
+  code before relying on a detail.
 
 ## What it is
 
@@ -693,3 +694,18 @@ with nothing populating them):
   no-grounding override's second `InferenceNode` construction site, which could otherwise carry a
   collapsed `CitedClaimNode`'s legitimately-backed warrant across the type boundary.
 - See [Argumentation structure](#argumentation-structure-toulmin) for the full validation rules.
+
+## Verification notes
+
+Checked against `build_session_graph` in `prisma/agents/session_graph.py`:
+
+- Eleven of the fifteen edge types in the table are created as graph edges: `NEXT`, `INVOKES`, `REASONS`, `REVISES`,
+  `BRANCHES_FROM`, `REGENERATES`, `ASSERTS`, `WARRANTS`, `REBUTS`, `PRODUCES` and `ATTACHES`.
+- The other four are not edges in that graph. They are persisted fields that play the same role: `CITES` is
+  `CitedClaimNode.sources`, `PINNED_IN` is `Chat.pinned_turns` with `Chat.excerpt_slug`, `RECALLS` is
+  `TurnNode.recalls`, and `REFERENCES` is `TurnNode.attached_slugs`. The table marks `CITES`, `PINNED_IN` and
+  `RECALLS` "Shipped" as edges; read them as shipped as fields.
+- The graph's node kinds are `turn`, `tool_call`, `thought`, `claim`, `warrant` and `media`. `InferenceNode` and
+  `CitedClaimNode` are both `claim` nodes, and a rebuttal is the `rebuts` field with a `REBUTS` edge; there is no
+  separate rebuttal node.
+

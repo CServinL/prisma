@@ -4,11 +4,11 @@
 
 A **Chat** is a saved LLM session grounded in vault nodes. You bring Sources and Notes as
 context; the model reasons over them, optionally pulling in more of the vault at answer time
-via tool calls. No external (internet) retrieval happens at chat time — everything the model
-sees traces back to something already in your vault.
+via tool calls. The model's tools search your vault; the `zotero_search` tool also queries your Zotero
+library through its Web API when Zotero is available, and nothing else is fetched from the internet at chat time.
 
-Chats are saved as pure-JSON `.sess` files in `vault/chats/` (ADR-019) — the only vault node
-type that isn't `.md`, since only the Excerpt (see below) is genuinely prose; everything else a
+Chats are saved as pure-JSON `.sess` files in `vault/chats/` (ADR-019) — one of two vault node
+types that aren't `.md` (streams are YAML), since only the Excerpt (see below) is genuinely prose; everything else a
 chat persists is structured, typed data. Pinned turns from a chat are distilled into a single
 [Note](note.md) (the chat's **Excerpt**, see below) rather than promoted piecemeal.
 
@@ -74,7 +74,8 @@ this table is just the fields directly on `TurnNode` itself.
 
 ## Relevant axioms
 
-> Chats are grounded. A chat uses only vault nodes as context. See [Axiom 5](../ontology.md).
+> Chats are grounded. A chat uses only vault nodes as context. See [Axiom 5](../ontology.md); the `zotero_search`
+> tool also searches Zotero ([suspected bugs](../suspected-bugs.md)).
 >
 > Claims are footnoted — distinct from grounding, this is about whether each individual claim
 > in the output is marked as sourced or as the model's own inference. See
@@ -82,8 +83,6 @@ this table is just the fields directly on `TurnNode` itself.
 
 ## Not yet implemented
 
-- **Toulmin claim population** — `qualifier`/`warrant`/`rebuts` ship as schema (v3, 2026-08-17)
-  and render if present, but `ChatAgent`'s self-reporting doesn't produce them yet.
 - **Media rendering** — `svg`/`latex`/`drawio` (both `media` and `attachments`) render as an
   unstyled code block; no diagram/formula rendering pipeline exists. No generator exists either
   (nothing turns a request into a `media` entry today).

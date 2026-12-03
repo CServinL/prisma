@@ -2,11 +2,12 @@
 
 ## What it is
 
-A **LiteratureReviewReport** is the output of the full `prisma review` pipeline:
+A **LiteratureReviewReport** is the output of the `POST /review` pipeline:
 `SearchAgent` → `AnalysisAgent` → `ReportAgent`. It is a structured Markdown document
 containing an executive summary, per-paper summaries, key findings, and bibliography.
 
-Every report is saved as a [Note](note.md) in the vault. It is never ephemeral.
+A report is written to a Markdown file under `output.directory` (default `./outputs`) and rendered in the job
+result. It is not saved to the vault as a [Note](note.md), although [Axiom 3](../ontology.md) says it should.
 
 ## Fields
 
@@ -43,7 +44,7 @@ POST /review  { topic }
             └── AnalysisAgent.analyze(papers)
                  └── ReportAgent.generate(summaries)
                       └── LiteratureReviewReport
-                           └── saved as Note in vault/notes/
+                           └── written to {output.directory}/literature_review_<topic>.md
 ```
 
 The server runs the pipeline in a `ThreadPoolExecutor` to avoid blocking the async event loop.
@@ -52,9 +53,9 @@ Status is polled via `GET /review/{job_id}`.
 ## Relations
 
 - Produced by `ReportAgent` from a list of [PaperSummary](paper-summary.md)s.
-- Always saved as a [Note](note.md).
 - The [Job](job.md) tracks pipeline progress.
 
 ## Relevant axioms
 
-> Every LiteratureReviewReport becomes a Note. See [Axiom 3](../ontology.md).
+> Every LiteratureReviewReport becomes a Note. See [Axiom 3](../ontology.md); the code does not do this yet
+> ([suspected bugs](../suspected-bugs.md)).

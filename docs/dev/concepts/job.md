@@ -2,7 +2,7 @@
 
 ## What it is
 
-A **Job** is an async server-side task tracking a `prisma review` pipeline run.
+A **Job** is an async server-side task tracking a `POST /review` pipeline run.
 Because the full pipeline (search → analysis → report) is synchronous and can take
 minutes, the server offloads it to a `ThreadPoolExecutor` and returns a `job_id`
 immediately. The client polls until the job is done.
@@ -28,7 +28,7 @@ POST /review  →  job_id (202 Accepted)
   ▼
   _run_review()
     SearchAgent → AnalysisAgent → ReportAgent → LiteratureReviewReport
-    result saved as Note in vault
+    report written to {output.directory}/literature_review_<topic>.md
     job status updated to "done"
 
 GET /review/{job_id}  →  poll until status == "done" or "error"
@@ -37,6 +37,6 @@ GET /review/{job_id}  →  poll until status == "done" or "error"
 ## Relations
 
 - Created by `POST /review`.
-- On completion, produces a [LiteratureReviewReport](literature-review-report.md)
-  saved as a [Note](note.md).
+- On completion, produces a [LiteratureReviewReport](literature-review-report.md),
+  written to a file under `output.directory`; it is not saved as a [Note](note.md).
 - Jobs are in-memory only — they do not survive server restart.

@@ -15,7 +15,7 @@ The image runs `prisma serve --host 0.0.0.0` and expects:
 
 | What | Where |
 |---|---|
-| Ports | `8765` API, `8766` web UI (`/app`); `8767` (ChromaDB) is internal |
+| Ports | `8765` API, `8766` web UI (`/app`). `8767` (ChromaDB, loopback only) and `8768` (knowledge graph) are internal: do not publish them |
 | Home and working directory | `/data` — mount persistent storage here |
 | Config file | `/data/.config/prisma/config.toml` (when `HOME=/data`) |
 | Vault | `/data/prisma-vault` by default |
@@ -76,6 +76,10 @@ podman exec prisma prisma status --verbose
 
 `prisma status` only understands Ollama in its LLM check, so a correct setup with another
 backend reports a failure there; see [suspected bugs](../../dev/suspected-bugs.md).
+
+A literature review (`POST /review`) writes its report to `outputs/` under the working directory, `/data/outputs`
+in this setup. Prisma does not create that directory, and a review fails at its last step if it is missing, so
+create it first (`podman exec prisma mkdir -p /data/outputs`).
 
 Open `http://<host>:8766/app` in a browser. A newly created vault is empty. Indexing and research
 streams run in the background and take a long time.

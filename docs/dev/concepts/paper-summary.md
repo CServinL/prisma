@@ -10,7 +10,8 @@ raw metadata.
 to produce a [LiteratureReviewReport](literature-review-report.md).
 
 `PaperSummary` is an in-memory intermediate — it is not stored on disk individually.
-It appears inside `LiteratureReviewReport.content` and may be reflected in the final Note body.
+It appears inside `LiteratureReviewReport.content`, which is written to a file (see
+[LiteratureReviewReport](literature-review-report.md)).
 
 ## Fields
 
@@ -35,5 +36,5 @@ It appears inside `LiteratureReviewReport.content` and may be reflected in the f
 
 ## Not yet implemented
 
-`PaperSummary` is produced during `prisma review` only. During stream runs, papers are
+`PaperSummary` is produced during a literature review (`POST /review`) only. During stream runs, papers are
 written to Zotero without LLM analysis. Per-item analysis during stream runs is a future feature.

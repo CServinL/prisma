@@ -58,10 +58,8 @@ Project Lead
 
 ### Repository Organization
 
-- **Main Repository**: Core Prisma system
-- **Documentation**: User guides, API docs, tutorials
-- **Examples**: Sample configurations and use cases
-- **Integrations**: Third-party integrations and plugins
+- **prisma** (this repository): the server, the web UI, and the documentation
+- **prisma-desktop**: the Linux desktop app
 
 ## Roles and Responsibilities
 
@@ -214,7 +212,7 @@ For major decisions, we use an RFC (Request for Comments) process:
 
 ### Review Process
 
-1. **Automated Checks**: CI/CD pipeline validation
+1. **Automated Checks**: none yet on pull requests; see [CONTRIBUTING](CONTRIBUTING.md)
 2. **Peer Review**: Technical review by maintainers
 3. **SME Review**: Domain expert review when applicable
 4. **Final Approval**: Maintainer approval for merge

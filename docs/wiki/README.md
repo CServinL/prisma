@@ -18,6 +18,10 @@ For people who run and use Prisma. If you want to change Prisma, see the
 - [Sources](using/sources.md) — the academic sources, validation and quality ratings
 - [Zotero](using/zotero.md) — connecting your library
 
+## Community
+
+- [Community](community.md) — where to ask, propose and report, and what is enabled on GitHub
+
 ## Reference
 
 - [Configuration](reference/configuration.md) — every setting and its default

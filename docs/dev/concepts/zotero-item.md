@@ -12,7 +12,7 @@ and add it to the library. Subsequent streams can find that same paper via libra
 instead of hitting external APIs again — it is already enriched with title, abstract, authors,
 and possibly an attached PDF.
 
-The collection_keys field shows which streams have accepted this item. Being in the library
+The `collections` field shows which streams have accepted this item. Being in the library
 with zero collection memberships means: found and bookmarked, but no stream has accepted it
 yet (or the LLM gate rejected it for every stream that evaluated it).
 
@@ -75,7 +75,7 @@ ZoteroItem  →  POST /zotero/import/{key}  →  Source (vault)
 Import reads the ZoteroItem metadata, fetches the PDF if available, runs docu-craft to
 produce a `.md` body, and saves a `Source` with `zotero_key = item.key`.
 
-## Triage by graph relevance (lightweight, 2026-09-12/PR #106)
+## Triage by graph relevance
 
 `GET /zotero/items/relevance` returns the same item set as `GET /zotero/items`, plus a
 `graph_relevance_score`/`graph_relevance_matched` pair per item, sorted descending by score. The

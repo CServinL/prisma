@@ -21,7 +21,7 @@ not argue for a decision (that is an ADR). It links to both.
 |---|---|
 | [Research streams](research-streams.md) | implemented, verified |
 | [Chat](chat.md) | implemented, not yet verified against the code |
-| [Chat session graph](chat-session-graph.md) | implemented, not yet verified against the code |
+| [Chat session graph](chat-session-graph.md) | implemented; node and edge tables verified, the rest not |
 
 ## Writing a spec
 

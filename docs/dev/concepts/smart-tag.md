@@ -2,6 +2,8 @@
 
 ## What it is
 
+This is a design: nothing applies SmartTags yet (see "Not yet implemented").
+
 A **SmartTag** is a label automatically applied to a [ZoteroItem](zotero-item.md) or
 [Source](source.md) during ingestion, based on content analysis. SmartTags categorise
 items by temporal position, methodology, quality signal, or research status — without the
@@ -29,9 +31,9 @@ user having to tag manually.
 
 ## Relations
 
-- Applied to [ZoteroItem](zotero-item.md)s during stream runs.
-- Inherited by [Source](source.md) if the item is later imported to the vault.
-- Surface in [GraphNode](graph-node.md) as indexable labels.
+- Intended to be applied to [ZoteroItem](zotero-item.md)s during stream runs.
+- Intended to be inherited by [Source](source.md) if the item is later imported to the vault.
+- Intended to surface in [GraphNode](graph-node.md) as indexable labels.
 
 ## Not yet implemented
 

@@ -11,18 +11,20 @@ fields (ISBN, publisher, edition).
 
 ## Sources
 
-`PaperMetadata` can come from:
+`PaperMetadata` comes from the paper sources:
 
-| Source | Type | Notes |
-|---|---|---|
-| arxiv | Internet | Preprints; `arxiv_id` populated |
-| semanticscholar | Internet | Peer-reviewed; `doi` usually populated |
-| openlibrary | Internet | Books only |
-| googlebooks | Internet | Books only |
-| Zotero library | Local cache | Already enriched; cheaper to query |
+| Source | Notes |
+|---|---|
+| `arxiv` | Preprints; `arxiv_id` populated |
+| `semanticscholar` | `doi` usually populated |
+| `pubmed` | Biomedical papers |
+| `ieee_xplore` | Needs an API key |
 
-The library is a valid source. A `PaperMetadata` produced from a `ZoteroItem` has the same
-role as one produced from arxiv — it enters the same per-candidate pipeline.
+`openlibrary` and `googlebooks` return `BookMetadata` instead.
+
+The Zotero library is not a `SearchAgent` source: asking `SearchAgent` for `zotero` does nothing. The stream
+runner searches the library itself and handles the results as [ZoteroItem](zotero-item.md)s, which go through
+the same relevance check as papers found on the internet. See [Research streams](../specs/research-streams.md).
 
 ## Fields — PaperMetadata
 
@@ -56,15 +58,9 @@ filtering for items that passed academic quality screening.
 
 ## Lifecycle in a stream run
 
-```
-SearchAgent.search(query, sources=[internet…, zotero])
-    → PaperMetadata[]
-        → Gate 0: cross-source dedup (same paper from arxiv + Zotero → one candidate)
-        → Gate 1: collection check (already accepted by this stream?)
-        → Step 2: bookmark (add to Zotero library if not already there)
-        → Gate 3: LLM relevance gate (title + abstract vs stream.query)
-        → Step 4: add to stream's ZoteroCollection
-```
+An internet result passes the confidence screening, is de-duplicated against the other results and against the
+stream's collection, is bookmarked in Zotero, is judged for relevance, and is added to the collection if
+relevant. The exact steps and their failure behavior are in [Research streams](../specs/research-streams.md).
 
 ## Relations
 

@@ -12,7 +12,7 @@ and link to anything via `[[slug]]`.
 
 ## Files on disk
 
-Notes live in `vault/notes/` as `.md` files. They can also carry a companion file alongside the
+Notes are created in `vault/notes/` as `.md` files. They can also carry a companion file alongside the
 `.md` — an HTML research output produced by docu-craft (e.g. a sysatlas diagram, a Plotly report),
 or (since the v3 chat attachment work, `POST /chats/{slug}/attachments/promote`) a `.jpg`/`.pdf`/
 `.svg`/`.tex`/`.drawio` a user attached to a chat and promoted into the vault. `COMPANION_EXTS`
@@ -38,14 +38,14 @@ loaded `Note` reports which one — if any — actually exists.
 - Links to any vault node via `[[slug]]` [WikiLinks](wiki-link.md).
 - Can embed other nodes via `![[slug]]` [Transclusions](transclusion.md).
 - May be promoted from a [Chat](chat.md) in two distinct senses, not one mechanism: (1) as that
-  chat's Excerpt, back-linked via `excerpt_of_chat`; (2) as a plain Note carrying a companion file
+  chat's Excerpt, which the chat points to with `Chat.excerpt_slug`; (2) as a plain Note carrying a companion file
   promoted from a chat *attachment* (`POST /chats/{slug}/attachments/promote`, v3) — unrelated to
-  `excerpt_of_chat`, not back-linked to the originating chat at all today, see
+  the Excerpt, not back-linked to the originating chat at all today, see
   [Chat session graph](../specs/chat-session-graph.md#attachments-human-turn-input).
-- Every `LiteratureReviewReport` is saved as a Note. See [LiteratureReviewReport](literature-review-report.md).
 - Indexed as a [GraphNode](graph-node.md).
 
 ## Relevant axioms
 
-> Every LiteratureReviewReport becomes a Note. See [Axiom 3](../ontology.md).
+> Every LiteratureReviewReport becomes a Note. See [Axiom 3](../ontology.md); the code does not do this
+> ([suspected bugs](../suspected-bugs.md)).
 > The knowledge graph indexer re-indexes on save. See [Axiom 8](../ontology.md).

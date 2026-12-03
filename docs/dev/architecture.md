@@ -2,6 +2,10 @@
 
 ## Repository Structure
 
+The main modules. The complete package map is in [`prisma/README.md`](../../prisma/README.md); it also lists the
+search sources (`integrations/sources/`), the persisted-format governance code (`schema_gov/`) and the route
+modules not shown here.
+
 ```
 prisma/                        # repo root
 ├── prisma/                    # Python package (`prisma` console script)
@@ -32,8 +36,8 @@ prisma/                        # repo root
 │   │   ├── knowledge_graph_service.py  # Native Kùzu-backed knowledge graph indexer (watchdog, backend-agnostic LLM, per-section) — runs inside kg_app.py
 │   │   ├── knowledge_graph_client.py   # Thin HTTP client app.py uses to reach kg_app.py
 │   │   ├── chroma_service.py      # ChromaDB semantic index (watchdog, configurable embedding model)
-│   │   ├── chat_llm.py            # Backend-agnostic LLM client (ollama/llama_cpp/openrouter/anthropic — ADR-014)
-│   │   ├── chat_tools.py          # Chat tool registry (SEARCH_VAULT/GRAPH_CONTEXT/RECALL/THINK) + system prompt assembly
+│   │   ├── chat_llm.py            # Backend-agnostic LLM client (ollama/llama_cpp/openrouter — ADR-014; "anthropic" is accepted by the config but not implemented)
+│   │   ├── chat_tools.py          # Chat tool registry (ten tools) + system prompt assembly
 │   │   ├── chat_prompts.py        # User-editable chat system prompt, Excerpt summary prompt
 │   │   ├── chat_render.py         # Chat message → sanitized HTML rendering
 │   │   ├── chat_migration.py      # `prisma migrate-chats-to-sess`-style helpers
@@ -56,9 +60,9 @@ prisma/                        # repo root
 │   │   │   ├── search_models.py         # GraphSearchResult and other search-route response shapes
 │   │   │   ├── api_response_models.py   # Typed API response models (Pydantic)
 │   │   │   └── source_quality.py        # SourceQuality enum, SOURCE_REGISTRY, validation
-│   │   └── pending_queue.py       # Offline write queue (flushed on next online start)
+│   │   └── pending_queue.py       # Offline write queue (replayed by POST /zotero/sync-pending; nothing enqueues to it today)
 │   ├── cli/
-│   │   ├── prisma_cli.py          # `serve`/`status`/`reload-config` -- local-machine-only surface, everything else moved to the API (see docs/wiki/reference/cli.md)
+│   │   ├── prisma_cli.py          # `serve`, `status`, `reload-config` and two one-time migrations; everything else is the API (see docs/wiki/reference/cli.md)
 │   │   └── commands/
 │   │       ├── auth.py            # prisma auth hash-password
 │   │       └── schema.py          # prisma schema export — commits JSON Schema for every VersionedModel to schemas/
@@ -81,11 +85,9 @@ POST /review {"topic": ...}
 PrismaCoordinator.run_review()
        │
        ├─ SearchAgent.search()
-       │      ├─ arXiv API  ──────────────────┐
-       │      ├─ Semantic Scholar API ─────────┤
-       │      ├─ OpenLibrary API ──────────────┤─→ validate → deduplicate → PaperMetadata[]
-       │      ├─ Google Books API ─────────────┤
-       │      └─ (Zotero — dedup only) ────────┘
+       │      ├─ the configured sources (arXiv, Semantic Scholar, PubMed, IEEE Xplore,
+       │      │   OpenLibrary, Google Books) ──→ validate → deduplicate → PaperMetadata[]
+       │      └─ (Zotero — dedup only)
        │
        ├─ AnalysisAgent.assess_relevance()  (per paper, via the configured [llm] backend)
        │      └─ discard irrelevant papers
@@ -95,35 +97,22 @@ PrismaCoordinator.run_review()
        │
        ├─ AnalysisAgent.analyze()  (deep LLM analysis on remaining papers)
        │
-       ├─ ZoteroAgent / ZoteroClient.save_items()  (if auto_save enabled)
+       ├─ ZoteroAgent / ZoteroClient.save_items()  (only if sources.zotero.auto_save_papers is set,
+       │      which no config key can do today)
        │
        └─ ReportAgent.generate() → Markdown file
 ```
 
 ## Research Streams Data Flow
 
-```
-POST /streams/{slug}/run
-       │
-       ▼
-stream_runner.run_stream()
-       │
-       ├─ SearchAgent.search()  (using stream's query)
-       │
-       ├─ dedup.py: find_duplicate() against existing collection items
-       │      (DOI/title exact match -> ZoteroClient.find_by_identifier() -> stem overlap -> LLM)
-       │
-       ├─ ZoteroClient.ensure_collection()  (idempotent: existing or newly created)
-       │
-       ├─ ZoteroClient.add_paper() / add_item_to_collection()  (new papers → Zotero collection)
-       │
-       └─ Smart tag application + stream state saved via VaultService.save_stream()
-```
+A stream run searches the sources, searches the Zotero library, drops duplicates, asks the LLM about relevance,
+and adds the relevant papers to a Zotero collection. Its exact steps are specified in
+[Research streams](specs/research-streams.md).
 
 ## Server (Supervisor + API + Web + ChromaDB)
 
 `prisma serve` starts a **supervisor** process (`prisma.server.supervisor`), which
-spawns and monitors three independent worker processes — see ADR-012 for the
+spawns and monitors four independent worker processes (API, web, ChromaDB and knowledge graph) — see ADR-012 for the
 full rationale. A crash in any one of them no longer takes down the others,
 and the supervisor auto-restarts a worker that dies unexpectedly (with
 backoff), or on request via its control API.
@@ -134,7 +123,7 @@ backoff), or on request via its control API.
 | API | `8765` | REST + WebSocket (`prisma.server.app`) |
 | Web | `8766` | Serves the built UI at `/app` (`prisma.server.web_app`) |
 | ChromaDB | `8767` (loopback only) | Standalone `chroma run` server — not embedded |
-| Knowledge graph | `8768` (loopback only) | `prisma.server.kg_app` — owns the sole Kùzu connection, does all LLM extraction |
+| Knowledge graph | `8768` (bound to the same `--host` as the API and web processes) | `prisma.server.kg_app` — owns the sole Kùzu connection, does all LLM extraction |
 
 ### Supervisor control API
 
@@ -200,14 +189,14 @@ Two daemon threads start in the **API process**:
 
 | Service | What it does |
 |---------|--------------|
-| ChromaDB indexer | Watchdog on vault root; on change, embeds changed `.md` files via the configured `[retrieval]` embedding model (`bge-m3`/`nomic-embed-text`/etc., any Ollama- or llama.cpp-compatible model) and upserts into the ChromaDB **server process** (`chromadb.HttpClient`, not embedded — see ADR-012) at `{vault_root}/chromadb/`. Skips files whose mtime hasn't changed since the last upsert, even if a spurious filesystem event re-queues them. Records which model built the collection (`chromadb/embedding_model.json`) and refuses to read/write against it if the configured model ever drifts, rather than silently mixing embedding spaces. |
+| ChromaDB indexer | Watchdog on vault root; on change, embeds changed `.md` files via the configured `[retrieval]` embedding model (`bge-m3`/`nomic-embed-text`/etc., any Ollama- or llama.cpp-compatible model) and upserts into the ChromaDB **server process** (`chromadb.HttpClient`, not embedded — see ADR-012), which stores its data under `{vault_root}/.vault-files/chromadb`. Skips files whose mtime hasn't changed since the last upsert, even if a spurious filesystem event re-queues them. Records which model built the collection (`embedding_model.json`, written to `chromadb/` at the vault root rather than under `.vault-files/`; see [suspected bugs](suspected-bugs.md)) and refuses to read/write against it if the configured model ever drifts, rather than silently mixing embedding spaces. |
 | Stream scheduler | Polls every 5 min; runs active streams whose `next_update` is past. |
 
 One daemon thread starts in the **Knowledge graph process** (`kg_app.py`, its own supervised worker — see ADR-012's follow-up section):
 
 | Service | What it does |
 |---------|--------------|
-| Knowledge graph indexer | Watchdog on vault root; on change, extracts entities/relationships via the configured `[llm]` backend (Ollama, llama.cpp, or OpenRouter — same backend-agnostic interface chat uses, ADR-014) **per section** (chunked with `semchunk`, token-budget-aware — not per-file, so no single oversized document can exceed the model's budget) and upserts into an embedded Kùzu graph DB at `{vault_root}/kg-out/`. Owns the sole Kùzu connection for the process's lifetime. `app.py` talks to it over HTTP via `KnowledgeGraphClient`. |
+| Knowledge graph indexer | Watchdog on vault root; on change, extracts entities/relationships via the configured `[llm]` backend (Ollama, llama.cpp, or OpenRouter — same backend-agnostic interface chat uses, ADR-014) **per section** (chunked with `semchunk`, token-budget-aware — not per-file, so no single oversized document can exceed the model's budget) and upserts into an embedded Kùzu graph DB at `{vault_root}/.vault-files/kg-out/`. Owns the sole Kùzu connection for the process's lifetime. `app.py` talks to it over HTTP via `KnowledgeGraphClient`. |
 
 One daemon thread starts in the **Web process**:
 
@@ -221,14 +210,14 @@ Both indexers wait 20 s after their process starts before the initial full scan,
 
 **Regular search (`GET /search`):** keyword scoring against an in-memory mtime-keyed index. Files are stat'd on every request; only files whose mtime changed are re-read from disk. Scoring: each matching term +1.0, title match +4.0, all-terms match (AND bonus) +3.0. Returns up to 30 results sorted by score.
 
-**Deep search (`GET /search/deep`):** ChromaDB semantic query (top 60 chunks) → file-level best-chunk scoring → knowledge graph node titles used for title-boost re-ranking → top 20 results. Slower but semantics-aware.
+**Deep search (`GET /search/deep`):** ChromaDB semantic query → file-level best-chunk scoring → knowledge graph node titles used for title-boost re-ranking → top 20 results. Slower but semantics-aware.
 
 ## Key Design Decisions
 
 - **No message queue or microservices** — direct function calls between components (ADR-001, ADR-003, ADR-005)
 - **Vault stored as flat Markdown files** — no database; `VaultService` reads/writes `.md` files in a structured folder layout
 - **Pydantic models throughout** — all API responses and internal data validated with Pydantic v2
-- **Offline-first for reads** — Zotero writes queued, reads degrade gracefully to local Zotero HTTP
+- **Zotero through its Web API only** — there is no local Zotero integration, and writes made while Zotero is unreachable are not queued (see [suspected bugs](suspected-bugs.md))
 - **Entry points** — `prisma.cli.prisma_cli:cli` (CLI, `prisma serve` launches the supervisor); `prisma.server.app:app` and `prisma.server.web_app:app` are the two ASGI apps the supervisor runs under `uvicorn`
 
 ## Client Architecture
@@ -241,13 +230,10 @@ see ADR-012. Clients differ only in how they wrap the page.
 | Platform | Client | How UI is delivered |
 |----------|--------|---------------------|
 | Linux | Tauri shell (`prisma-desktop`) | Native window → `http://127.0.0.1:8766/app` |
-| macOS / iOS / Android | Browser PWA | `http://<host>:8766/app` → install via browser |
+| Any other platform | Browser PWA | `http://<host>:8766/app` → install via browser |
 
-> WSL2 support existed in `prisma-desktop` as a stopgap before native Linux
-> hardware was available, and was dropped 2026-07-30 — Linux-only for now.
-> Native Windows/macOS Tauri builds are planned once I've got hardware to test on,
-> but aren't a port of the old WSL2-aware code (see `prisma-desktop`'s own
-> `.claude/CLAUDE.md` and its CI workflow comments for the current state).
+> The desktop app is Linux-only for now; Windows and macOS builds are not built yet (see the
+> [setup overview](../wiki/setup/README.md)).
 
 > The two rows above differ in more than delivery mechanism: only the Tauri
 > build has a local vault-sync engine (`prisma-desktop/src-tauri/src/sync/`
@@ -259,10 +245,11 @@ see ADR-012. Clients differ only in how they wrap the page.
 > different implementation, not an extension of the Tauri engine. Deferred,
 > not started; see `TODO.md`.
 
-**Tauri shell** (`prisma-desktop/src-tauri/`) is thin — Rust handles only:
+**Tauri shell** (`prisma-desktop/src-tauri/`) is thin — Rust handles:
 - Window lifecycle (create, resize, minimize, maximize, close, drag)
-- Settings persistence (`~/.config/prisma-desktop/settings.json`) — server URL, zoom scale, window state
+- Settings persistence (`~/.config/prisma-desktop/settings.json`) — server hostname, TLS and ports, zoom scale, window state
 - URL opener (`open_url` command) — `xdg-open`, Linux-only for now
+- Login (`auth/`) and the vault-sync engine (`sync/`), described above
 
 The SvelteKit app detects its runtime via `"__TAURI_INTERNALS__" in window`:
 - **Tauri**: uses `@tauri-apps/api` for window commands and settings; `apiBase` from `localStorage` (defaults to the API port, `8765`)

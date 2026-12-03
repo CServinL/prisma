@@ -76,14 +76,14 @@ below).
 - Attached to a `TurnNode` within a [Chat](chat.md) (`TurnNode.claims: list[CitedClaimNode |
   InferenceNode]`) — an `ASSERTS` edge in the [session graph](../specs/chat-session-graph.md#edge-types).
 - `sources` reference [Note](note.md)/[Source](source.md) slugs — the same vault nodes a
-  [Citation](citation.md) or [WikiLink](wiki-link.md) would resolve to — via a `CITES` edge from
-  the `CitedClaimNode`, never from `TurnNode` directly.
+  [Citation](citation.md) or [WikiLink](wiki-link.md) would resolve to — held on the `CitedClaimNode`'s
+  `sources`, never on the `TurnNode` directly.
 - `relation == citation` claims are backed by the same resolution mechanism as `Citation`.
 - `relation == relational` claims typically originate from `ChatToolbox._graph_context` (the
   knowledge graph query tool), since graph traversal is inherently cross-document.
-- Replaces the pre-2026-08-05 `Footnote`/`FootnoteRelation` model (single class, a
-  `relation == "ai-inference"` value standing in for what's now `InferenceNode`) — see
-  [Chat session graph](../specs/chat-session-graph.md#node-types) for why the split.
+- Replaced an earlier single-class footnote model, where a `relation == "ai-inference"` value stood in for what is
+  now `InferenceNode`; see [ADR-019](../adr/ADR-019-persisted-format-governance-and-migrations.md) and
+  [Chat session graph](../specs/chat-session-graph.md#node-types) for the split.
 
 ## Relevant axioms
 
@@ -91,55 +91,22 @@ below).
 > (chat-wide context scope, [Axiom 5](../ontology.md)) and from faithfulness (accuracy of
 > representation, tracked per-claim via `faithfulness_checked`, not a `relation` value).
 
-## Build status
+## Current behavior
 
-Built (2026-07-31): the original single-class `Footnote` data model, `ChatAgent`
-self-segmenting its output into per-claim `[^N]` markers and self-reporting `relation`/`sources`
-via a trailing `FOOTNOTES_JSON:` line, `relation=relational` sourcing from
-`ChatToolbox._graph_context`, and UI rendering.
+How a claim comes to exist (the history is in [ADR-017](../adr/ADR-017-claim-attribution-and-footnote-model.md) and
+[ADR-019](../adr/ADR-019-persisted-format-governance-and-migrations.md)):
 
-Built (2026-08-03): `faithfulness_checked` verification — see ADR-017. `claim_text` is extracted
-deterministically from the rendered reply (not model self-reported), then every sourced claim is
-checked against its cited source(s) via a one-shot LLM-judge call, run automatically after every
-turn. This is a heuristic check, not a guarantee: an LLM judge can itself be wrong, so a `True`
-doesn't certify accuracy the way a citekey resolving to a real document does — it catches the
-common, egregious cases (a claim that plainly contradicts or isn't addressed by its cited
-source), not subtle misrepresentation.
-
-Fixed (2026-08-04): footnotes were being computed correctly per-turn but never actually
-persisted. Fixed that day via a `<!-- prisma:meta {...} -->` JSON comment per turn; superseded
-2026-08-05 when chats moved to pure-JSON `.sess` storage (ADR-019).
-
-Split (2026-08-05, ADR-019): the single `Footnote`/`FootnoteRelation` class replaced by
-`CitedClaimNode`/`InferenceNode` (this page) as part of the chat session graph redesign — see
-[Chat session graph](../specs/chat-session-graph.md#node-types) for the reasoning. `ChatAgent._verify_claim`
-(renamed from `_verify_footnote`) and the API/UI all updated to the split shape in the same pass.
-
-Extended (2026-08-17, v3, `CHAT_SCHEMA_VERSION=3`, branch `chat-schema-v3-toulmin-media-
-attachments`): `qualifier`/`warrant`/`rebuts` added, covering the remaining four of Toulmin's six
-argumentation elements (Claim/Grounds already existed as this class/`sources`) — see
-[Chat session graph](../specs/chat-session-graph.md#argumentation-structure-toulmin) for the full mapping.
-Schema and migration only at this point — nothing in `ChatAgent`'s self-reporting produced these
-fields yet, and the UI rendered them only if present (no styling work needed later once something
-did populate them).
-
-Populated (2026-09-10): `_RawFootnote`/`_claim_from_raw` parse all three as optional
-`FOOTNOTES_JSON` keys, validated on parse exactly like `relation`/`sources` — a malformed
-`qualifier`, an empty `warrant.text`, an `ai-inference` entry with non-empty `warrant.backing`, or
-an unresolvable `warrant.backing`/`rebuts` reference drops the claim, never silently degrades.
-`rebuts` is same-turn only: the model reports another `[^N]` footnote's *index* (its self-report
-has no other handle on a claim), and `_resolve_rebuts` translates that to the target's real `id`
-after every claim in the turn is built. See [Chat
-session graph](../specs/chat-session-graph.md#argumentation-structure-toulmin) for the exact rules.
-
-Split further, and verified (2026-08-18, `CHAT_SCHEMA_VERSION=4`): `citation`'s old merged meaning
-("direct quote or close paraphrase") split into `citation` (verbatim quote only) and a new
-`paraphrase` value — confirmed live that the model defaults everything to `citation` regardless of
-this distinction, so `relation` is no longer purely self-reported. `_verify_claim` (the same call
-that already produces `faithfulness_checked`) now also corrects `relation`: a 2+-source claim is
-forced to `relational` unconditionally (structural, no LLM judgment needed — `relational` is
-definitionally "2+ sources"), and a single-source claim's `citation`/`paraphrase`/`attribution`
-choice is corrected by the same fact-checker LLM call, extended to return a second token instead
-of firing a separate call. `_migrate_chat_v3_to_v4` is a deliberate no-op — old `relation:
-"citation"` data is genuinely ambiguous (quote vs. paraphrase, unrecoverable after the fact) and
-is left as-is under the new, narrower meaning rather than reinterpreted.
+- `ChatAgent` splits the reply into claims marked `[^N]` and reads a trailing `FOOTNOTES_JSON:` line the model
+  writes. Each entry carries `relation` and `sources`, and optionally `qualifier`, `warrant` and `rebuts`; the
+  system prompt asks the model for all of them.
+- Entries are validated when parsed. A malformed `qualifier`, an empty `warrant.text`, an `inference` entry with
+  `warrant.backing`, or a `warrant.backing` or `rebuts` reference that does not resolve drops the claim; it is not
+  silently weakened.
+- `claim_text` is not self-reported: it is extracted from the rendered reply, as the sentence before the marker.
+- `rebuts` points only at another claim in the same turn. The model reports that claim's index, and
+  `_resolve_rebuts` turns it into the target's `id`; if the target is dropped, `_prune_dangling_rebuts` drops the
+  claims that rebut it.
+- `_verify_claim` is applied to every claim when an assistant turn is built. It runs one LLM-judge call per sourced
+  claim to set `faithfulness_checked`, and the same call can correct a single-source claim's `relation`. A claim with
+  two or more sources is forced to `relational` without asking the judge. The check is a heuristic: an LLM judge can
+  be wrong.

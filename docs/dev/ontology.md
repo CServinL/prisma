@@ -36,9 +36,9 @@ invariants; code enforces them.
                             ▼
         ┌─────────────────────────────────────────────────┐
         │  Vault (personal second brain)                   │
-        │  Source  Note  Chat  LiteratureReviewReport      │
+        │  Source  Note  Chat                              │
         │                                                   │
-        │  WikiLink · Transclusion · Citation → GraphNode  │
+        │  WikiLink · Transclusion · Citation              │
         └──────────────────────────────────────────────────┘
 ```
 
@@ -73,7 +73,7 @@ The key separation:
 | [Citation](concepts/citation.md) | `[[@citekey]]` DSL — reference a Source |
 | [Claim](concepts/claim.md) | Per-claim attribution node (`CitedClaimNode`/`InferenceNode`) on a Chat turn — what kind of sourcing backs this claim, and which document(s) |
 | [Chat session graph](specs/chat-session-graph.md) | A Chat's own internal flow as nodes/edges (turns, tool calls, claims, thinking steps) rather than a flat message list — distinct from the knowledge graph below |
-| [GraphNode](concepts/graph-node.md) | Vault node as a vertex in the knowledge graph |
+| [GraphNode](concepts/graph-node.md) | Design: a vault node as a vertex in the knowledge graph. The code builds a graph of LLM-extracted entities instead |
 | [Job](concepts/job.md) | Async literature review task (server-side) |
 
 ---
@@ -85,11 +85,11 @@ The key separation:
 | **Stream run** | `Stream.query` → search sources (internet + Zotero library) → per-candidate pipeline → `ZoteroCollection` updated; see [Research streams](specs/research-streams.md) |
 | **Per-candidate pipeline** | ① collection check (already in this stream?) → ② bookmark (add to Zotero library if new) → ③ LLM relevance gate (title + abstract vs stream.query) → ④ add to stream's collection |
 | **Library search** | `ZoteroClient.search_items(query)` — queries the Zotero library before (or in parallel with) internet sources; results already have enriched metadata; used as a cheap first pass |
-| **Vault import** | `POST /zotero/import/{key}` → `ZoteroItem` + optional PDF → `Source` (.md + companion) |
-| **Literature review** | topic → `SearchAgent` → `AnalysisAgent` → `ReportAgent` → `LiteratureReviewReport` → `Note` |
+| **Vault import** | `POST /zotero/import/{key}` → `ZoteroItem` + PDF (from Zotero, else fetched from the item's URL or DOI) → `Source` (.md + companion) |
+| **Literature review** | topic → `SearchAgent` → `AnalysisAgent` → `ReportAgent` → `LiteratureReviewReport`, written to a file and rendered in the job result (not saved as a `Note`; see Axiom 3) |
 | **DSL rendering** | markdown body → resolve `WikiLink` / `Transclusion` / `Citation` → HTML (server-side, before display) |
-| **Knowledge graph indexing** | any vault write → `KnowledgeGraphService.mark_stale()` → background re-index → `GraphNode` graph |
-| **Note promotion** | chat excerpt selected by user → new `Note` (back-linked via `promoted_from_chat`) |
+| **Knowledge graph indexing** | any vault write → `KnowledgeGraphService.mark_stale()` → background re-index of the entity graph (see [GraphNode](concepts/graph-node.md)) |
+| **Excerpt** | pinning or unpinning turns in a chat regenerates that chat's single Excerpt `Note` (ADR-015); `POST /chats/{slug}/attachments/promote` turns an attachment into a `Note` |
 | **Stream scheduling** | `StreamScheduler` daemon checks every 5 min; runs any `Stream` whose `next_update` is empty or `≤ now`, with `status == active` and `refresh_frequency != manual` |
 | **docu-craft conversion** | companion file (PDF, HTML, …) → docu-craft → `.md` body for the knowledge graph indexer + HTML view for UI |
 | **Claim rendering** | assistant turn generated → each claim needing attribution gets a sequential `[^N]` marker inline in `TurnNode.content` (clickable, colored by relation/kind) → a claim list is appended at the end of the turn, each entry showing the `CitedClaimNode.relation` (or `InferenceNode`'s kind) + the linked `Note`/`Source`(s) → persisted per turn (`TurnNode.claims`) alongside the transcript so it survives reload |
@@ -150,6 +150,6 @@ Concepts that belong to the domain and are defined here, but whose code support 
 - **Async rewrite** — `PrismaCoordinator` and the agents are synchronous; `ThreadPoolExecutor` offloads blocking I/O.
 - **Encryption at rest** — vault files are plaintext; `fscrypt`, `gocryptfs` and `age` are deferred.
 
-Axioms 5 and 11 describe a stricter system than the code: chat can search Zotero (`zotero_search`),
-and a `Source` can be created by hand without a `zotero_key`. See
+Axioms 5, 9 and 11 describe a stricter system than the code: chat can search Zotero (`zotero_search`),
+a node can be renamed, which changes its slug, and a `Source` can be created by hand without a `zotero_key`. See
 [suspected bugs](suspected-bugs.md#ontology-axioms-the-code-does-not-follow).

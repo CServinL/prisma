@@ -9,15 +9,15 @@ Which sources are used is the `search.sources` list in the config. The default i
 
 ## Source registry
 
-| Source | Stars | Content | Notes |
-|---|---|---|---|
-| `semanticscholar` | ⭐⭐⭐⭐⭐ | papers, citations, authors | Works without a key; a conservative request rate is used |
-| `arxiv` | ⭐⭐⭐⭐⭐ | preprints | Free |
-| `pubmed` | ⭐⭐⭐⭐⭐ | biomedical papers | 3 requests per second without a key, 10 with a free NCBI API key |
-| `openlibrary` | ⭐⭐⭐⭐ | academic books | |
-| `googlebooks` | ⭐⭐⭐⭐ | books and monographs | Daily quotas apply |
-| `ieee_xplore` | ⭐⭐⭐⭐ | engineering and CS papers, conference papers, standards | **Needs your own API key** on every request. IEEE publishes no rate limit, so the default is a guess and has not been verified against a real key. Maximum 200 records per query. |
-| `zotero` | ⭐⭐⭐ | your own library | Not a discovery source: it is the bookmark layer, used for deduplication and stream discovery |
+| Source | Stars | Content | Default request rate | Notes |
+|---|---|---|---|---|
+| `semanticscholar` | ⭐⭐⭐⭐⭐ | papers, citations, authors | 1 per second | Works without a key |
+| `arxiv` | ⭐⭐⭐⭐⭐ | preprints | 1 per 3 seconds | Free |
+| `pubmed` | ⭐⭐⭐⭐⭐ | biomedical papers | 3 per second; 10 with an NCBI API key | The key is free |
+| `openlibrary` | ⭐⭐⭐⭐ | academic books | 3 per second | |
+| `googlebooks` | ⭐⭐⭐⭐ | books and monographs | 0.5 per second; daily cap of 10,000 when a key is set | |
+| `ieee_xplore` | ⭐⭐⭐⭐ | engineering and CS papers, conference papers, standards | 0.5 per second | **Needs your own API key** on every request. IEEE publishes no rate limit, so this default is a guess and has not been verified against a real key. |
+| `zotero` | ⭐⭐⭐ | your own library | none | Not a discovery source: it is the bookmark layer, used for deduplication and stream discovery |
 
 Every source enforces its own rate limit with a token bucket. Override the rate limit, the daily
 cap or the API key for one source in the config, without touching code:

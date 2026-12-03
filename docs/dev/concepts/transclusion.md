@@ -27,7 +27,6 @@ to prevent infinite loops from circular embeds.
 ## Relations
 
 - Appears in the body of [Note](note.md), [Source](source.md), or [Chat](chat.md).
-- Creates an embedding edge in the [GraphNode](graph-node.md) graph.
 
 ## Relevant axioms
 

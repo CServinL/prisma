@@ -2,39 +2,35 @@
 
 ## What it is
 
-A **GraphNode** is a vault node ([Source](source.md), [Note](note.md), [Chat](chat.md))
-represented as a vertex in the knowledge graph maintained by the knowledge graph indexer (`KnowledgeGraphService`).
+The knowledge graph is built by `KnowledgeGraphService`, in the `kg` process, from the vault's Markdown files
+(`kg.index_extensions`, default `.md`). An LLM extracts **entities** and the **relationships** between them from
+each file, one section at a time (`semchunk`, within a token budget), and they are stored in an embedded Kùzu
+database.
 
-The knowledge graph indexer indexes all `.md` files in the vault and extracts DSL links ([WikiLink](wiki-link.md),
-[Transclusion](transclusion.md), [Citation](citation.md)) as directed edges between nodes.
-It also derives implicit edges from co-authorship, co-citation, and semantic similarity.
+The ontology's idea of a vault node as a vertex is a design. The code does not model vault nodes as vertices,
+and it does not turn `[[links]]`, transclusions or citations into edges: it has no co-authorship, co-citation
+or community-detection logic either.
 
-The graph is used for:
-- **Search** — `GET /search` (text) and `GET /search/deep` (semantic via Ollama)
-- **Home dashboard** — recent nodes, god nodes, cluster summaries
-- **Suggestions** — related sources, surprising connections
+## What is stored
 
-## Graph entities
-
-| Entity | Description |
+| Kùzu table | Holds |
 |---|---|
-| `GraphNode` | One vault node as a vertex |
-| `GraphEdge` | One DSL link or implicit relation as a directed edge |
-| `GraphCluster` | Community of related nodes (Leiden / community detection) |
-| `GodNode` | Most connected / central node — a key concept in the research area |
+| `Entity` | One extracted entity: `id`, `label`, `file_type`, `source_file`, `source_location`, `source_url`, `captured_at`, `author`, `contributor`, `trust_tier` |
+| `RelatesTo` | A directed relationship from one `Entity` to another: `relation`, `confidence`, `confidence_score`, `weight`, `source_file` |
+| `IndexedFile` | A file that has been extracted: `source_file`, `content_hash`, `extracted_by` |
 
-## Implicit edge types
+## What uses it
 
-| Type | Derived from |
-|---|---|
-| Co-authorship | Two Sources sharing an author |
-| Co-citation | Two Sources cited together in the same Note or Chat |
-| Semantic similarity | Embedding distance above threshold (ChromaDB — not yet implemented) |
+- The chat tools `graph_context`, `expand_node`, `god_nodes` (the most-connected entities),
+  `surprising_connections` (two-step links) and `suggest_questions`.
+- `GET /search/deep`, which re-ranks semantic results with it.
+- `GET /zotero/items/relevance`, which counts how many entity labels appear in an item's title, abstract and tags.
+- The status panel (`GET /status`, `knowledge_graph`).
 
 ## Relations
 
-- Built from [Source](source.md), [Note](note.md), [Chat](chat.md) `.md` files.
-- Edges come from [WikiLink](wiki-link.md), [Transclusion](transclusion.md), [Citation](citation.md).
+- Built from the `.md` files of [Source](source.md)s, [Note](note.md)s and the Excerpt notes of [Chat](chat.md)s;
+  chats themselves are stored as `.sess` files and are not indexed.
 - Re-indexed whenever `mark_stale()` is called after a vault write.
 
 ## Relevant axioms
@@ -43,5 +39,6 @@ The graph is used for:
 
 ## Not yet implemented
 
-- Semantic similarity edges via ChromaDB (ADR-009).
-- Streams are `.yaml` — intentionally excluded from graph indexing.
+- Semantic-similarity edges ([ADR-009](../adr/ADR-009-hybrid-retrieval-architecture.md)).
+- Graph clusters, and edges derived from links, citations or co-authorship.
+- Streams are `.yaml` and are deliberately not indexed.

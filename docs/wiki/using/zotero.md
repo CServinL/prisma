@@ -15,14 +15,18 @@ There is no integration with the Zotero desktop application.
 
 ```toml
 [sources.zotero]
-enabled = true
+enabled = true                         # not consulted by the server; the credentials decide
 api_key_env = "ZOTERO_API_KEY"         # takes priority over api_key
 library_id_env = "ZOTERO_LIBRARY_ID"   # takes priority over library_id
 library_type = "user"                  # "user" | "group"
 ```
 
-To write them in the file instead, use `api_key = "…"` and `library_id = "…"`. If you name an
-environment variable that is not set, Prisma raises an error and does not continue.
+To write them in the file instead, use `api_key = "…"` and `library_id = "…"`.
+
+Prisma uses Zotero whenever both an API key and a library ID resolve. `enabled` does not switch it on or
+off for streams, search or import: `prisma status` prints it, and the review's auto-save, which cannot
+currently be enabled, is the only other reader. If you name an environment variable that is
+not set, the server starts anyway, logs a warning, and treats Zotero as not configured.
 
 Check the connection with `prisma status` or `GET /zotero/status`, which reports whether the
 configured library is reachable with these credentials.

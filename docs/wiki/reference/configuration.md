@@ -30,7 +30,8 @@ running server — see the [CLI reference](cli.md).
 
 Keys and credentials are not stored in the file by default. Options named `*_env` take the name
 of an environment variable to read, and that variable takes priority over the literal setting.
-If a named variable is not set, Prisma raises an error and does not continue unauthenticated.
+If a named variable is not set, the Zotero client is left unconfigured and a warning is logged; chat,
+`[llm]` and the source overrides raise an error when they first need the key.
 
 ## Reference
 
@@ -40,7 +41,7 @@ Values shown are the defaults unless a comment says otherwise.
 vault_root = ""                  # empty = ~/prisma-vault
 
 [sources.zotero]
-enabled = false
+enabled = false                  # not consulted by the server; credentials decide
 api_key = ""                     # or api_key_env = "ZOTERO_API_KEY"
 library_id = ""                  # or library_id_env = "ZOTERO_LIBRARY_ID"
 library_type = "user"            # "user" | "group"
@@ -98,6 +99,10 @@ extraction_concurrency = 3
 max_entities = 15                # per chunk
 max_relationships = 20           # per chunk
 max_output_fraction = 0.25       # share of the context window reserved for output
+
+[output]
+directory = "./outputs"        # where POST /review writes its report; Prisma does not create it
+# format is accepted ("markdown" | "json" | "yaml" | "txt") but unused: reports are always Markdown
 
 [analysis]
 summary_length = "medium"        # "short" | "medium" | "long" | "detailed"

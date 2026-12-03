@@ -74,6 +74,10 @@ search; Kùzu for the knowledge graph; Ollama, llama.cpp and OpenAI-compatible A
 supervisor process runs the API, web UI, ChromaDB and knowledge-graph module as independent,
 crash-isolated processes ([ADR-012](docs/dev/adr/ADR-012-process-supervision.md)).
 
+## Community
+
+Questions, ideas and bug reports go to GitHub; see [Community](docs/wiki/community.md) for where.
+
 ## Contributing
 
 Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md), the

@@ -5,16 +5,18 @@
 A **Source** is external content that has been deliberately imported into the vault.
 It is the second-brain layer — it means *I am actively working with this.*
 
-A `Source` is always backed by a `ZoteroItem`. The import action copies the item's metadata,
+A `Source` normally comes from a `ZoteroItem`; it can also be created by hand (`POST /notes/sources`), in
+which case it has no `zotero_key`. The import action copies the item's metadata,
 fetches the PDF or HTML if available, and converts it to a `.md` file via docu-craft.
 From that point on, the vault owns a local, searchable, linkable copy.
 
-Sources are read-only. You annotate and synthesise in [Notes](note.md); you do not edit
-the source itself.
+A Source's bibliographic fields can be edited in place (`PATCH /notes/{slug}/source`: title, authors, tags,
+year, DOI, kind, journal, volume, issue, pages, publisher, URL and item type). You annotate and synthesise in
+[Notes](note.md).
 
 ## Files on disk
 
-Every `Source` has exactly one `.md` file in `vault/sources/`. This is what the knowledge graph indexer indexes
+Every `Source` has exactly one `.md` file; new Sources are created in `vault/Zotero Imported/`. This is what the knowledge graph indexer indexes
 and what DSL links (`[[@citekey]]`) point to.
 
 Optionally, a companion file lives alongside it (`<slug>.pdf`, `<slug>.html`, `<slug>.svg`, …).
@@ -53,10 +55,10 @@ Sources imported before they existed. Fields shared by every vault node (`node_t
 ## How a Source is created
 
 1. User calls `POST /zotero/import/{key}`.
-2. Server reads the `ZoteroItem` from Zotero (local API or Web API).
-3. PDF is fetched (from Zotero attachment or URL).
+2. Server reads the `ZoteroItem` from the Zotero Web API.
+3. PDF is fetched from the Zotero attachment, or else from the item's URL or DOI.
 4. docu-craft converts PDF → `.md` body.
-5. `Source` is written to `vault/sources/<slug>.md` with frontmatter.
+5. `Source` is written to `vault/Zotero Imported/<slug>.md` with frontmatter.
 6. The knowledge graph is marked stale; next cycle indexes the new source.
 
 ## Relations
@@ -68,6 +70,8 @@ Sources imported before they existed. Fields shared by every vault node (`node_t
 
 ## Relevant axioms
 
-> Sources are immutable. See [Axiom 1](../ontology.md).
+> Sources are immutable. See [Axiom 1](../ontology.md); the code allows editing their bibliographic fields
+> ([suspected bugs](../suspected-bugs.md)).
 > Every Source has a `.md`; the companion is optional. See [Axiom 10](../ontology.md).
-> Every Source has a `zotero_key`. See [Axiom 11](../ontology.md).
+> Every Source has a `zotero_key`. See [Axiom 11](../ontology.md); a hand-made Source has none
+> ([suspected bugs](../suspected-bugs.md)).

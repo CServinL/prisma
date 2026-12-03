@@ -6,8 +6,9 @@ A **WikiLink** is a navigational link from one vault node to another, written as
 or `[[slug#section]]` in markdown bodies. The renderer resolves it server-side before
 producing HTML.
 
-If the target slug does not exist in the vault, the link is marked `resolved = False`
-and rendered as a visible broken-link warning.
+If the target slug does not exist in the vault, the link is rendered as a visible broken-link warning.
+The form `[[slug|Display text]]` is not supported: it renders as a broken link, because the whole text is
+taken as the slug.
 
 ## Notation
 
@@ -15,7 +16,6 @@ and rendered as a visible broken-link warning.
 |---|---|
 | `[[slug]]` | Link to the node with this slug |
 | `[[slug#section]]` | Link to a specific heading section |
-| `[[slug\|Display text]]` | Link with custom label |
 
 ## Fields
 
@@ -29,7 +29,6 @@ and rendered as a visible broken-link warning.
 ## Relations
 
 - Appears in the body of [Note](note.md), [Source](source.md), or [Chat](chat.md).
-- Becomes a directed edge in the [GraphNode](graph-node.md) graph.
 - Broken WikiLinks are surfaced in `RenderedNode.broken_links`.
 
 ## Relevant axioms

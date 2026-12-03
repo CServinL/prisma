@@ -6,12 +6,13 @@ background and takes a while.
 
 ## Vault
 
-The vault is a folder of Markdown files on the server, organized by type:
+The vault is a folder of Markdown files on the server. New files are created in a folder for their type, and
+you can reorganize them freely:
 
 | Folder | Holds |
 |---|---|
 | `notes/` | free-form research notes |
-| `sources/` | imported papers and references |
+| `Zotero Imported/` | imported papers and references (sources) |
 | `chats/` | saved conversations |
 | `streams/` | [research streams](streams.md) |
 
@@ -23,12 +24,23 @@ content. The desktop app keeps a synced copy of the vault; see
 
 ## Chat
 
-The chat assistant can search your whole vault — notes, sources and past chats — and call tools
-while it answers: `search_vault` (semantic search), `graph_context` (knowledge-graph lookup),
-`expand_node`, `god_nodes`, `surprising_connections`, `suggest_questions`, `read_source`,
-`zotero_search`, `recall` (earlier turns of the session and of a few recent chats), and `think`
-(an explicit reasoning step, offered only to models configured with
-`has_native_reasoning = false`).
+The chat assistant searches your notes and sources (the vault's Markdown files) and calls tools while
+it answers:
+
+| Tool | What it does |
+|---|---|
+| `search_vault` | Semantic search over the embedding index; the default first step |
+| `graph_context` | Walks the knowledge graph to answer how things connect |
+| `expand_node` | Shows one graph entity's direct neighbours and relationships |
+| `god_nodes` | Lists the most-connected hub entities across the vault |
+| `surprising_connections` | Lists two-step links between entities that no single document states |
+| `suggest_questions` | Proposes follow-up questions, each tied to one vault document |
+| `read_source` | Reads a bounded leading excerpt of one document, by slug; a last resort |
+| `recall` | Searches the chat's own earlier turns, tool results and claims, and a limited number of the most recently modified other chats, which rank lower |
+| `think` | An explicit reasoning step; offered only to models configured with `has_native_reasoning = false` |
+| `zotero_search` | Searches your whole Zotero library, including items never imported; offered only when Zotero is available |
+
+Past chats are not part of the search index: only `recall` reaches them.
 
 Each claim in a reply is tagged with what supports it: a specific source in the vault, or an
 inference. A chat is stored as a graph of turns, tool calls, claims and regenerated replies, not
@@ -40,7 +52,7 @@ is stored as `~/.config/prisma/chat_user_prompt.md` (`GET` and `PUT /chat/user-p
 
 ## Search
 
-- **Search** (`GET /search?q=…`) matches your query against every note by keyword. A title match
+- **Search** (`GET /search?q=…`) matches your query against every Markdown file in the vault by keyword. A title match
   scores higher than a body match, a note containing every term gets a bonus, and words that
   share a stem count ("learning" matches "learned"). It returns up to 30 results with an excerpt.
 - **Deep search** (`GET /search/deep?q=…`) finds semantically related content without needing
@@ -92,6 +104,10 @@ per-author section). The job runs these steps:
 4. Analyze each remaining paper: key findings, methodology, contribution, limitations.
 5. Generate a Markdown report: summary, per-paper summaries, themes and gaps, recommendations,
    and optionally an author directory.
+
+The report is written to `{output.directory}/literature_review_<topic>.md` (default `./outputs`, relative to
+the server's working directory, and the directory must already exist) and rendered in the job result. It is
+not added to the vault.
 
 The job reports `status`, `papers_analyzed`, `authors_found`, `output_file`, `content_html` and
 `errors`. Jobs are kept in the server's memory, so a restart forgets them.

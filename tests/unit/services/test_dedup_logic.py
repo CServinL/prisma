@@ -1,9 +1,9 @@
-"""Unit tests for prisma.services.dedup — all levels of find_duplicate and find_all_duplicates."""
+"""Unit tests for prismarium.services.dedup — all levels of find_duplicate and find_all_duplicates."""
 from unittest.mock import MagicMock, patch
 
 import pytest
 
-from prisma.services.dedup import (
+from prismarium.services.dedup import (
     _authors_match,
     _stem_thresholds,
     build_index,
@@ -11,7 +11,7 @@ from prisma.services.dedup import (
     find_duplicate,
 )
 
-# Two titles engineered (via prisma.utils.text.significant_words) to overlap
+# Two titles engineered (via prismarium.utils.text.significant_words) to overlap
 # by exactly 11 significant stems -- above medium sensitivity's "certain"
 # threshold (10), so they trigger level 4 without any DOI/exact-title match.
 _STEM_CERTAIN_TITLE_A = (
@@ -218,7 +218,7 @@ def test_find_duplicate_stem_ambiguous_llm_confirms_match():
     mock_analysis = MagicMock()
     mock_analysis.check_identity_batch.return_value = [identity_result]
 
-    with patch("prisma.services.dedup._get_analysis", return_value=mock_analysis):
+    with patch("prismarium.services.dedup._get_analysis", return_value=mock_analysis):
         hit = find_duplicate(paper, by_doi, by_title, stems)
 
     assert hit is not None
@@ -235,7 +235,7 @@ def test_find_duplicate_stem_ambiguous_llm_rejects_match():
     mock_analysis = MagicMock()
     mock_analysis.check_identity_batch.return_value = [identity_result]
 
-    with patch("prisma.services.dedup._get_analysis", return_value=mock_analysis):
+    with patch("prismarium.services.dedup._get_analysis", return_value=mock_analysis):
         hit = find_duplicate(paper, by_doi, by_title, stems)
 
     assert hit is None
@@ -249,7 +249,7 @@ def test_find_duplicate_llm_exception_treated_as_new():
     mock_analysis = MagicMock()
     mock_analysis.check_identity_batch.side_effect = RuntimeError("LLM unavailable")
 
-    with patch("prisma.services.dedup._get_analysis", return_value=mock_analysis):
+    with patch("prismarium.services.dedup._get_analysis", return_value=mock_analysis):
         hit = find_duplicate(paper, by_doi, by_title, stems)
 
     assert hit is None
@@ -373,7 +373,7 @@ def test_find_all_duplicates_stem_ambiguous_llm_confirms_group():
     mock_analysis = MagicMock()
     mock_analysis.check_identity_batch.return_value = [identity_result]
 
-    with patch("prisma.services.dedup._get_analysis", return_value=mock_analysis):
+    with patch("prismarium.services.dedup._get_analysis", return_value=mock_analysis):
         groups = find_all_duplicates(items, max_level=5)
 
     assert len(groups) == 1
@@ -390,7 +390,7 @@ def test_find_all_duplicates_stem_ambiguous_llm_rejects_group():
     mock_analysis = MagicMock()
     mock_analysis.check_identity_batch.return_value = [identity_result]
 
-    with patch("prisma.services.dedup._get_analysis", return_value=mock_analysis):
+    with patch("prismarium.services.dedup._get_analysis", return_value=mock_analysis):
         groups = find_all_duplicates(items, max_level=5)
 
     assert groups == []
@@ -404,7 +404,7 @@ def test_find_all_duplicates_llm_exception_skips_group_not_whole_run():
     mock_analysis = MagicMock()
     mock_analysis.check_identity_batch.side_effect = RuntimeError("LLM unavailable")
 
-    with patch("prisma.services.dedup._get_analysis", return_value=mock_analysis):
+    with patch("prismarium.services.dedup._get_analysis", return_value=mock_analysis):
         groups = find_all_duplicates(items, max_level=5)
 
     assert groups == []
@@ -417,7 +417,7 @@ def test_find_all_duplicates_max_level_4_skips_llm_entirely():
     ]
     mock_analysis = MagicMock()
 
-    with patch("prisma.services.dedup._get_analysis", return_value=mock_analysis):
+    with patch("prismarium.services.dedup._get_analysis", return_value=mock_analysis):
         groups = find_all_duplicates(items, max_level=4)
 
     mock_analysis.check_identity_batch.assert_not_called()

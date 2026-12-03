@@ -1,4 +1,4 @@
-"""Unit tests for prisma.services.kg_queries — pure retrieval over a real
+"""Unit tests for prismarium.services.kg_queries — pure retrieval over a real
 embedded Kùzu graph (same fixture pattern as test_knowledge_graph_service.py:
 tmp_path-backed Kùzu, nothing mocked here since there's no LLM call).
 """
@@ -6,14 +6,14 @@ from unittest.mock import patch
 
 import pytest
 
-from prisma.services import kg_queries
-from prisma.services.knowledge_graph_service import KnowledgeGraphService
-from prisma.storage.models.kg_models import ExpandNodeResponse
+from prismarium.services import kg_queries
+from prismarium.services.knowledge_graph_service import KnowledgeGraphService
+from prismarium.storage.models.kg_models import ExpandNodeResponse
 
 
 @pytest.fixture
 def vault(tmp_path):
-    from prisma.services.vault import VaultService
+    from prismarium.services.vault import VaultService
     v = VaultService(vault_root=tmp_path / "vault")
     v.ensure_dirs()
     return v

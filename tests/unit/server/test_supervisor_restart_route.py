@@ -10,13 +10,13 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
-from prisma.server.app import app
+from prismarium.server.app import app
 
 client = TestClient(app, client=("127.0.0.1", 12345))
 
 
 def test_restart_api_worker_responds_before_restarting():
-    with patch("prisma.server.app.resource_lock.restart_worker") as mock_restart:
+    with patch("prismarium.server.app.resource_lock.restart_worker") as mock_restart:
         r = client.post("/supervisor/restart/api")
 
     assert r.status_code == 200
@@ -28,7 +28,7 @@ def test_restart_api_worker_responds_before_restarting():
 
 
 def test_restart_non_api_worker_is_synchronous():
-    with patch("prisma.server.app.resource_lock.restart_worker") as mock_restart:
+    with patch("prismarium.server.app.resource_lock.restart_worker") as mock_restart:
         mock_restart.return_value = {"status": "restarted"}
         r = client.post("/supervisor/restart/web")
 

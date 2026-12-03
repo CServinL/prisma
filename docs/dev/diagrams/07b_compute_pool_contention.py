@@ -1,4 +1,4 @@
-"""prisma — compute-pool contention (ADR-012 addendum).
+"""prismarium — compute-pool contention (ADR-012 addendum).
 
 Run: .venv/bin/python docs/dev/diagrams/07b_compute_pool_contention.py
 
@@ -14,7 +14,7 @@ from sysatlas import SequenceMap
 
 OUT = Path(__file__).with_suffix(".html")
 
-sq = SequenceMap(title="prisma — pool contention (a different model wants in)")
+sq = SequenceMap(title="prismarium — pool contention (a different model wants in)")
 
 sq.actor("kg", kind="control",  label="Knowledge graph server (holder)")
 sq.actor("chroma",   kind="control",  label="ChromaIndexer")

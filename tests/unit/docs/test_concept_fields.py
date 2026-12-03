@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from prisma.storage.models import agent_models as A
-from prisma.storage.models import vault_models as V
-from prisma.storage.models import zotero_models as Z
+from prismarium.storage.models import agent_models as A
+from prismarium.storage.models import vault_models as V
+from prismarium.storage.models import zotero_models as Z
 
 CONCEPTS = Path(__file__).resolve().parents[3] / "docs" / "dev" / "concepts"
 COMMON = set(V.VaultNodeBase.model_fields)

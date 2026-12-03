@@ -1,10 +1,10 @@
-"""Drift test for the committed prisma/schemas/*.schema.json files
+"""Drift test for the committed prismarium/schemas/*.schema.json files
 (ADR-019) -- fails if a persisted model's shape changed without
-`prisma schema export` being re-run and the result committed."""
+`prismarium schema export` being re-run and the result committed."""
 import json
 from pathlib import Path
 
-from prisma.storage.schema_export import export_schemas, schema_filename
+from prismarium.storage.schema_export import export_schemas, schema_filename
 
 SCHEMAS_DIR = Path(__file__).resolve().parents[3] / "schemas"
 
@@ -23,10 +23,10 @@ def test_committed_schemas_match_the_live_models():
             stale.append(path.name)
 
     assert not missing, (
-        f"missing committed schema file(s): {missing} -- run `prisma schema export`"
+        f"missing committed schema file(s): {missing} -- run `prismarium schema export`"
     )
     assert not stale, (
-        f"committed schema file(s) out of date: {stale} -- run `prisma schema export` and commit the result"
+        f"committed schema file(s) out of date: {stale} -- run `prismarium schema export` and commit the result"
     )
 
 

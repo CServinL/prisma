@@ -4,15 +4,15 @@ Test coordinator Zotero integration scenarios.
 
 from unittest.mock import Mock, patch, mock_open
 from .conftest import CoordinatorTestBase
-from prisma.coordinator import PrismaCoordinator
-from prisma.storage.models.agent_models import AnalysisResult, PaperSummary, SearchResult
-from prisma.storage.models.api_response_models import LLMRelevanceResult
+from prismarium.coordinator import PrismariumCoordinator
+from prismarium.storage.models.agent_models import AnalysisResult, PaperSummary, SearchResult
+from prismarium.storage.models.api_response_models import LLMRelevanceResult
 
 
 class TestCoordinatorZoteroIntegration(CoordinatorTestBase):
-    """Test PrismaCoordinator Zotero integration."""
+    """Test PrismariumCoordinator Zotero integration."""
     
-    @patch('prisma.coordinator.ZoteroSearchCriteria')
+    @patch('prismarium.coordinator.ZoteroSearchCriteria')
     def test_check_zotero_duplicate_simple(self, mock_criteria):
         """Test _check_zotero_duplicate_simple method."""
         # Setup mock Zotero agent
@@ -33,7 +33,7 @@ class TestCoordinatorZoteroIntegration(CoordinatorTestBase):
         
         self.assertFalse(result)  # Should return False when no agent
     
-    @patch('prisma.coordinator.ZoteroSearchCriteria')
+    @patch('prismarium.coordinator.ZoteroSearchCriteria')
     def test_check_zotero_duplicate_simple_with_duplicate(self, mock_criteria):
         """Test _check_zotero_duplicate_simple when duplicate exists."""
         # Setup mock Zotero agent with duplicate result
@@ -67,7 +67,7 @@ class TestCoordinatorZoteroIntegration(CoordinatorTestBase):
     
     def test_save_papers_to_zotero_error_handling(self):
         """Test _save_papers_to_zotero error scenarios directly."""
-        coordinator = PrismaCoordinator(debug=True)
+        coordinator = PrismariumCoordinator(debug=True)
         
         # Setup mock Zotero agent that will fail
         mock_zotero_agent = Mock()
@@ -91,7 +91,7 @@ class TestCoordinatorZoteroIntegration(CoordinatorTestBase):
         mock_analysis_results.summaries = []
         
         with patch('builtins.print') as mock_print, \
-             patch('prisma.coordinator.config') as mock_config:
+             patch('prismarium.coordinator.config') as mock_config:
             
             # Configure mock config
             mock_config.get.side_effect = lambda key, default=None: {
@@ -108,7 +108,7 @@ class TestCoordinatorZoteroIntegration(CoordinatorTestBase):
     
     def test_save_papers_to_zotero_no_papers(self):
         """Test _save_papers_to_zotero with no papers."""
-        coordinator = PrismaCoordinator(debug=True)
+        coordinator = PrismariumCoordinator(debug=True)
         
         # Setup mock Zotero agent
         mock_zotero_agent = Mock()
@@ -125,7 +125,7 @@ class TestCoordinatorZoteroIntegration(CoordinatorTestBase):
     
     def test_save_papers_to_zotero_no_zotero_agent(self):
         """Test _save_papers_to_zotero with no Zotero agent."""
-        coordinator = PrismaCoordinator(debug=True)
+        coordinator = PrismariumCoordinator(debug=True)
         coordinator.zotero_agent = None
         
         # Mock analysis results
@@ -139,7 +139,7 @@ class TestCoordinatorZoteroIntegration(CoordinatorTestBase):
     
     def test_save_papers_to_zotero_comprehensive(self):
         """Test _save_papers_to_zotero method comprehensively."""
-        coordinator = PrismaCoordinator(debug=True)
+        coordinator = PrismariumCoordinator(debug=True)
         
         # Setup mock Zotero agent
         mock_zotero_agent = Mock()
@@ -190,7 +190,7 @@ class TestCoordinatorZoteroIntegration(CoordinatorTestBase):
             papers.append(paper)
         
         with patch('builtins.print') as mock_print, \
-             patch('prisma.coordinator.config') as mock_config:
+             patch('prismarium.coordinator.config') as mock_config:
             
             # Configure mock config
             mock_config.get.side_effect = lambda key, default=None: {
@@ -216,7 +216,7 @@ class TestCoordinatorZoteroIntegration(CoordinatorTestBase):
             # Should save the second paper (Test Paper 2 with 0.8 confidence, above 0.5 threshold)
             self.assertEqual(item['title'], 'Test Paper 2')
             self.assertEqual(item['itemType'], 'journalArticle')
-            self.assertIn('Prisma-Discovery', [tag['tag'] for tag in item['tags']])
+            self.assertIn('Prismarium-Discovery', [tag['tag'] for tag in item['tags']])
             self.assertIn('Confidence-0.80', [tag['tag'] for tag in item['tags']])
             self.assertIn('Source-test', [tag['tag'] for tag in item['tags']])
             self.assertIn('Topic-test topic', [tag['tag'] for tag in item['tags']])
@@ -226,7 +226,7 @@ class TestCoordinatorZoteroIntegration(CoordinatorTestBase):
     
     def test_save_papers_to_zotero_no_high_confidence_papers(self):
         """Test _save_papers_to_zotero with no papers meeting confidence threshold."""
-        coordinator = PrismaCoordinator(debug=True)
+        coordinator = PrismariumCoordinator(debug=True)
         
         # Setup mock Zotero agent
         mock_zotero_agent = Mock()
@@ -255,7 +255,7 @@ class TestCoordinatorZoteroIntegration(CoordinatorTestBase):
             papers.append(paper)
         
         with patch('builtins.print') as mock_print, \
-             patch('prisma.coordinator.config') as mock_config:
+             patch('prismarium.coordinator.config') as mock_config:
             
             # Configure mock config
             mock_config.get.side_effect = lambda key, default=None: {

@@ -1,6 +1,6 @@
 from unittest.mock import MagicMock, patch
 
-from prisma.integrations.sources.openlibrary import OpenLibrarySource
+from prismarium.integrations.sources.openlibrary import OpenLibrarySource
 
 _RESPONSE = {
     "start": 0,
@@ -20,7 +20,7 @@ _RESPONSE = {
 }
 
 
-@patch("prisma.integrations.sources.openlibrary.requests.get")
+@patch("prismarium.integrations.sources.openlibrary.requests.get")
 def test_search_parses_docs(mock_get):
     mock_get.return_value = MagicMock(status_code=200, json=lambda: _RESPONSE)
     source = OpenLibrarySource()
@@ -39,7 +39,7 @@ def test_search_parses_docs(mock_get):
     assert book.language == "eng"
 
 
-@patch("prisma.integrations.sources.openlibrary.requests.get")
+@patch("prismarium.integrations.sources.openlibrary.requests.get")
 def test_sends_identifying_user_agent(mock_get):
     mock_get.return_value = MagicMock(status_code=200, json=lambda: {"start": 0, "num_found": 0, "docs": []})
     source = OpenLibrarySource()
@@ -50,7 +50,7 @@ def test_sends_identifying_user_agent(mock_get):
     assert "User-Agent" in kwargs["headers"]
 
 
-@patch("prisma.integrations.sources.openlibrary.requests.get")
+@patch("prismarium.integrations.sources.openlibrary.requests.get")
 def test_doc_with_no_language_returns_none(mock_get):
     docs = dict(_RESPONSE)
     docs["docs"] = [{**_RESPONSE["docs"][0], "language": []}]

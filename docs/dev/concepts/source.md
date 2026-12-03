@@ -48,7 +48,7 @@ The companion is the original rich format, served to the UI via `GET /notes/{slu
 | `item_type` | str \| None | Zotero item type (`journalArticle`, `preprint`, `book`, …) |
 
 `journal` through `item_type` are the bibliographic fields APA citation formatting uses
-([ADR-020](../adr/ADR-020-apa-citation-formatting.md)); `prisma backfill-source-metadata` fills them in for
+([ADR-020](../adr/ADR-020-apa-citation-formatting.md)); `prismarium backfill-source-metadata` fills them in for
 Sources imported before they existed. Fields shared by every vault node (`node_type`, `tags`, `created_at`,
 `modified_at`, `path`) are in [Data models](../data-models.md#common-vault-node-fields).
 

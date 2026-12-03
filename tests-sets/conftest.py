@@ -19,7 +19,7 @@ def cli_runner():
 
 @pytest.fixture
 def write_temp_config(tmp_path):
-    """Return a helper that writes a config dict to a temp TOML file and sets PRISMA_CONFIG."""
+    """Return a helper that writes a config dict to a temp TOML file and sets PRISMARIUM_CONFIG."""
     def _write(data: dict) -> Path:
         config_file = tmp_path / "config.toml"
         config_file.write_text(dict_to_toml(data))
@@ -28,6 +28,6 @@ def write_temp_config(tmp_path):
 
 
 @pytest.fixture(autouse=True)
-def isolate_prisma_config(monkeypatch):
-    """Ensure PRISMA_CONFIG from the environment never leaks into tests."""
-    monkeypatch.delenv("PRISMA_CONFIG", raising=False)
+def isolate_prismarium_config(monkeypatch):
+    """Ensure PRISMARIUM_CONFIG from the environment never leaks into tests."""
+    monkeypatch.delenv("PRISMARIUM_CONFIG", raising=False)

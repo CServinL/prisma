@@ -1,6 +1,6 @@
-"""Unit tests for prisma.server.admin_routes — built in isolation (a bare
+"""Unit tests for prismarium.server.admin_routes — built in isolation (a bare
 FastAPI app wrapping just build_admin_router + a MagicMock indexer), not
-the full prisma.server.app singleton, same approach as
+the full prismarium.server.app singleton, same approach as
 test_sync_routes.py/test_notes_routes.py. Previously these 6 routes had
 zero dedicated test coverage anywhere.
 """
@@ -10,7 +10,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from prisma.server.admin_routes import build_admin_router
+from prismarium.server.admin_routes import build_admin_router
 
 
 @pytest.fixture

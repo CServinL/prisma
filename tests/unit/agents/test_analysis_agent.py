@@ -8,12 +8,12 @@ import sys
 from pathlib import Path
 from datetime import datetime
 
-# Add prisma to path
+# Add prismarium to path
 sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
 
-from prisma.agents.analysis_agent import AnalysisAgent, _parse_confidence
-from prisma.storage.models.agent_models import PaperMetadata, AnalysisResult, PaperSummary
-from prisma.utils.config import LLMConfig
+from prismarium.agents.analysis_agent import AnalysisAgent, _parse_confidence
+from prismarium.storage.models.agent_models import PaperMetadata, AnalysisResult, PaperSummary
+from prismarium.utils.config import LLMConfig
 
 
 class TestAnalysisAgent(unittest.TestCase):
@@ -21,16 +21,16 @@ class TestAnalysisAgent(unittest.TestCase):
 
     def setUp(self):
         """Set up test fixtures."""
-        # AnalysisAgent() reads prisma.utils.config's module-level `config`
+        # AnalysisAgent() reads prismarium.utils.config's module-level `config`
         # singleton and, since ChatLLM.from_llm_config() now resolves the
         # provider/base_url/api_key eagerly at construction time (not
         # per-call like the old hand-rolled transport), a real machine's
-        # ~/.config/prisma/config.toml with e.g. provider=openrouter and an
+        # ~/.config/prismarium/config.toml with e.g. provider=openrouter and an
         # unset api_key_env would make construction itself raise. Force a
         # known-good local config for the duration of construction instead
         # of mutating llm_config after the fact (too late now to matter).
         test_llm_config = LLMConfig(provider='ollama', model='qwen2.5:7b-32k', host='localhost:11434')
-        with patch('prisma.agents.analysis_agent.config.get_llm_config', return_value=test_llm_config):
+        with patch('prismarium.agents.analysis_agent.config.get_llm_config', return_value=test_llm_config):
             self.analysis_agent = AnalysisAgent()
         self.sample_paper = PaperMetadata(
             title='Test Paper Title',
@@ -57,7 +57,7 @@ class TestAnalysisAgent(unittest.TestCase):
 
     # Every test below that reaches _call_llm mocks ChatLLM.complete directly
     # on the agent's own instance -- the agent routes every LLM call through
-    # self._chat_llm (prisma.services.chat_llm.ChatLLM), so this is the one
+    # self._chat_llm (prismarium.services.chat_llm.ChatLLM), so this is the one
     # seam that matters regardless of provider (ollama/llama_cpp/openrouter).
     def test_analyze_papers(self):
         """Test paper analysis functionality."""

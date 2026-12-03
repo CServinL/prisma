@@ -1,4 +1,4 @@
-"""Unit tests for prisma.services.stream_runner.run_stream -- the actual
+"""Unit tests for prismarium.services.stream_runner.run_stream -- the actual
 stream-execution entrypoint (search -> dedup -> relevance -> save to
 Zotero). Previously had zero direct tests despite being the function that
 wires together everything else in this module.
@@ -8,16 +8,16 @@ test_vault_streams.py -- no mocks for the vault itself), and mocks only the
 external collaborators: SearchAgent, AnalysisAgent, ConfigLoader, and
 ZoteroClient (a MagicMock, since the real one makes live Zotero API calls).
 SearchAgent/AnalysisAgent are imported *inside* run_stream
-(`from prisma.agents.search_agent import SearchAgent`), so they must be
-patched at their source module, not at prisma.services.stream_runner.
+(`from prismarium.agents.search_agent import SearchAgent`), so they must be
+patched at their source module, not at prismarium.services.stream_runner.
 """
 from datetime import datetime, timedelta
 from unittest.mock import MagicMock, patch
 
 import pytest
 
-from prisma.services.stream_runner import run_stream
-from prisma.services.vault import VaultService
+from prismarium.services.stream_runner import run_stream
+from prismarium.services.vault import VaultService
 
 
 @pytest.fixture
@@ -58,7 +58,7 @@ def test_not_due_skips_without_force(vault):
     vault.save_stream(stream.slug, next_update=future)
 
     zotero = MagicMock()
-    with patch("prisma.agents.search_agent.SearchAgent") as MockSearchAgent:
+    with patch("prismarium.agents.search_agent.SearchAgent") as MockSearchAgent:
         result = run_stream(stream.slug, vault, zotero, force=False)
 
     assert result.papers_found == 0
@@ -74,8 +74,8 @@ def test_all_sources_fail_preflight(vault):
     mock_search_agent = MagicMock()
     mock_search_agent.preflight.return_value = []
 
-    with patch("prisma.agents.search_agent.SearchAgent", return_value=mock_search_agent), \
-         patch("prisma.utils.config.ConfigLoader") as MockConfigLoader:
+    with patch("prismarium.agents.search_agent.SearchAgent", return_value=mock_search_agent), \
+         patch("prismarium.utils.config.ConfigLoader") as MockConfigLoader:
         MockConfigLoader.return_value.get_search_config.return_value = _search_config()
         result = run_stream(stream.slug, vault, zotero, force=True)
 
@@ -95,9 +95,9 @@ def test_zotero_offline_finds_but_does_not_save(vault):
         papers=[_paper("Paper One"), _paper("Paper Two")]
     )
 
-    with patch("prisma.agents.search_agent.SearchAgent", return_value=mock_search_agent), \
-         patch("prisma.utils.config.ConfigLoader") as MockConfigLoader, \
-         patch("prisma.agents.analysis_agent.AnalysisAgent") as MockAnalysisAgent:
+    with patch("prismarium.agents.search_agent.SearchAgent", return_value=mock_search_agent), \
+         patch("prismarium.utils.config.ConfigLoader") as MockConfigLoader, \
+         patch("prismarium.agents.analysis_agent.AnalysisAgent") as MockAnalysisAgent:
         MockConfigLoader.return_value.get_search_config.return_value = _search_config()
         result = run_stream(stream.slug, vault, zotero, force=True)
 
@@ -127,9 +127,9 @@ def test_saves_relevant_new_paper_via_zotero_online(vault):
     mock_analysis_agent = MagicMock()
     mock_analysis_agent.batch_relevance_check.return_value = [True]
 
-    with patch("prisma.agents.search_agent.SearchAgent", return_value=mock_search_agent), \
-         patch("prisma.utils.config.ConfigLoader") as MockConfigLoader, \
-         patch("prisma.agents.analysis_agent.AnalysisAgent", return_value=mock_analysis_agent):
+    with patch("prismarium.agents.search_agent.SearchAgent", return_value=mock_search_agent), \
+         patch("prismarium.utils.config.ConfigLoader") as MockConfigLoader, \
+         patch("prismarium.agents.analysis_agent.AnalysisAgent", return_value=mock_analysis_agent):
         MockConfigLoader.return_value.get_search_config.return_value = _search_config()
         result = run_stream(stream.slug, vault, zotero, force=True)
 
@@ -159,9 +159,9 @@ def test_dedup_skips_paper_already_in_collection(vault):
 
     mock_analysis_agent = MagicMock()
 
-    with patch("prisma.agents.search_agent.SearchAgent", return_value=mock_search_agent), \
-         patch("prisma.utils.config.ConfigLoader") as MockConfigLoader, \
-         patch("prisma.agents.analysis_agent.AnalysisAgent", return_value=mock_analysis_agent):
+    with patch("prismarium.agents.search_agent.SearchAgent", return_value=mock_search_agent), \
+         patch("prismarium.utils.config.ConfigLoader") as MockConfigLoader, \
+         patch("prismarium.agents.analysis_agent.AnalysisAgent", return_value=mock_analysis_agent):
         MockConfigLoader.return_value.get_search_config.return_value = _search_config()
         result = run_stream(stream.slug, vault, zotero, force=True)
 
@@ -187,9 +187,9 @@ def test_llm_relevance_check_rejects_paper(vault):
     mock_analysis_agent = MagicMock()
     mock_analysis_agent.batch_relevance_check.return_value = [False]
 
-    with patch("prisma.agents.search_agent.SearchAgent", return_value=mock_search_agent), \
-         patch("prisma.utils.config.ConfigLoader") as MockConfigLoader, \
-         patch("prisma.agents.analysis_agent.AnalysisAgent", return_value=mock_analysis_agent):
+    with patch("prismarium.agents.search_agent.SearchAgent", return_value=mock_search_agent), \
+         patch("prismarium.utils.config.ConfigLoader") as MockConfigLoader, \
+         patch("prismarium.agents.analysis_agent.AnalysisAgent", return_value=mock_analysis_agent):
         MockConfigLoader.return_value.get_search_config.return_value = _search_config()
         result = run_stream(stream.slug, vault, zotero, force=True)
 
@@ -219,9 +219,9 @@ def test_library_search_source_saves_relevant_existing_item(vault):
     mock_analysis_agent = MagicMock()
     mock_analysis_agent.batch_relevance_check.return_value = [True]
 
-    with patch("prisma.agents.search_agent.SearchAgent", return_value=mock_search_agent), \
-         patch("prisma.utils.config.ConfigLoader") as MockConfigLoader, \
-         patch("prisma.agents.analysis_agent.AnalysisAgent", return_value=mock_analysis_agent):
+    with patch("prismarium.agents.search_agent.SearchAgent", return_value=mock_search_agent), \
+         patch("prismarium.utils.config.ConfigLoader") as MockConfigLoader, \
+         patch("prismarium.agents.analysis_agent.AnalysisAgent", return_value=mock_analysis_agent):
         MockConfigLoader.return_value.get_search_config.return_value = _search_config()
         result = run_stream(stream.slug, vault, zotero, force=True)
 

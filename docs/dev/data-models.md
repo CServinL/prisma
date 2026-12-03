@@ -1,6 +1,6 @@
 # Data Models
 
-Prisma uses **Pydantic v2** for all internal data models. Every API response, search result, and Zotero object is validated at runtime.
+Prismarium uses **Pydantic v2** for all internal data models. Every API response, search result, and Zotero object is validated at runtime.
 
 ## Model Files
 
@@ -104,7 +104,7 @@ SearchResult(
 
 ### `CoordinatorResult`
 
-Returned by `PrismaCoordinator.run_review()`:
+Returned by `PrismariumCoordinator.run_review()`:
 
 ```python
 CoordinatorResult(

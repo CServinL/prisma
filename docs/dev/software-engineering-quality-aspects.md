@@ -2,7 +2,7 @@
 
 Reference rubric for modularization/refactoring work — what to actually evaluate
 against, rather than proxies like file size or line count. Kept identical in
-this repo and the sibling `prisma-desktop` repo; update both together.
+this repo and the sibling `prismarium-desktop` repo; update both together.
 
 ## Structure / boundaries
 

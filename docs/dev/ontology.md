@@ -1,4 +1,4 @@
-# Prisma — Application Ontology
+# Prismarium — Application Ontology
 
 The ontology is the shared language of the system. It defines what exists, what it is called,
 how it relates to everything else, and which rules are always true.
@@ -147,7 +147,7 @@ Concepts that belong to the domain and are defined here, but whose code support 
 - **PaperSummary per stream item** — produced by the literature review; not generated per item during stream runs.
 - **Axiom 3** — a `LiteratureReviewReport` is written to a file and rendered in the job result; it is not saved as a vault `Note`.
 - **`AnalysisAgent` confidence persistence** — `confidence_score` is computed during search and not saved to `ZoteroItem` or `Source` frontmatter.
-- **Async rewrite** — `PrismaCoordinator` and the agents are synchronous; `ThreadPoolExecutor` offloads blocking I/O.
+- **Async rewrite** — `PrismariumCoordinator` and the agents are synchronous; `ThreadPoolExecutor` offloads blocking I/O.
 - **Encryption at rest** — vault files are plaintext; `fscrypt`, `gocryptfs` and `age` are deferred.
 
 Axioms 5, 9 and 11 describe a stricter system than the code: chat can search Zotero (`zotero_search`),

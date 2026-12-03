@@ -4,17 +4,17 @@ Test coordinator error handling scenarios.
 
 from unittest.mock import Mock, patch, mock_open
 from .conftest import CoordinatorTestBase
-from prisma.coordinator import PrismaCoordinator
-from prisma.storage.models.agent_models import SearchResult, AnalysisResult
-from prisma.storage.models.api_response_models import LLMRelevanceResult
+from prismarium.coordinator import PrismariumCoordinator
+from prismarium.storage.models.agent_models import SearchResult, AnalysisResult
+from prismarium.storage.models.api_response_models import LLMRelevanceResult
 
 
 class TestCoordinatorErrorHandling(CoordinatorTestBase):
-    """Test PrismaCoordinator error handling."""
+    """Test PrismariumCoordinator error handling."""
     
     def test_run_review_main_exception_handling(self):
         """Test main exception handler in run_review method."""
-        coordinator = PrismaCoordinator(debug=True)
+        coordinator = PrismariumCoordinator(debug=True)
         
         with patch.object(coordinator, 'search_agent') as mock_search, \
              patch('builtins.print') as mock_print, \
@@ -44,7 +44,7 @@ class TestCoordinatorErrorHandling(CoordinatorTestBase):
     
     def test_check_zotero_duplicate_search_error(self):
         """Test _check_zotero_duplicate_simple error scenarios."""
-        coordinator = PrismaCoordinator(debug=True)
+        coordinator = PrismariumCoordinator(debug=True)
         
         # Setup mock Zotero agent that will fail on search
         mock_zotero_agent = Mock()
@@ -64,13 +64,13 @@ class TestCoordinatorErrorHandling(CoordinatorTestBase):
 
     def test_relevance_assessment_error_with_debug(self):
         """Test relevance assessment error handling with debug output."""
-        coordinator = PrismaCoordinator(debug=True)
+        coordinator = PrismariumCoordinator(debug=True)
         
         with patch.object(coordinator.search_agent, 'search') as mock_search, \
              patch.object(coordinator.analysis_agent, 'assess_relevance') as mock_relevance, \
              patch.object(coordinator.analysis_agent, 'analyze') as mock_analyze, \
              patch.object(coordinator.report_agent, 'generate') as mock_report, \
-             patch('prisma.coordinator.Path') as mock_path, \
+             patch('prismarium.coordinator.Path') as mock_path, \
              patch('builtins.open', mock_open()) as mock_file, \
              patch('builtins.print') as mock_print:
             
@@ -117,7 +117,7 @@ class TestCoordinatorErrorHandling(CoordinatorTestBase):
 
     def test_duplicate_checking_error_with_debug(self):
         """Test duplicate checking error handling with debug output in main workflow."""
-        coordinator = PrismaCoordinator(debug=True)
+        coordinator = PrismariumCoordinator(debug=True)
         
         # Setup mock Zotero agent 
         mock_zotero_agent = Mock()
@@ -128,7 +128,7 @@ class TestCoordinatorErrorHandling(CoordinatorTestBase):
              patch.object(coordinator.analysis_agent, 'analyze') as mock_analyze, \
              patch.object(coordinator.report_agent, 'generate') as mock_report, \
              patch.object(coordinator, '_check_zotero_duplicate_simple') as mock_duplicate_check, \
-             patch('prisma.coordinator.Path') as mock_path, \
+             patch('prismarium.coordinator.Path') as mock_path, \
              patch('builtins.open', mock_open()) as mock_file, \
              patch('builtins.print') as mock_print:
             
@@ -187,7 +187,7 @@ class TestCoordinatorErrorHandling(CoordinatorTestBase):
 
     def test_duplicate_found_debug_output(self):
         """Test debug output when duplicates are found (lines 170-172)."""
-        coordinator = PrismaCoordinator(debug=True)
+        coordinator = PrismariumCoordinator(debug=True)
         
         # Setup mock Zotero agent 
         mock_zotero_agent = Mock()
@@ -198,7 +198,7 @@ class TestCoordinatorErrorHandling(CoordinatorTestBase):
              patch.object(coordinator.analysis_agent, 'analyze') as mock_analyze, \
              patch.object(coordinator.report_agent, 'generate') as mock_report, \
              patch.object(coordinator, '_check_zotero_duplicate_simple') as mock_duplicate_check, \
-             patch('prisma.coordinator.Path') as mock_path, \
+             patch('prismarium.coordinator.Path') as mock_path, \
              patch('builtins.open', mock_open()) as mock_file, \
              patch('builtins.print') as mock_print:
             

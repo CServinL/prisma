@@ -1,11 +1,11 @@
-# Prisma documentation
+# Prismarium documentation
 
-For people who run and use Prisma. If you want to change Prisma, see the
+For people who run and use Prismarium. If you want to change Prismarium, see the
 [developer documentation](../dev/README.md).
 
 ## Set up
 
-- [Setup overview](setup/README.md) — how Prisma is deployed, and on what platforms
+- [Setup overview](setup/README.md) — how Prismarium is deployed, and on what platforms
 - [Requirements](setup/requirements.md) — a Linux host, LLM access, hardware, what to expect
 - [Installation](setup/installation.md) — run the container, update, connect clients
 - [LLM backends](setup/llm-backends.md) — Ollama, llama.cpp, cloud providers

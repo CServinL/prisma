@@ -3,7 +3,7 @@ Settings page's "Chat instructions" panel (PUT /chat/user-prompt), and
 build_system_prompt()'s layering of that on top of the fixed, code-owned
 CHAT_SYSTEM_PROMPT.
 """
-from prisma.services import chat_prompts
+from prismarium.services import chat_prompts
 
 
 def test_load_user_prompt_returns_empty_when_never_saved(tmp_path, monkeypatch):

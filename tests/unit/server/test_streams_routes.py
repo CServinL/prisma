@@ -1,6 +1,6 @@
-"""Unit tests for prisma.server.streams_routes — built in isolation (a bare
+"""Unit tests for prismarium.server.streams_routes — built in isolation (a bare
 FastAPI app wrapping just build_streams_router + a tmp_path VaultService),
-not the full prisma.server.app singleton, same approach as
+not the full prismarium.server.app singleton, same approach as
 test_sync_routes.py/test_notes_routes.py.
 """
 from pathlib import Path
@@ -10,8 +10,8 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from prisma.server.streams_routes import build_streams_router
-from prisma.services.vault import VaultService
+from prismarium.server.streams_routes import build_streams_router
+from prismarium.services.vault import VaultService
 
 
 class _Recorder:

@@ -1,5 +1,5 @@
 """Unit tests for the WS sync protocol's Pydantic message models
-(prisma.server.app) -- previously these messages were parsed as raw dicts
+(prismarium.server.app) -- previously these messages were parsed as raw dicts
 with manual .get()/"key" in dict checks; a manifest_response entry missing
 "mtime" raised an uncaught KeyError that dropped the entire message rather
 than just that one bad entry.
@@ -7,7 +7,7 @@ than just that one bad entry.
 import pytest
 from pydantic import ValidationError
 
-from prisma.server.app import (
+from prismarium.server.app import (
     FileChangedMsg,
     FileDeletedMsg,
     FileSyncedMsg,

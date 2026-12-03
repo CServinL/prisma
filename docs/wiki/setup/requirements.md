@@ -2,12 +2,12 @@
 
 ## An always-on Linux host
 
-Podman or Docker, and persistent storage for the vault and indexes. Prisma runs as a set of
+Podman or Docker, and persistent storage for the vault and indexes. Prismarium runs as a set of
 supervised processes (API, web UI, ChromaDB, knowledge graph) inside one container.
 
 ## LLM access
 
-Prisma needs access to an LLM backend and does not bundle one. It can use:
+Prismarium needs access to an LLM backend and does not bundle one. It can use:
 
 - local backends — Ollama, llama.cpp;
 - cloud providers that support the OpenAI API;
@@ -22,7 +22,7 @@ Embeddings for semantic search must come from a local backend (`ollama` or `llam
 | Embeddings (vector search) | local | CPU is enough |
 | Chat | local or cloud | GPU for fast local; or use a cloud provider |
 | Knowledge-graph extraction | local or cloud | same as chat |
-| Prisma itself | — | CPU and RAM |
+| Prismarium itself | — | CPU and RAM |
 
 Two common setups follow from this:
 
@@ -32,7 +32,7 @@ Two common setups follow from this:
 ## What to expect
 
 Indexing is slow, even with a cloud provider. Research streams are long-running: they return
-partial results and keep adding to your library over time. Prisma is a workspace that fills in
+partial results and keep adding to your library over time. Prismarium is a workspace that fills in
 the background, not an instant-answer tool.
 
 Timings and resource figures are not yet measured; they will be documented from real runs.

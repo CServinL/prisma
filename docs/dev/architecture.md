@@ -2,13 +2,13 @@
 
 ## Repository Structure
 
-The main modules. The complete package map is in [`prisma/README.md`](../../prisma/README.md); it also lists the
+The main modules. The complete package map is in [`prismarium/README.md`](../../prismarium/README.md); it also lists the
 search sources (`integrations/sources/`), the persisted-format governance code (`schema_gov/`) and the route
 modules not shown here.
 
 ```
-prisma/                        # repo root
-├── prisma/                    # Python package (`prisma` console script)
+prismarium-server/                       # repo root
+├── prismarium/                    # Python package (`prismarium` console script)
 │   ├── coordinator.py         # Literature review pipeline orchestrator
 │   ├── connectivity.py        # Network monitor (online/offline detection)
 │   ├── agents/
@@ -40,14 +40,14 @@ prisma/                        # repo root
 │   │   ├── chat_tools.py          # Chat tool registry (ten tools) + system prompt assembly
 │   │   ├── chat_prompts.py        # User-editable chat system prompt, Excerpt summary prompt
 │   │   ├── chat_render.py         # Chat message → sanitized HTML rendering
-│   │   ├── chat_migration.py      # `prisma migrate-chats-to-sess`-style helpers
+│   │   ├── chat_migration.py      # `prismarium migrate-chats-to-sess`-style helpers
 │   │   ├── citation_format.py     # APA formatting for CitedClaimNode.sources / vault Sources (ADR-020)
 │   │   ├── resource_lock.py       # Cross-process GPU/compute-pool lease arbitration (ADR-012)
-│   │   ├── sync_orchestrator.py   # Server/client vault sync decision logic (prisma-desktop's sync engine)
+│   │   ├── sync_orchestrator.py   # Server/client vault sync decision logic (prismarium-desktop's sync engine)
 │   │   ├── injection_defense.py   # wrap_untrusted() — trust-tier fencing for tool results in chat prompts
 │   │   ├── html_sanitize.py       # HTML sanitization for rendered notes/chat content
 │   │   ├── renderer.py            # Markdown/HTML rendering shared by notes and chat
-│   │   ├── source_backfill.py     # `prisma backfill-source-metadata` — retrofits APA fields onto existing Sources
+│   │   ├── source_backfill.py     # `prismarium backfill-source-metadata` — retrofits APA fields onto existing Sources
 │   │   ├── rate_limiter.py        # Per-source quota control (search sources, IEEE Xplore, etc.)
 │   │   └── asset_rewrite.py       # Rewrites relative asset URLs to /vault/assets/... (used by notes/view routes)
 │   ├── storage/
@@ -62,10 +62,10 @@ prisma/                        # repo root
 │   │   │   └── source_quality.py        # SourceQuality enum, SOURCE_REGISTRY, validation
 │   │   └── pending_queue.py       # Offline write queue (replayed by POST /zotero/sync-pending; nothing enqueues to it today)
 │   ├── cli/
-│   │   ├── prisma_cli.py          # `serve`, `status`, `reload-config` and two one-time migrations; everything else is the API (see docs/wiki/reference/cli.md)
+│   │   ├── prismarium_cli.py          # `serve`, `status`, `reload-config` and two one-time migrations; everything else is the API (see docs/wiki/reference/cli.md)
 │   │   └── commands/
-│   │       ├── auth.py            # prisma auth hash-password
-│   │       └── schema.py          # prisma schema export — commits JSON Schema for every VersionedModel to schemas/
+│   │       ├── auth.py            # prismarium auth hash-password
+│   │       └── schema.py          # prismarium schema export — commits JSON Schema for every VersionedModel to schemas/
 │   └── utils/
 │       ├── config.py              # TOML config loader, Pydantic-validated models
 │       └── text.py                # Text utilities (significant_words, etc.)
@@ -73,7 +73,7 @@ prisma/                        # repo root
     ├── src/routes/+page.svelte  # Single-page app — vault tree, viewer, Zotero sidebar
     ├── vite.config.js           # Vite build config (no Tauri-specific overrides)
     ├── svelte.config.js         # adapter-static (SPA mode, fallback: index.html)
-    └── build/                   # Output of `npm run build` — served at /app by prisma serve
+    └── build/                   # Output of `npm run build` — served at /app by prismarium serve
 ```
 
 ## Pipeline Data Flow
@@ -82,7 +82,7 @@ prisma/                        # repo root
 POST /review {"topic": ...}
        │
        ▼
-PrismaCoordinator.run_review()
+PrismariumCoordinator.run_review()
        │
        ├─ SearchAgent.search()
        │      ├─ the configured sources (arXiv, Semantic Scholar, PubMed, IEEE Xplore,
@@ -111,7 +111,7 @@ and adds the relevant papers to a Zotero collection. Its exact steps are specifi
 
 ## Server (Supervisor + API + Web + ChromaDB)
 
-`prisma serve` starts a **supervisor** process (`prisma.server.supervisor`), which
+`prismarium serve` starts a **supervisor** process (`prismarium.server.supervisor`), which
 spawns and monitors four independent worker processes (API, web, ChromaDB and knowledge graph) — see ADR-012 for the
 full rationale. A crash in any one of them no longer takes down the others,
 and the supervisor auto-restarts a worker that dies unexpectedly (with
@@ -120,10 +120,10 @@ backoff), or on request via its control API.
 | Process | Default port | Purpose |
 |---------|--------------|---------|
 | Supervisor | `8760` (loopback only) | Spawns/monitors workers; control API |
-| API | `8765` | REST + WebSocket (`prisma.server.app`) |
-| Web | `8766` | Serves the built UI at `/app` (`prisma.server.web_app`) |
+| API | `8765` | REST + WebSocket (`prismarium.server.app`) |
+| Web | `8766` | Serves the built UI at `/app` (`prismarium.server.web_app`) |
 | ChromaDB | `8767` (loopback only) | Standalone `chroma run` server — not embedded |
-| Knowledge graph | `8768` (bound to the same `--host` as the API and web processes) | `prisma.server.kg_app` — owns the sole Kùzu connection, does all LLM extraction |
+| Knowledge graph | `8768` (bound to the same `--host` as the API and web processes) | `prismarium.server.kg_app` — owns the sole Kùzu connection, does all LLM extraction |
 
 ### Supervisor control API
 
@@ -218,25 +218,25 @@ Both indexers wait 20 s after their process starts before the initial full scan,
 - **Vault stored as flat Markdown files** — no database; `VaultService` reads/writes `.md` files in a structured folder layout
 - **Pydantic models throughout** — all API responses and internal data validated with Pydantic v2
 - **Zotero through its Web API only** — there is no local Zotero integration, and writes made while Zotero is unreachable are not queued (see [suspected bugs](suspected-bugs.md))
-- **Entry points** — `prisma.cli.prisma_cli:cli` (CLI, `prisma serve` launches the supervisor); `prisma.server.app:app` and `prisma.server.web_app:app` are the two ASGI apps the supervisor runs under `uvicorn`
+- **Entry points** — `prismarium.cli.prismarium_cli:cli` (CLI, `prismarium serve` launches the supervisor); `prismarium.server.app:app` and `prismarium.server.web_app:app` are the two ASGI apps the supervisor runs under `uvicorn`
 
 ## Client Architecture
 
 The SvelteKit UI (`ui/`) is the single source for all clients. The Web
-process (`prisma.server.web_app`, port `8766`) builds and serves it; the API
+process (`prismarium.server.web_app`, port `8766`) builds and serves it; the API
 process (port `8765`) is a separate origin the client calls for REST/WS —
 see ADR-012. Clients differ only in how they wrap the page.
 
 | Platform | Client | How UI is delivered |
 |----------|--------|---------------------|
-| Linux | Tauri shell (`prisma-desktop`) | Native window → `http://127.0.0.1:8766/app` |
+| Linux | Tauri shell (`prismarium-desktop`) | Native window → `http://127.0.0.1:8766/app` |
 | Any other platform | Browser PWA | `http://<host>:8766/app` → install via browser |
 
 > The desktop app is Linux-only for now; Windows and macOS builds are not built yet (see the
 > [setup overview](../wiki/setup/README.md)).
 
 > The two rows above differ in more than delivery mechanism: only the Tauri
-> build has a local vault-sync engine (`prisma-desktop/src-tauri/src/sync/`
+> build has a local vault-sync engine (`prismarium-desktop/src-tauri/src/sync/`
 > — fs-watcher push, WS pull, offline-first reconciliation). The browser/PWA
 > path has no persistent local filesystem to sync at all — everything it
 > shows comes live from the API, no offline vault copy. Closing that gap
@@ -245,9 +245,9 @@ see ADR-012. Clients differ only in how they wrap the page.
 > different implementation, not an extension of the Tauri engine. Deferred,
 > not started; see `TODO.md`.
 
-**Tauri shell** (`prisma-desktop/src-tauri/`) is thin — Rust handles:
+**Tauri shell** (`prismarium-desktop/src-tauri/`) is thin — Rust handles:
 - Window lifecycle (create, resize, minimize, maximize, close, drag)
-- Settings persistence (`~/.config/prisma-desktop/settings.json`) — server hostname, TLS and ports, zoom scale, window state
+- Settings persistence (`~/.config/prismarium-desktop/settings.json`) — server hostname, TLS and ports, zoom scale, window state
 - URL opener (`open_url` command) — `xdg-open`, Linux-only for now
 - Login (`auth/`) and the vault-sync engine (`sync/`), described above
 

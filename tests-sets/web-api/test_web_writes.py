@@ -1,6 +1,6 @@
 """
 web-api set: the Zotero Web API client (client.py) against the real Zotero
-Web API -- the only Zotero backend prisma talks to (confirmed 2026-07-27;
+Web API -- the only Zotero backend prismarium talks to (confirmed 2026-07-27;
 the local-API/hybrid/desktop-connector clients this used to test were
 removed).
 Skipped automatically when ZOTERO_API_KEY / ZOTERO_LIBRARY_ID are absent.
@@ -8,7 +8,7 @@ Skipped automatically when ZOTERO_API_KEY / ZOTERO_LIBRARY_ID are absent.
 
 import os
 import pytest
-from prisma.integrations.zotero.client import ZoteroClient, ZoteroAPIConfig
+from prismarium.integrations.zotero.client import ZoteroClient, ZoteroAPIConfig
 
 
 @pytest.fixture(scope="module")

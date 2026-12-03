@@ -32,7 +32,7 @@ def _looks_like_code(name: str) -> bool:
 
 def _corpus() -> str:
     parts = []
-    for root in ("prisma", "ui/src", "tests", "tests-sets", "schemas"):
+    for root in ("prismarium", "ui/src", "tests", "tests-sets", "schemas"):
         for path in (REPO / root).rglob("*"):
             if path.is_file() and path.suffix in SOURCE_SUFFIXES:
                 parts.append(path.read_text(encoding="utf-8", errors="replace"))

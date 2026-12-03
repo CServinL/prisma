@@ -3,7 +3,7 @@
 // every network call. Under Tauri, login goes through the `sync_login`
 // command so a single password prompt covers both this app's own
 // authFetch calls AND the Rust sync engine's session (see
-// prisma-desktop's src-tauri/src/auth/mod.rs) — pure-browser/PWA use
+// prismarium-desktop's src-tauri/src/auth/mod.rs) — pure-browser/PWA use
 // falls back to calling POST /auth/login directly.
 //
 // Reactive UI state (whether to show the login screen) intentionally
@@ -74,7 +74,7 @@ export function hasSession(): boolean {
 
 /// For the one call site that can't go through apiFetch: the browser's
 /// native WebSocket API takes subprotocols, not headers — see connectWS()
-/// in +page.svelte, which mirrors prisma-desktop's own pull.rs handshake
+/// in +page.svelte, which mirrors prismarium-desktop's own pull.rs handshake
 /// (["bearer", "<jwt>"]).
 export function getToken(): string | null {
   return token;

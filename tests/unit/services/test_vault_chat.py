@@ -5,9 +5,9 @@ import json
 
 import pytest
 
-from prisma.schema_gov import ContentFormat, RichContent
-from prisma.services.vault import CHAT_META_SCHEMA_VERSION, VaultService, _migrate_chat_meta, _parse_chat_body
-from prisma.storage.models.vault_models import ChatRole, ToolCallNode, TurnNode
+from prismarium.schema_gov import ContentFormat, RichContent
+from prismarium.services.vault import CHAT_META_SCHEMA_VERSION, VaultService, _migrate_chat_meta, _parse_chat_body
+from prismarium.storage.models.vault_models import ChatRole, ToolCallNode, TurnNode
 
 
 @pytest.fixture
@@ -20,7 +20,7 @@ def vault(tmp_path):
 # ── Legacy .md read path (chat_migration's only remaining consumer) ──────────
 
 def test_parse_chat_body_message_with_no_tool_calls():
-    body = "### You\n\njust chatting\n\n### Prisma\n\nsure, how can I help?\n\n"
+    body = "### You\n\njust chatting\n\n### Prismarium\n\nsure, how can I help?\n\n"
     parsed = _parse_chat_body(body)
     assert parsed[0].tool_calls == []
     assert parsed[1].tool_calls == []
@@ -35,7 +35,7 @@ def test_parse_chat_body_returns_rich_content_markdown_messages():
 
 def test_parse_chat_body_extracts_tool_call_line():
     body = (
-        "### Prisma\n\n"
+        "### Prismarium\n\n"
         "> used `search_vault`: attention\n\n"
         "Based on your notes...\n\n"
     )
@@ -52,7 +52,7 @@ def test_parse_chat_body_extracts_model_and_footnotes_from_meta_comment():
         "claim_text": "The Transformer achieves 28.4 BLEU.", "faithfulness_checked": False,
     }
     meta = json.dumps({"schema_version": CHAT_META_SCHEMA_VERSION, "model": "qwen2.5-3b", "footnotes": [footnote]})
-    body = f"### Prisma\n\n<!-- prisma:meta {meta} -->\nIt achieves 28.4 BLEU.[^1]\n\n"
+    body = f"### Prismarium\n\n<!-- prismarium:meta {meta} -->\nIt achieves 28.4 BLEU.[^1]\n\n"
     parsed = _parse_chat_body(body)
     assert parsed[0].model == "qwen2.5-3b"
     assert len(parsed[0].claims) == 1
@@ -63,11 +63,11 @@ def test_parse_chat_body_extracts_model_and_footnotes_from_meta_comment():
     assert claim.claim_text == "The Transformer achieves 28.4 BLEU."
     assert claim.faithfulness_checked is False
     assert "It achieves 28.4 BLEU.[^1]" in parsed[0].content.value
-    assert "prisma:meta" not in parsed[0].content.value
+    assert "prismarium:meta" not in parsed[0].content.value
 
 
 def test_parse_chat_body_ignores_malformed_meta_comment():
-    body = "### Prisma\n\n<!-- prisma:meta {not valid json} -->\nstill here\n\n"
+    body = "### Prismarium\n\n<!-- prismarium:meta {not valid json} -->\nstill here\n\n"
     parsed = _parse_chat_body(body)
     assert parsed[0].model is None
     assert parsed[0].claims == []
@@ -98,7 +98,7 @@ def test_parse_chat_body_degrades_gracefully_for_a_too_new_schema_version():
     # free, no new handling needed) -- an older binary reading a file a
     # newer one wrote loses that turn's metadata, not the whole chat.
     too_new = CHAT_META_SCHEMA_VERSION + 1
-    body = f'### Prisma\n\n<!-- prisma:meta {{"schema_version": {too_new}}} -->\nstill here\n\n'
+    body = f'### Prismarium\n\n<!-- prismarium:meta {{"schema_version": {too_new}}} -->\nstill here\n\n'
     parsed = _parse_chat_body(body)
     assert parsed[0].model is None
     assert parsed[0].claims == []
@@ -177,10 +177,10 @@ def test_append_messages_pools_a_fresh_system_prompt_and_sets_the_index(vault):
 
     updated = vault.append_messages(chat.slug, [
         _msg(ChatRole.user, "hi"),
-        _msg(ChatRole.assistant, "hello", system_prompt_text="You are Prisma."),
+        _msg(ChatRole.assistant, "hello", system_prompt_text="You are Prismarium."),
     ])
 
-    assert updated.system_prompts == ["You are Prisma."]
+    assert updated.system_prompts == ["You are Prismarium."]
     assert updated.messages[0].system_prompt_index is None  # user turn
     assert updated.messages[1].system_prompt_index == 0
     # The transient field itself never round-trips -- confirms the .sess
@@ -191,14 +191,14 @@ def test_append_messages_pools_a_fresh_system_prompt_and_sets_the_index(vault):
 def test_append_messages_reuses_the_pool_entry_for_identical_prompt_text(vault):
     chat = vault.create_chat("Test Session")
     vault.append_messages(chat.slug, [
-        _msg(ChatRole.assistant, "first reply", system_prompt_text="You are Prisma."),
+        _msg(ChatRole.assistant, "first reply", system_prompt_text="You are Prismarium."),
     ])
 
     updated = vault.append_messages(chat.slug, [
-        _msg(ChatRole.assistant, "second reply", system_prompt_text="You are Prisma."),
+        _msg(ChatRole.assistant, "second reply", system_prompt_text="You are Prismarium."),
     ])
 
-    assert updated.system_prompts == ["You are Prisma."]  # not duplicated
+    assert updated.system_prompts == ["You are Prismarium."]  # not duplicated
     assert updated.messages[0].system_prompt_index == 0
     assert updated.messages[1].system_prompt_index == 0
 
@@ -206,14 +206,14 @@ def test_append_messages_reuses_the_pool_entry_for_identical_prompt_text(vault):
 def test_append_messages_adds_a_new_pool_entry_for_a_changed_prompt(vault):
     chat = vault.create_chat("Test Session")
     vault.append_messages(chat.slug, [
-        _msg(ChatRole.assistant, "first reply", system_prompt_text="You are Prisma v1."),
+        _msg(ChatRole.assistant, "first reply", system_prompt_text="You are Prismarium v1."),
     ])
 
     updated = vault.append_messages(chat.slug, [
-        _msg(ChatRole.assistant, "second reply", system_prompt_text="You are Prisma v2."),
+        _msg(ChatRole.assistant, "second reply", system_prompt_text="You are Prismarium v2."),
     ])
 
-    assert updated.system_prompts == ["You are Prisma v1.", "You are Prisma v2."]
+    assert updated.system_prompts == ["You are Prismarium v1.", "You are Prismarium v2."]
     assert updated.messages[0].system_prompt_index == 0
     assert updated.messages[1].system_prompt_index == 1
 
@@ -221,17 +221,17 @@ def test_append_messages_adds_a_new_pool_entry_for_a_changed_prompt(vault):
 def test_save_chat_pools_a_regenerated_alternates_own_prompt_text(vault):
     chat = vault.create_chat("Test Session")
     vault.append_messages(chat.slug, [
-        _msg(ChatRole.assistant, "original", system_prompt_text="You are Prisma v1."),
+        _msg(ChatRole.assistant, "original", system_prompt_text="You are Prismarium v1."),
     ])
     loaded = vault.get_chat(chat.slug)
     original = loaded.messages[0]  # system_prompt_text is None post-load, index already set
 
-    regenerated = _msg(ChatRole.assistant, "better answer", system_prompt_text="You are Prisma v2.")
+    regenerated = _msg(ChatRole.assistant, "better answer", system_prompt_text="You are Prismarium v2.")
     regenerated = regenerated.model_copy(update={"alternates": [original]})
 
     updated = vault.save_chat(chat.slug, [regenerated])
 
-    assert updated.system_prompts == ["You are Prisma v1.", "You are Prisma v2."]
+    assert updated.system_prompts == ["You are Prismarium v1.", "You are Prismarium v2."]
     assert updated.messages[0].system_prompt_index == 1
     assert updated.messages[0].alternates[0].system_prompt_index == 0
 
@@ -352,7 +352,7 @@ def test_save_excerpt_renders_each_pinned_turn_as_its_own_block(vault):
     note = vault.save_excerpt(chat.slug, "A summary.", turns)
 
     assert "### You\n\nFirst pinned turn." in note.body
-    assert "### Prisma\n\nSecond pinned turn." in note.body
+    assert "### Prismarium\n\nSecond pinned turn." in note.body
     assert "---" in note.body  # separates the two turn blocks
 
 

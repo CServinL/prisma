@@ -1,9 +1,9 @@
 """Unit tests for build_session_graph() (docs/dev/specs/chat-session-graph.md)
 -- the NEXT/INVOKES/REASONS/ASSERTS/REGENERATES edges plus the v3 additions
 (WARRANTS/REBUTS/PRODUCES/ATTACHES)."""
-from prisma.agents.session_graph import build_session_graph
-from prisma.schema_gov import RichContent
-from prisma.storage.models.vault_models import (
+from prismarium.agents.session_graph import build_session_graph
+from prismarium.schema_gov import RichContent
+from prismarium.storage.models.vault_models import (
     AssetMediaNode, ChatRole, CitedClaimNode, InlineMediaNode, MediaKind, ToolCallNode, TurnNode,
     WarrantNode,
 )

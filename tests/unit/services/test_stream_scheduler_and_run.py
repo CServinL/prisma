@@ -1,6 +1,6 @@
 """
 Tests for StreamScheduler._tick() selection logic and run_stream_and_notify()
-behavior (prisma.server.streams_routes). All external boundaries (SearchAgent,
+behavior (prismarium.server.streams_routes). All external boundaries (SearchAgent,
 ConfigLoader, network) are mocked.
 """
 
@@ -9,10 +9,10 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-from prisma.services.vault import VaultService
-from prisma.storage.models.zotero_models import ZoteroCollection, ZoteroCreator, ZoteroItem
-from prisma.storage.models.vault_models import StreamStatus, RefreshFrequency, StreamRunResult
-from prisma.storage.models.agent_models import PaperMetadata, SearchResult
+from prismarium.services.vault import VaultService
+from prismarium.storage.models.zotero_models import ZoteroCollection, ZoteroCreator, ZoteroItem
+from prismarium.storage.models.vault_models import StreamStatus, RefreshFrequency, StreamRunResult
+from prismarium.storage.models.agent_models import PaperMetadata, SearchResult
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
@@ -52,7 +52,7 @@ class TestStreamSchedulerTick:
     def _make_tick(self, vault):
         """Return a StreamScheduler bound to the given vault (via a getter,
         matching the real constructor), with run_stream_and_notify mocked."""
-        from prisma.server.streams_routes import StreamScheduler
+        from prismarium.server.streams_routes import StreamScheduler
 
         scheduler = StreamScheduler(
             get_vault=lambda: vault,
@@ -73,7 +73,7 @@ class TestStreamSchedulerTick:
         vault.save_stream("paused", status="paused")
 
         scheduler, calls, fake_run = self._make_tick(vault)
-        with patch("prisma.server.streams_routes.run_stream_and_notify", fake_run):
+        with patch("prismarium.server.streams_routes.run_stream_and_notify", fake_run):
             scheduler._tick()
 
         assert calls == []
@@ -83,7 +83,7 @@ class TestStreamSchedulerTick:
         vault.save_stream("old", status="archived")
 
         scheduler, calls, fake_run = self._make_tick(vault)
-        with patch("prisma.server.streams_routes.run_stream_and_notify", fake_run):
+        with patch("prismarium.server.streams_routes.run_stream_and_notify", fake_run):
             scheduler._tick()
 
         assert calls == []
@@ -92,7 +92,7 @@ class TestStreamSchedulerTick:
         vault.create_stream(title="Manual", query="q", refresh_frequency="manual")
 
         scheduler, calls, fake_run = self._make_tick(vault)
-        with patch("prisma.server.streams_routes.run_stream_and_notify", fake_run):
+        with patch("prismarium.server.streams_routes.run_stream_and_notify", fake_run):
             scheduler._tick()
 
         assert calls == []
@@ -102,7 +102,7 @@ class TestStreamSchedulerTick:
         vault.save_stream("future", next_update=datetime.now() + timedelta(hours=2))
 
         scheduler, calls, fake_run = self._make_tick(vault)
-        with patch("prisma.server.streams_routes.run_stream_and_notify", fake_run):
+        with patch("prismarium.server.streams_routes.run_stream_and_notify", fake_run):
             scheduler._tick()
 
         assert calls == []
@@ -112,7 +112,7 @@ class TestStreamSchedulerTick:
         vault.save_stream("overdue", next_update=datetime.now() - timedelta(hours=1))
 
         scheduler, calls, fake_run = self._make_tick(vault)
-        with patch("prisma.server.streams_routes.run_stream_and_notify", fake_run):
+        with patch("prismarium.server.streams_routes.run_stream_and_notify", fake_run):
             scheduler._tick()
 
         assert "overdue" in calls
@@ -122,7 +122,7 @@ class TestStreamSchedulerTick:
         # next_update is None by default — treat as always due
 
         scheduler, calls, fake_run = self._make_tick(vault)
-        with patch("prisma.server.streams_routes.run_stream_and_notify", fake_run):
+        with patch("prismarium.server.streams_routes.run_stream_and_notify", fake_run):
             scheduler._tick()
 
         assert "never-run" in calls
@@ -138,7 +138,7 @@ class TestStreamSchedulerTick:
         vault.save_stream("paused", status="paused")
 
         scheduler, calls, fake_run = self._make_tick(vault)
-        with patch("prisma.server.streams_routes.run_stream_and_notify", fake_run):
+        with patch("prismarium.server.streams_routes.run_stream_and_notify", fake_run):
             scheduler._tick()
 
         assert calls == ["due"]
@@ -160,7 +160,7 @@ class TestStreamSchedulerTick:
                                    sources_used=[], sources_skipped=[])
 
         scheduler, _, _ = self._make_tick(vault)
-        with patch("prisma.server.streams_routes.run_stream_and_notify", failing_run):
+        with patch("prismarium.server.streams_routes.run_stream_and_notify", failing_run):
             scheduler._tick()  # must not raise
 
         assert "fine" in calls
@@ -170,7 +170,7 @@ class TestStreamSchedulerTick:
 
 class TestRunStream:
     """Tests for run_stream_and_notify() behavior. Unlike the old _run_stream
-    (which read module globals _vault/_zotero off prisma.server.app), this
+    (which read module globals _vault/_zotero off prismarium.server.app), this
     function takes vault/zotero/broadcast_fn as explicit parameters -- no
     app_mod patching needed for those three."""
 
@@ -207,7 +207,7 @@ class TestRunStream:
 
         agent_cls_mock = MagicMock(return_value=agent_mock)
 
-        from prisma.storage.models.api_response_models import LLMRelevanceResult, LLMIdentityResult
+        from prismarium.storage.models.api_response_models import LLMRelevanceResult, LLMIdentityResult
         analysis_mock = MagicMock()
         analysis_mock.assess_relevance.return_value = LLMRelevanceResult(
             is_relevant=True,
@@ -228,13 +228,13 @@ class TestRunStream:
         analysis_cls_mock = MagicMock(return_value=analysis_mock)
 
         return (
-            patch("prisma.utils.config.ConfigLoader", loader_mock),
-            patch("prisma.agents.search_agent.SearchAgent", agent_cls_mock),
-            patch("prisma.agents.analysis_agent.AnalysisAgent", analysis_cls_mock),
+            patch("prismarium.utils.config.ConfigLoader", loader_mock),
+            patch("prismarium.agents.search_agent.SearchAgent", agent_cls_mock),
+            patch("prismarium.agents.analysis_agent.AnalysisAgent", analysis_cls_mock),
         )
 
     def _run(self, vault, zotero, slug, force=False):
-        from prisma.server.streams_routes import run_stream_and_notify
+        from prismarium.server.streams_routes import run_stream_and_notify
         return run_stream_and_notify(vault, zotero, slug, lambda *a, **kw: None, force=force)
 
     def test_returns_not_due_when_next_update_in_future(self, vault, mock_cfg, mock_zotero):

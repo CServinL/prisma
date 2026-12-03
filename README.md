@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="ui/static/prisma-icon.svg" alt="Prisma" width="120">
+  <img src="ui/static/prismarium-icon.svg" alt="Prismarium" width="120">
 </p>
 
-# Prisma
+# Prismarium
 *A research workspace: a Markdown vault of your notes and papers that you can search and chat with, kept growing by research streams from Zotero and academic sources.*
 
 [![Sponsor](https://img.shields.io/badge/Sponsor-CServinL-ea4aaa?logo=github)](https://github.com/sponsors/CServinL)
@@ -10,7 +10,7 @@
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![Contributor Covenant](https://img.shields.io/badge/Contributor%20Covenant-2.1-4baaaa.svg)](CODE_OF_CONDUCT.md)
 
-Prisma is early-stage software. It runs as a server on an always-on Linux host, and you use it from a
+Prismarium is early-stage software. It runs as a server on an always-on Linux host, and you use it from a
 browser, an installable PWA, or the Linux desktop app.
 
 ## What it does
@@ -25,17 +25,17 @@ browser, an installable PWA, or the Linux desktop app.
 - **Research streams.** Saved searches that run on a schedule over the sources you enable (arXiv and
   Semantic Scholar by default; PubMed, OpenLibrary, Google Books and IEEE Xplore optionally), drop
   duplicates and papers the LLM judges irrelevant, and add the rest to a Zotero collection.
-- **Zotero stays your reference library.** Prisma adds to it; it does not replace it.
+- **Zotero stays your reference library.** Prismarium adds to it; it does not replace it.
 - **Literature review.** A one-off report on a topic, from the same sources.
 
-Indexing and streams are long-running background work; Prisma fills your vault over time. See
+Indexing and streams are long-running background work; Prismarium fills your vault over time. See
 [Features](docs/wiki/using/features.md).
 
 ## What it needs
 
 - An always-on **Linux host**: a home server, a mini PC, or a rented VPS. Linux is the only
   supported server platform; any browser on any OS works as a client.
-- Access to an **LLM**. Prisma bundles none: use local Ollama or llama.cpp, or a cloud provider
+- Access to an **LLM**. Prismarium bundles none: use local Ollama or llama.cpp, or a cloud provider
   such as OpenRouter, for each kind of work. Embeddings for search must be local, and a CPU is
   enough for them.
 - Optionally a **Zotero** account and API key.
@@ -47,10 +47,10 @@ See [Requirements](docs/wiki/setup/requirements.md).
 Run the container image on your server and open the web UI on port `8766`:
 
 ```bash
-podman run -d --name prisma -p 8765:8765 -p 8766:8766 \
-  -e HOME=/data -w /data -v prisma-data:/data \
-  -v "$PWD/config.toml":/data/.config/prisma/config.toml:ro \
-  ghcr.io/cservinl/prisma:<tag>
+podman run -d --name prismarium -p 8765:8765 -p 8766:8766 \
+  -e HOME=/data -w /data -v prismarium-data:/data \
+  -v "$PWD/config.toml":/data/.config/prismarium/config.toml:ro \
+  ghcr.io/prismarium/prismarium-server:<tag>
 ```
 
 Configure the LLM backends and a password first. Read [Installation](docs/wiki/setup/installation.md)
@@ -63,13 +63,13 @@ To run from source, see [Development setup](docs/dev/setup.md).
 
 - **[User documentation](docs/wiki/README.md)** — setup, usage, configuration reference
 - **[Developer documentation](docs/dev/README.md)** — ontology, architecture, decisions, plan
-- **[Agent skill](docs/agent-skills/prisma/SKILL.md)** — the REST API and vault link syntax, for
+- **[Agent skill](docs/agent-skills/prismarium/SKILL.md)** — the REST API and vault link syntax, for
   scripts and AI agents working with a running instance
 
 ## Built with
 
 Python 3.12 and FastAPI for the API; SvelteKit for the UI, as a PWA or inside a Tauri desktop
-shell ([prisma-desktop](https://github.com/Prismarium/prismarium-desktop)); ChromaDB for semantic
+shell ([prismarium-desktop](https://github.com/Prismarium/prismarium-desktop)); ChromaDB for semantic
 search; Kùzu for the knowledge graph; Ollama, llama.cpp and OpenAI-compatible APIs for LLMs. A
 supervisor process runs the API, web UI, ChromaDB and knowledge-graph module as independent,
 crash-isolated processes ([ADR-012](docs/dev/adr/ADR-012-process-supervision.md)).

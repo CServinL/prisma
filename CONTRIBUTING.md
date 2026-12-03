@@ -1,6 +1,6 @@
-# Contributing to Prisma
+# Contributing to Prismarium
 
-We welcome contributions to Prisma! This document outlines how to contribute effectively to Prisma, a research workspace.
+We welcome contributions to Prismarium! This document outlines how to contribute effectively to Prismarium, a research workspace.
 
 ## Table of Contents
 
@@ -31,7 +31,7 @@ Before contributing, please ensure you have:
 ### Development Setup
 
 1. Fork the repository
-2. Clone your fork: `git clone https://github.com/YOUR_USERNAME/prisma.git`
+2. Clone your fork: `git clone https://github.com/YOUR_USERNAME/prismarium-server.git`
 3. Add the upstream remote: `git remote add upstream https://github.com/Prismarium/prismarium-server.git`
 4. Set up the development environment: see [Development setup](docs/dev/setup.md)
 
@@ -128,7 +128,7 @@ Any additional information or context
 
 ### Configuration Files
 
-- Prisma's own configuration is TOML (see the [configuration reference](docs/wiki/reference/configuration.md))
+- Prismarium's own configuration is TOML (see the [configuration reference](docs/wiki/reference/configuration.md))
 - JSON for structured data exchange
 - Include schema validation where appropriate
 
@@ -220,7 +220,7 @@ We use the following labels to categorize issues:
 
 - **GitHub Issues**: For bugs and feature requests
 - **GitHub Discussions**: For questions, ideas and showing what you built; see [Community](docs/wiki/community.md)
-- **Private matters and security issues**: Prisma publishes no email address; use [private vulnerability reporting](https://github.com/Prismarium/prismarium-server/security/advisories/new)
+- **Private matters and security issues**: Prismarium publishes no email address; use [private vulnerability reporting](https://github.com/Prismarium/prismarium-server/security/advisories/new)
 
 ### Maintainer Contact
 
@@ -236,8 +236,8 @@ Contributors will be recognized in:
 
 ## License
 
-By contributing to Prisma, you agree that your contributions will be licensed under the same [Apache 2.0 License](LICENSE) that covers the project.
+By contributing to Prismarium, you agree that your contributions will be licensed under the same [Apache 2.0 License](LICENSE) that covers the project.
 
 ---
 
-Thank you for contributing to Prisma! Your efforts help researchers keep their work in a workspace they own.
+Thank you for contributing to Prismarium! Your efforts help researchers keep their work in a workspace they own.

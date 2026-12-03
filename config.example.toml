@@ -1,8 +1,8 @@
-# Prisma Configuration Example with Quality-Based Source Management
+# Prismarium Configuration Example with Quality-Based Source Management
 #
-# Copy this file to ~/.config/prisma/config.toml and customize for your setup
+# Copy this file to ~/.config/prismarium/config.toml and customize for your setup
 
-# Vault directory — empty/omitted defaults to ~/prisma-vault
+# Vault directory — empty/omitted defaults to ~/prismarium-vault
 vault_root = ""
 
 # Knowledge graph indexer tuning (native KnowledgeGraphService, Kùzu-backed)
@@ -16,7 +16,7 @@ max_output_fraction = 0.25           # fraction of the model's context window re
 
 # Data Sources Configuration
 [sources.zotero]
-# Enable Zotero integration. Prisma only talks to Zotero via its Web
+# Enable Zotero integration. Prismarium only talks to Zotero via its Web
 # API — there is no local Zotero Desktop integration.
 enabled = true
 

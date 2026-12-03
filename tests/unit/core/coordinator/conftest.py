@@ -7,14 +7,14 @@ import sys
 from pathlib import Path
 from unittest.mock import Mock, patch, MagicMock, mock_open
 
-# Add prisma to path
+# Add prismarium to path
 sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
 
-from prisma.coordinator import PrismaCoordinator
-from prisma.storage.models.agent_models import (
+from prismarium.coordinator import PrismariumCoordinator
+from prismarium.storage.models.agent_models import (
     PaperMetadata, SearchResult, AnalysisResult, PaperSummary, CoordinatorResult
 )
-from prisma.storage.models.api_response_models import LLMRelevanceResult
+from prismarium.storage.models.api_response_models import LLMRelevanceResult
 
 
 class CoordinatorTestBase(unittest.TestCase):
@@ -22,7 +22,7 @@ class CoordinatorTestBase(unittest.TestCase):
     
     def setUp(self):
         """Set up test fixtures."""
-        self.coordinator = PrismaCoordinator(debug=False)
+        self.coordinator = PrismariumCoordinator(debug=False)
         self.coordinator.analysis_agent.assess_relevance = Mock(
             return_value=LLMRelevanceResult(
                 is_relevant=True,

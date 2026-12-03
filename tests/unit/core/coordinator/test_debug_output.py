@@ -4,17 +4,17 @@ Test coordinator debug output scenarios.
 
 from unittest.mock import Mock, patch, mock_open
 from .conftest import CoordinatorTestBase
-from prisma.coordinator import PrismaCoordinator
-from prisma.storage.models.agent_models import SearchResult, AnalysisResult, PaperSummary
-from prisma.storage.models.api_response_models import LLMRelevanceResult
+from prismarium.coordinator import PrismariumCoordinator
+from prismarium.storage.models.agent_models import SearchResult, AnalysisResult, PaperSummary
+from prismarium.storage.models.api_response_models import LLMRelevanceResult
 
 
 class TestCoordinatorDebugOutput(CoordinatorTestBase):
-    """Test PrismaCoordinator debug output."""
+    """Test PrismariumCoordinator debug output."""
     
     def test_debug_output(self):
         """Test that debug output is produced when debug=True."""
-        coordinator = PrismaCoordinator(debug=True)
+        coordinator = PrismariumCoordinator(debug=True)
         
         with patch('builtins.print') as mock_print:
             # Mock search agent to return empty results for quick test
@@ -44,7 +44,7 @@ class TestCoordinatorDebugOutput(CoordinatorTestBase):
     def test_run_review_with_debug_output_comprehensive(self):
         """Test debug output coverage throughout the workflow."""
         # Create coordinator with debug enabled
-        coordinator = PrismaCoordinator(debug=True)
+        coordinator = PrismariumCoordinator(debug=True)
         
         # Mock all agents
         with patch.object(coordinator, 'search_agent') as mock_search, \
@@ -119,7 +119,7 @@ class TestCoordinatorDebugOutput(CoordinatorTestBase):
     
     def test_run_review_with_filtered_papers_debug(self):
         """Test debug output when papers are filtered out."""
-        coordinator = PrismaCoordinator(debug=True)
+        coordinator = PrismariumCoordinator(debug=True)
         
         with patch.object(coordinator, 'search_agent') as mock_search, \
              patch.object(coordinator, 'analysis_agent') as mock_analysis, \
@@ -163,7 +163,7 @@ class TestCoordinatorDebugOutput(CoordinatorTestBase):
     
     def test_run_review_no_zotero_agent_debug(self):
         """Test debug output when no Zotero agent available."""
-        coordinator = PrismaCoordinator(debug=True)
+        coordinator = PrismariumCoordinator(debug=True)
         coordinator.zotero_agent = None
         
         with patch.object(coordinator, 'search_agent') as mock_search, \
@@ -219,7 +219,7 @@ class TestCoordinatorDebugOutput(CoordinatorTestBase):
     
     def test_run_review_duplicate_check_debug(self):
         """Test debug output for duplicate checking."""
-        coordinator = PrismaCoordinator(debug=True)
+        coordinator = PrismariumCoordinator(debug=True)
         
         # Setup mock Zotero agent
         mock_zotero_agent = Mock()

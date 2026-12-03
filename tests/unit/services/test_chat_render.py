@@ -2,8 +2,8 @@
 clickable-hook elements through the markdown->HTML->sanitize pipeline."""
 import pytest
 
-from prisma.services.chat_render import render_chat_message
-from prisma.services.vault import VaultService
+from prismarium.services.chat_render import render_chat_message
+from prismarium.services.vault import VaultService
 
 
 @pytest.fixture

@@ -2,7 +2,7 @@
 interchange form, the dir--name compound-slug form, and a bare slug into
 one consistent (dir, name) shape, and reconstructing either representation
 back out."""
-from prisma.storage.models.vault_models import VaultRef
+from prismarium.storage.models.vault_models import VaultRef
 
 
 def test_parses_vault_uri_with_nested_dirs():

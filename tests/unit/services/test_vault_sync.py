@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from prisma.services.vault import VaultService
+from prismarium.services.vault import VaultService
 
 
 @pytest.fixture

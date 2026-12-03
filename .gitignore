@@ -222,8 +222,8 @@ config.yaml
 .copilot-approval.json
 
 # Home directory config files (contain API keys)
-~/.config/prisma/config.yaml
-/c/Users/*/. config/prisma/config.yaml
+~/.config/prismarium/config.yaml
+/c/Users/*/. config/prismarium/config.yaml
 
 # User-specific VS Code settings that shouldn't be shared
 .vscode/launch.json

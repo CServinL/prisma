@@ -1,12 +1,12 @@
 # Plan: ready for a community
 
-**Goal:** start the Prisma community. The repository must be ready first.
+**Goal:** start the Prismarium community. The repository must be ready first.
 
 ## Ready means
 
 A person with an always-on Linux host can, using only what is in the repository:
 
-1. Understand in about 30 seconds what Prisma is and whether it is for them.
+1. Understand in about 30 seconds what Prismarium is and whether it is for them.
 2. Install it with the container, point it at an LLM and log in.
 3. Use it from a browser or the Linux desktop app and see it working.
 4. Update it without breaking anything.
@@ -27,7 +27,7 @@ A contributor can set up a development environment, run the tests and open a PR.
 
 ### B. Install and operate
 - One server-mode compose file; immutable `vX.Y.Z` image tags published from `v*` git tags.
-- A general `prisma` Helm chart with neutral defaults; LLM endpoints and pools as values.
+- A general `prismarium` Helm chart with neutral defaults; LLM endpoints and pools as values.
 - Password setup, TLS reverse-proxy guidance, update path.
 - LLM configuration: a minimal single-provider config for first install, an advanced page for
   multiple pools and models.

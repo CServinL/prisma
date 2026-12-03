@@ -1,4 +1,4 @@
-"""prisma — process supervision (ADR-012).
+"""prismarium — process supervision (ADR-012).
 
 Run: .venv/bin/python docs/dev/diagrams/06_process_supervision.py
 
@@ -12,20 +12,20 @@ from sysatlas import SystemMap
 OUT = Path(__file__).with_suffix(".html")
 
 # ── View 1: Topology ───────────────────────────────────────────────────────────
-tp = SystemMap(title="prisma — process topology")
+tp = SystemMap(title="prismarium — process topology")
 
-tp.group("CLI",        color="#6366f1", label="prisma serve")
+tp.group("CLI",        color="#6366f1", label="prismarium serve")
 tp.group("Supervisor", color="#f43f5e", label="Supervisor (:8760) — stdlib only")
 tp.group("Workers",    color="#0ea5e9", label="Supervised workers")
 
-tp.add_component("cli",          label="prisma serve",       layer="cli",     group="CLI",        tech="click command")
+tp.add_component("cli",          label="prismarium serve",       layer="cli",     group="CLI",        tech="click command")
 tp.add_component("supervisor",   label="Supervisor",          layer="sup",     group="Supervisor", tech="subprocess.Popen + monitor loop + ResourceManager")
 tp.add_component("control_api",  label="Control API",         layer="sup",     group="Supervisor", tech="http.server — GET /status, POST /restart/{name}, POST /resources/{acquire,release} — see 07a/07b")
 
-tp.add_component("api_proc",     label="API process",         layer="workers", group="Workers",    tech=":8765 — prisma.server.app")
-tp.add_component("web_proc",     label="Web process",         layer="workers", group="Workers",    tech=":8766 — prisma.server.web_app")
+tp.add_component("api_proc",     label="API process",         layer="workers", group="Workers",    tech=":8765 — prismarium.server.app")
+tp.add_component("web_proc",     label="Web process",         layer="workers", group="Workers",    tech=":8766 — prismarium.server.web_app")
 tp.add_component("chroma_proc",  label="ChromaDB server",     layer="workers", group="Workers",    tech=":8767 — chroma run")
-tp.add_component("kg_proc",      label="Knowledge graph server", layer="workers", group="Workers", tech=":8768 — prisma.server.kg_app (Kùzu, sole connection)")
+tp.add_component("kg_proc",      label="Knowledge graph server", layer="workers", group="Workers", tech=":8768 — prismarium.server.kg_app (Kùzu, sole connection)")
 
 tp.connect("cli",        "supervisor",   label="launches")
 tp.connect("supervisor", "control_api",  label="exposes")
@@ -37,7 +37,7 @@ tp.connect("api_proc",   "chroma_proc",  label="HttpClient (vector storage/query
 tp.connect("api_proc",   "kg_proc",      label="HTTP (KnowledgeGraphClient)")
 
 # ── View 2: Failure handling ───────────────────────────────────────────────────
-fl = SystemMap(title="prisma — failure & recovery paths")
+fl = SystemMap(title="prismarium — failure & recovery paths")
 
 fl.group("Unexpected", color="#ef4444", label="Unexpected death")
 fl.group("Deliberate",  color="#10b981", label="Deliberate restart")
@@ -66,6 +66,6 @@ fl.connect("kill",         "start_new")
 SystemMap.save_collection(
     {"Topology": tp, "Failure & recovery": fl},
     str(OUT),
-    title="prisma — process supervision",
+    title="prismarium — process supervision",
 )
 print(f"[sysatlas] wrote {OUT}")

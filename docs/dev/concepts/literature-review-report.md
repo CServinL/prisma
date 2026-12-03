@@ -33,7 +33,7 @@ result. It is not saved to the vault as a [Note](note.md), although [Axiom 3](..
 | `analysis_time` | float \| None | Seconds spent in the analysis phase |
 | `report_time` | float \| None | Seconds spent generating the report |
 | `generation_timestamp` | datetime | When the report was generated |
-| `prisma_version` | str | Prisma version that produced it; defaults to `0.1.0-mvp` |
+| `prismarium_version` | str | Prismarium version that produced it; defaults to `0.1.0-mvp` |
 
 ## Pipeline
 

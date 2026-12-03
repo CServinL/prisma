@@ -3,4 +3,4 @@
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$REPO"
-~/prisma/bin/pytest tests-sets/e2e/ -v "$@"
+~/prismarium/bin/pytest tests-sets/e2e/ -v "$@"

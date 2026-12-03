@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from prisma.agents.analysis_agent import AnalysisAgent
+from prismarium.agents.analysis_agent import AnalysisAgent
 
 QUERY = "super resolution image reconstruction"
 

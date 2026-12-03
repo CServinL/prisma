@@ -4,15 +4,15 @@ Test coordinator initialization scenarios.
 
 from unittest.mock import Mock, patch
 from .conftest import CoordinatorTestBase
-from prisma.coordinator import PrismaCoordinator
+from prismarium.coordinator import PrismariumCoordinator
 
 
 class TestCoordinatorInitialization(CoordinatorTestBase):
-    """Test PrismaCoordinator initialization."""
+    """Test PrismariumCoordinator initialization."""
     
     def test_initialization_without_zotero(self):
         """Test coordinator initialization without Zotero."""
-        coordinator = PrismaCoordinator(debug=True)
+        coordinator = PrismariumCoordinator(debug=True)
         
         self.assertIsNotNone(coordinator.search_agent)
         self.assertIsNotNone(coordinator.analysis_agent)
@@ -20,7 +20,7 @@ class TestCoordinatorInitialization(CoordinatorTestBase):
         self.assertIsNone(coordinator.zotero_agent)
         self.assertTrue(coordinator.debug)
     
-    @patch('prisma.coordinator.config')
+    @patch('prismarium.coordinator.config')
     def test_initialization_with_zotero_enabled(self, mock_config):
         """Test coordinator initialization with Zotero enabled."""
         # Mock config to enable Zotero
@@ -34,14 +34,14 @@ class TestCoordinatorInitialization(CoordinatorTestBase):
             }
         }.get(key, default)
         
-        with patch('prisma.coordinator.ZoteroAgent') as mock_zotero_agent:
+        with patch('prismarium.coordinator.ZoteroAgent') as mock_zotero_agent:
             mock_zotero_agent.return_value = Mock()
-            coordinator = PrismaCoordinator(debug=True)
+            coordinator = PrismariumCoordinator(debug=True)
             
             self.assertIsNotNone(coordinator.zotero_agent)
             mock_zotero_agent.assert_called_once()
     
-    @patch('prisma.coordinator.config')
+    @patch('prismarium.coordinator.config')
     def test_initialization_with_zotero_error(self, mock_config):
         """Test coordinator initialization with Zotero configuration error."""
         # Mock config to enable Zotero
@@ -51,9 +51,9 @@ class TestCoordinatorInitialization(CoordinatorTestBase):
             'sources.zotero': {}
         }.get(key, default)
         
-        with patch('prisma.coordinator.ZoteroAgent') as mock_zotero_agent:
+        with patch('prismarium.coordinator.ZoteroAgent') as mock_zotero_agent:
             mock_zotero_agent.side_effect = Exception("Invalid configuration")
-            coordinator = PrismaCoordinator(debug=True)
+            coordinator = PrismariumCoordinator(debug=True)
             
             # Should handle the error gracefully
             self.assertIsNone(coordinator.zotero_agent)

@@ -30,7 +30,7 @@
 
 <div class="login-overlay">
   <form class="login-box" onsubmit={submit}>
-    <h1>Prisma</h1>
+    <h1>Prismarium</h1>
     <p class="hint">This server requires a password to connect from this network (ADR-011).</p>
     <input
       type="password"

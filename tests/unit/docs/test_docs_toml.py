@@ -4,7 +4,7 @@ import tomllib
 
 import pytest
 
-from prisma.utils.config import PrismaConfig
+from prismarium.utils.config import PrismariumConfig
 
 from .helpers import doc_files, fenced_blocks, REPO
 
@@ -25,15 +25,15 @@ def test_toml_block_is_valid_configuration(path, text, line, tmp_path, monkeypat
     data = tomllib.loads(text)
     pools = data.pop("compute_pools", None)
 
-    PrismaConfig(**data)
+    PrismariumConfig(**data)
 
     if pools:
-        # [[compute_pools]] is read by the supervisor, not validated by PrismaConfig; a block it
+        # [[compute_pools]] is read by the supervisor, not validated by PrismariumConfig; a block it
         # cannot parse is silently replaced by a single "default" pool, so check the names survive.
-        from prisma.server import supervisor
+        from prismarium.server import supervisor
 
         config = tmp_path / "config.toml"
         config.write_text(text, encoding="utf-8")
-        monkeypatch.setenv("PRISMA_CONFIG", str(config))
+        monkeypatch.setenv("PRISMARIUM_CONFIG", str(config))
         capacity = supervisor._load_compute_pools()[0]
         assert set(capacity) == {p["name"] for p in pools}

@@ -1,6 +1,6 @@
 # Features
 
-Prisma is a research workspace: a vault of Markdown notes and sources that you can search, chat
+Prismarium is a research workspace: a vault of Markdown notes and sources that you can search, chat
 with, and grow automatically from Zotero and academic sources. Most of its work runs in the
 background and takes a while.
 
@@ -18,7 +18,7 @@ you can reorganize them freely:
 
 Everything goes through the REST API (`GET /notes`, `PUT /notes/{slug}`, …) and the UI. Links
 between notes (`[[slug]]`) are resolved when a note is rendered. The search and graph indexes
-Prisma builds live in a hidden `.vault-files/` folder inside the vault, outside the vault's own
+Prismarium builds live in a hidden `.vault-files/` folder inside the vault, outside the vault's own
 content. The desktop app keeps a synced copy of the vault; see
 [Installation](../setup/installation.md).
 
@@ -48,7 +48,7 @@ a flat transcript; see [the chat session graph](../../dev/specs/chat-session-gra
 
 **Chat instructions.** Settings → Chat instructions is a standing set of your own preferences that
 applies to every chat ("keep answers under 200 words"). It starts blank, only you edit it, and it
-is stored as `~/.config/prisma/chat_user_prompt.md` (`GET` and `PUT /chat/user-prompt`).
+is stored as `~/.config/prismarium/chat_user_prompt.md` (`GET` and `PUT /chat/user-prompt`).
 
 ## Search
 
@@ -81,7 +81,7 @@ See [Research Streams](streams.md).
 
 ## Zotero
 
-Zotero stays your reference library; Prisma adds papers to it and can import items into the
+Zotero stays your reference library; Prismarium adds papers to it and can import items into the
 vault as sources. See [Zotero](zotero.md).
 
 ## Literature review

@@ -3,9 +3,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from prisma.services.source_backfill import backfill_source_metadata
-from prisma.services.vault import VaultService
-from prisma.storage.models.zotero_models import ZoteroItem
+from prismarium.services.source_backfill import backfill_source_metadata
+from prismarium.services.vault import VaultService
+from prismarium.storage.models.zotero_models import ZoteroItem
 
 
 @pytest.fixture

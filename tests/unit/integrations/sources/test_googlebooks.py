@@ -1,6 +1,6 @@
 from unittest.mock import MagicMock, patch
 
-from prisma.integrations.sources.googlebooks import GoogleBooksSource
+from prismarium.integrations.sources.googlebooks import GoogleBooksSource
 
 _RESPONSE = {
     "items": [
@@ -27,7 +27,7 @@ _RESPONSE = {
 }
 
 
-@patch("prisma.integrations.sources.googlebooks.requests.get")
+@patch("prismarium.integrations.sources.googlebooks.requests.get")
 def test_search_parses_items(mock_get):
     mock_get.return_value = MagicMock(status_code=200, json=lambda: _RESPONSE)
     source = GoogleBooksSource()
@@ -40,7 +40,7 @@ def test_search_parses_items(mock_get):
     assert book.cover_url == "https://books.google.com/thumb.jpg"
 
 
-@patch("prisma.integrations.sources.googlebooks.requests.get")
+@patch("prismarium.integrations.sources.googlebooks.requests.get")
 def test_api_key_added_to_params(mock_get):
     mock_get.return_value = MagicMock(status_code=200, json=lambda: {"items": []})
     source = GoogleBooksSource(api_key="secret")
@@ -55,7 +55,7 @@ def test_daily_cap_exhausted_skips_request():
     source = GoogleBooksSource(daily_cap=1)
     source._limiter.acquire = MagicMock(side_effect=[True, False])
 
-    with patch("prisma.integrations.sources.googlebooks.requests.get") as mock_get:
+    with patch("prismarium.integrations.sources.googlebooks.requests.get") as mock_get:
         mock_get.return_value = MagicMock(status_code=200, json=lambda: {"items": []})
         source.search("q1", limit=1)
         result = source.search("q2", limit=1)

@@ -1,4 +1,4 @@
-"""Unit tests for prisma.server.graph_routes — the public /graph/*
+"""Unit tests for prismarium.server.graph_routes — the public /graph/*
 capability surface. Built in isolation over a MagicMock client, same
 approach as test_admin_routes.py.
 """
@@ -8,8 +8,8 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from prisma.server.graph_routes import build_graph_router
-from prisma.storage.models.kg_models import (
+from prismarium.server.graph_routes import build_graph_router
+from prismarium.storage.models.kg_models import (
     AuthorSummary,
     EntityInfo,
     ExpandNodeResponse,
@@ -19,7 +19,7 @@ from prisma.storage.models.kg_models import (
     TopEntity,
     VaultHealthResponse,
 )
-from prisma.storage.models.kg_models import OrphanEntity
+from prismarium.storage.models.kg_models import OrphanEntity
 
 
 @pytest.fixture

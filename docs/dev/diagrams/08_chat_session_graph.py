@@ -1,4 +1,4 @@
-"""prisma — chat session graph data model (ER diagram).
+"""prismarium — chat session graph data model (ER diagram).
 
 Run: .venv/bin/python docs/dev/diagrams/08_chat_session_graph.py
 
@@ -18,7 +18,7 @@ from sysatlas import ERMap
 
 OUT = Path(__file__).with_suffix(".html")
 
-m = ERMap(title="prisma — chat session graph")
+m = ERMap(title="prismarium — chat session graph")
 
 # Main line
 m.entity("TurnNode", label="TurnNode")

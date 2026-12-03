@@ -13,18 +13,18 @@ export interface AppSettings {
   api_port: number;
   web_port: number;
   // Tauri-only — where the vault-sync engine's local .md mirror lives.
-  // null/empty means "use the default location" (see prisma-desktop's
+  // null/empty means "use the default location" (see prismarium-desktop's
   // settings::resolve_vault_path). Not meaningful in browser/PWA mode,
   // which has no local vault mirror at all.
   vault_path: string | null;
   // Width in px of the resizable split between the nav pane and the main
   // viewport. Round-tripped through this same store (settings.json in
-  // Tauri, the "prisma-settings" localStorage key in browser/PWA) rather
+  // Tauri, the "prismarium-settings" localStorage key in browser/PWA) rather
   // than its own ad hoc key, same as every other layout preference here.
   sidebar_width: number;
 }
 
-// Same derivation as prisma-desktop's own Rust-side Settings::api_url().
+// Same derivation as prismarium-desktop's own Rust-side Settings::api_url().
 export function apiUrl(cfg: Pick<AppSettings, "hostname" | "tls" | "api_port">): string {
   return `${cfg.tls ? "https" : "http"}://${cfg.hostname}:${cfg.api_port}`;
 }
@@ -35,14 +35,14 @@ export function apiUrl(cfg: Pick<AppSettings, "hostname" | "tls" | "api_port">):
 // default; users can still dial it from 1x-5x in Settings.
 export const DEFAULT_SCALE = 1.5;
 
-// Same default as prisma-desktop's own Rust-side default_sidebar_width().
+// Same default as prismarium-desktop's own Rust-side default_sidebar_width().
 export const DEFAULT_SIDEBAR_WIDTH = 220;
 
 export async function loadSettings(): Promise<AppSettings> {
   if (isTauri) {
     return invoke<AppSettings>("get_settings");
   }
-  const stored = localStorage.getItem("prisma-settings");
+  const stored = localStorage.getItem("prismarium-settings");
   if (stored) {
     return JSON.parse(stored);
   }
@@ -56,7 +56,7 @@ export async function saveSettings(cfg: AppSettings): Promise<void> {
   if (isTauri) {
     await invoke("save_settings_cmd", { settings: cfg });
   } else {
-    localStorage.setItem("prisma-settings", JSON.stringify(cfg));
+    localStorage.setItem("prismarium-settings", JSON.stringify(cfg));
   }
 }
 

@@ -1,6 +1,6 @@
 # Developer documentation
 
-For people who change Prisma. To run it, see the [user documentation](../wiki/README.md).
+For people who change Prismarium. To run it, see the [user documentation](../wiki/README.md).
 
 ## Working on the code
 

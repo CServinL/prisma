@@ -1,9 +1,9 @@
-"""Unit tests for prisma.services.source_reader — bounded, addressable
+"""Unit tests for prismarium.services.source_reader — bounded, addressable
 reads of one vault file's raw text (no Kùzu involvement)."""
 import pytest
 
-from prisma.services.source_reader import _EXCERPT_CHARS, _MAX_SCAN_CHARS, read_source
-from prisma.services.vault import VaultService
+from prismarium.services.source_reader import _EXCERPT_CHARS, _MAX_SCAN_CHARS, read_source
+from prismarium.services.vault import VaultService
 
 
 @pytest.fixture
@@ -134,7 +134,7 @@ def test_literal_not_truncated_for_a_small_result(vault):
 
 
 def test_literal_caps_a_single_arbitrarily_long_line(vault):
-    from prisma.services.source_reader import _LITERAL_MAX_LINE_CHARS
+    from prismarium.services.source_reader import _LITERAL_MAX_LINE_CHARS
     _write(vault, "doc", "needle " + "x" * 10_000)
     resp = read_source(vault, "doc", mode="literal", query="needle")
     assert len(resp.text) <= _LITERAL_MAX_LINE_CHARS + 20  # + the "N:" prefix
@@ -142,7 +142,7 @@ def test_literal_caps_a_single_arbitrarily_long_line(vault):
 
 
 def test_literal_marks_truncated_when_total_size_budget_is_exceeded(vault):
-    from prisma.services.source_reader import _LITERAL_MAX_LINE_CHARS, _LITERAL_MAX_TOTAL_CHARS
+    from prismarium.services.source_reader import _LITERAL_MAX_LINE_CHARS, _LITERAL_MAX_TOTAL_CHARS
     # Exactly 20 matches (at _LITERAL_MAX_MATCHES, not over it) so the
     # match-count cap alone wouldn't trigger truncated -- each match's line
     # is near the per-line cap, spaced far enough apart that context

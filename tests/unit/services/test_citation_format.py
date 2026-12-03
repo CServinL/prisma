@@ -1,10 +1,10 @@
 """Unit tests for APA 7th-edition citation formatting (ADR-020)."""
 from pathlib import Path
 
-from prisma.services.citation_format import (
+from prismarium.services.citation_format import (
     find_source_by_apa, format_apa, missing_fields_for_apa, validate_apa_format,
 )
-from prisma.storage.models.vault_models import Source
+from prismarium.storage.models.vault_models import Source
 
 
 def _source(**overrides) -> Source:

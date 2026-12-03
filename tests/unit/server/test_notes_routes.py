@@ -1,6 +1,6 @@
-"""Unit tests for prisma.server.notes_routes — built in isolation (a bare
+"""Unit tests for prismarium.server.notes_routes — built in isolation (a bare
 FastAPI app wrapping just build_notes_router + a tmp_path VaultService), not
-the full prisma.server.app singleton, same approach as test_sync_routes.py.
+the full prismarium.server.app singleton, same approach as test_sync_routes.py.
 """
 from pathlib import Path
 
@@ -8,9 +8,9 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from prisma.server.notes_routes import build_notes_router
-from prisma.services.vault import VaultService
-from prisma.storage.models.vault_models import NodeType
+from prismarium.server.notes_routes import build_notes_router
+from prismarium.services.vault import VaultService
+from prismarium.storage.models.vault_models import NodeType
 
 
 class _Recorder:
@@ -397,7 +397,7 @@ def test_create_source_does_not_pay_for_a_full_vault_citekey_scan(client, vault,
     # full-vault citekey-index rebuild to populate a value no caller uses.
     calls = []
     monkeypatch.setattr(
-        "prisma.services.renderer._build_citekey_index",
+        "prismarium.services.renderer._build_citekey_index",
         lambda v: calls.append(1) or {},
     )
     r = client.post("/notes/sources", json={"title": "X"})
@@ -676,7 +676,7 @@ def test_upload_companion_rejects_an_oversized_file(client, vault, monkeypatch):
     def fake_read_upload_bounded(file, max_bytes=None):
         raise HTTPException(status_code=413, detail="file too large")
 
-    monkeypatch.setattr("prisma.server.notes_routes.read_upload_bounded", fake_read_upload_bounded)
+    monkeypatch.setattr("prismarium.server.notes_routes.read_upload_bounded", fake_read_upload_bounded)
     source = vault.create_source_from_citekey(
         "smith2024", "A Great Paper", "body", zotero_key="ABC", authors=[], tags=[],
     )

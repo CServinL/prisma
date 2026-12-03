@@ -7,7 +7,7 @@ import io
 import pytest
 from fastapi import HTTPException, UploadFile
 
-from prisma.server.upload_utils import read_upload_bounded, read_upload_bounded_async
+from prismarium.server.upload_utils import read_upload_bounded, read_upload_bounded_async
 
 
 def test_read_upload_bounded_accepts_a_file_under_the_cap():

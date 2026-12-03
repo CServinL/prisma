@@ -1,6 +1,6 @@
 from unittest.mock import MagicMock, patch
 
-from prisma.integrations.sources.semantic_scholar import SemanticScholarSource
+from prismarium.integrations.sources.semantic_scholar import SemanticScholarSource
 
 _RESPONSE = {
     "data": [
@@ -18,7 +18,7 @@ _RESPONSE = {
 }
 
 
-@patch("prisma.integrations.sources.semantic_scholar.requests.get")
+@patch("prismarium.integrations.sources.semantic_scholar.requests.get")
 def test_search_parses_papers(mock_get):
     mock_get.return_value = MagicMock(status_code=200, json=lambda: _RESPONSE)
     source = SemanticScholarSource()
@@ -32,7 +32,7 @@ def test_search_parses_papers(mock_get):
     assert paper.source == "semanticscholar"
 
 
-@patch("prisma.integrations.sources.semantic_scholar.requests.get")
+@patch("prismarium.integrations.sources.semantic_scholar.requests.get")
 def test_api_key_sets_header(mock_get):
     mock_get.return_value = MagicMock(status_code=200, json=lambda: {"data": []})
     source = SemanticScholarSource(api_key="secret-key")
@@ -43,7 +43,7 @@ def test_api_key_sets_header(mock_get):
     assert kwargs["headers"] == {"x-api-key": "secret-key"}
 
 
-@patch("prisma.integrations.sources.semantic_scholar.requests.get")
+@patch("prismarium.integrations.sources.semantic_scholar.requests.get")
 def test_no_key_sends_no_auth_header(mock_get):
     mock_get.return_value = MagicMock(status_code=200, json=lambda: {"data": []})
     source = SemanticScholarSource()

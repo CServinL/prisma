@@ -1,4 +1,4 @@
-"""Unit tests for prisma.server.auth — zone classification, password hashing,
+"""Unit tests for prismarium.server.auth — zone classification, password hashing,
 session tokens, and the AuthMiddleware's zone/mode gating (ADR-011).
 """
 import os
@@ -6,7 +6,7 @@ import os
 import pytest
 from fastapi.testclient import TestClient
 
-from prisma.server.auth import (
+from prismarium.server.auth import (
     classify_zone,
     decode_token,
     hash_password,
@@ -94,7 +94,7 @@ def password_mode_config(tmp_path, monkeypatch):
         'mode = "password"\n'
         f"password_hash = '{pw_hash}'\n"
     )
-    monkeypatch.setenv("PRISMA_CONFIG", str(cfg_path))
+    monkeypatch.setenv("PRISMARIUM_CONFIG", str(cfg_path))
     return pw_hash
 
 
@@ -102,7 +102,7 @@ def _client_from(host: str) -> TestClient:
     # `client` is a TestClient *constructor* kwarg (the simulated TCP peer
     # address for scope['client']) — it can't be mutated on an existing
     # instance, a fresh TestClient is needed per simulated source zone.
-    from prisma.server.app import app
+    from prismarium.server.app import app
     return TestClient(app, client=(host, 12345))
 
 
@@ -201,9 +201,9 @@ def test_ws_local_zone_accepted_without_token_even_in_password_mode(password_mod
 
 def test_mode_none_bypasses_auth_from_any_zone(monkeypatch, tmp_path):
     # Point at a nonexistent path rather than just delenv — a real
-    # ~/.config/prisma/config.toml on the machine running this test would
+    # ~/.config/prismarium/config.toml on the machine running this test would
     # otherwise be picked up by ConfigLoader's default-locations fallback
     # (a real footgun found earlier in this project: see test_config.py).
-    monkeypatch.setenv("PRISMA_CONFIG", str(tmp_path / "does-not-exist.toml"))
+    monkeypatch.setenv("PRISMARIUM_CONFIG", str(tmp_path / "does-not-exist.toml"))
     r = _client_from("192.168.1.50").get("/status")
     assert r.status_code == 200

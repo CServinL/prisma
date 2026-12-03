@@ -1,6 +1,6 @@
 # Research Streams
 
-A research stream is a named, persistent search. You give it a topic and a query once; Prisma
+A research stream is a named, persistent search. You give it a topic and a query once; Prismarium
 re-runs it on a schedule, filters what it finds, and adds the relevant papers to a Zotero
 collection. Papers accumulate over time, and earlier results are never removed.
 

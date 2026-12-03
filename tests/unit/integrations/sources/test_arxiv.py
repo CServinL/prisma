@@ -1,6 +1,6 @@
 from unittest.mock import MagicMock, patch
 
-from prisma.integrations.sources.arxiv import ArxivSource
+from prismarium.integrations.sources.arxiv import ArxivSource
 
 _ATOM_FEED = b'''<?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
@@ -14,7 +14,7 @@ _ATOM_FEED = b'''<?xml version="1.0" encoding="UTF-8"?>
 </feed>'''
 
 
-@patch("prisma.integrations.sources.arxiv.requests.get")
+@patch("prismarium.integrations.sources.arxiv.requests.get")
 def test_search_parses_entries(mock_get):
     mock_response = MagicMock(status_code=200, content=_ATOM_FEED)
     mock_get.return_value = mock_response
@@ -30,7 +30,7 @@ def test_search_parses_entries(mock_get):
     assert result.books == []
 
 
-@patch("prisma.integrations.sources.arxiv.requests.get")
+@patch("prismarium.integrations.sources.arxiv.requests.get")
 def test_search_returns_empty_on_http_error(mock_get):
     mock_get.side_effect = Exception("network down")
     source = ArxivSource()
@@ -39,7 +39,7 @@ def test_search_returns_empty_on_http_error(mock_get):
     assert result.books == []
 
 
-@patch("prisma.integrations.sources.arxiv.requests.get")
+@patch("prismarium.integrations.sources.arxiv.requests.get")
 def test_rate_limiter_denial_skips_the_call(mock_get):
     source = ArxivSource()
     source._limiter.acquire = MagicMock(return_value=False)

@@ -3,7 +3,7 @@ import threading
 import time
 from unittest.mock import MagicMock
 
-from prisma.server.supervisor import Supervisor
+from prismarium.server.supervisor import Supervisor
 
 
 class _FakeEvent:

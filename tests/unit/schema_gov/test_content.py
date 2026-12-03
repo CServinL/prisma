@@ -1,5 +1,5 @@
-"""Unit tests for RichContent -- standalone, no prisma-domain models."""
-from prisma.schema_gov import ContentFormat, RichContent
+"""Unit tests for RichContent -- standalone, no prismarium-domain models."""
+from prismarium.schema_gov import ContentFormat, RichContent
 
 
 def test_defaults_to_markdown_format():

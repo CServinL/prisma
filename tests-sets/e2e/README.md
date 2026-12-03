@@ -9,9 +9,9 @@ All tests in this directory are automatically skipped when dependencies are abse
 |---|---|
 | Internet access (arxiv reachable) | All stream tests, review flow |
 | Ollama at `localhost:11434` | Review flow, source evaluation |
-| `ZOTERO_API_KEY` + `ZOTERO_LIBRARY_ID` (or configured in `~/.config/prisma/config.toml`) | Zotero collection creation checks |
+| `ZOTERO_API_KEY` + `ZOTERO_LIBRARY_ID` (or configured in `~/.config/prismarium/config.toml`) | Zotero collection creation checks |
 
-Prisma only talks to Zotero via its Web API — there is no local Zotero
+Prismarium only talks to Zotero via its Web API — there is no local Zotero
 Desktop dependency (see ADR-008's follow-up).
 
 ## Test files

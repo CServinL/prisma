@@ -6,7 +6,7 @@ Everything else is the production stack unchanged.
 
 Prerequisites:
   - internet (arxiv reachable)
-  - api_key + library_id in ~/.config/prisma/config.toml (sources.zotero)
+  - api_key + library_id in ~/.config/prismarium/config.toml (sources.zotero)
 
 Cleanup: Zotero collection created during the run is deleted at teardown.
 
@@ -17,7 +17,7 @@ import pytest
 from unittest.mock import patch
 from fastapi.testclient import TestClient
 
-from prisma.services.vault import VaultService
+from prismarium.services.vault import VaultService
 
 
 # ── Availability checks ───────────────────────────────────────────────────────
@@ -35,7 +35,7 @@ def _zotero_web_api_configured() -> bool:
     try:
         import tomllib
         from pathlib import Path
-        with open(Path.home() / ".config" / "prisma" / "config.toml", "rb") as f:
+        with open(Path.home() / ".config" / "prismarium" / "config.toml", "rb") as f:
             cfg = tomllib.load(f) or {}
         return bool(cfg.get("sources", {}).get("zotero", {}).get("api_key"))
     except Exception:
@@ -64,7 +64,7 @@ def vault(tmp_path_factory):
 
 @pytest.fixture(scope="module")
 def zotero():
-    import prisma.server.app as app_mod
+    import prismarium.server.app as app_mod
     z = app_mod._zotero
     if not z.is_available():
         pytest.skip("Zotero not available — check config.toml api_key/library_id")
@@ -73,7 +73,7 @@ def zotero():
 
 @pytest.fixture(scope="module")
 def client(vault):
-    import prisma.server.app as app_mod
+    import prismarium.server.app as app_mod
     with patch.object(app_mod, "_vault", vault):
         with TestClient(app_mod.app, raise_server_exceptions=True) as tc:
             yield tc

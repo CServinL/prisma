@@ -1,4 +1,4 @@
-"""prisma — system architecture (multi-view collection).
+"""prismarium — system architecture (multi-view collection).
 
 Run: .venv/bin/python docs/dev/diagrams/01_system_overview.py
 
@@ -13,7 +13,7 @@ from sysatlas import SystemMap
 OUT = Path(__file__).with_suffix(".html")
 
 # ── View 1: Overview (all layers) ─────────────────────────────────────────────
-ov = SystemMap(title="prisma — system overview")
+ov = SystemMap(title="prismarium — system overview")
 
 ov.group("Desktop",    color="#6366f1", label="Desktop clients")
 ov.group("Web",        color="#8b5cf6", label="Web / PWA clients")
@@ -32,10 +32,10 @@ ov.add_component("svc_worker",   label="Service Worker",   layer="clients",   gr
 
 ov.add_component("supervisor",   label="Supervisor",        layer="supervisor", group="Supervisor", tech="stdlib only — spawns/monitors workers")
 
-ov.add_component("fastapi",      label="API app",           layer="api",       group="API",       tech="prisma.server.app")
+ov.add_component("fastapi",      label="API app",           layer="api",       group="API",       tech="prismarium.server.app")
 ov.add_component("ws_endpoint",  label="WebSocket /ws",     layer="api",       group="API",       tech="push: vault_change / stream_progress")
 
-ov.add_component("web_app",      label="Web app",           layer="webproc",   group="WebProc",   tech="prisma.server.web_app")
+ov.add_component("web_app",      label="Web app",           layer="webproc",   group="WebProc",   tech="prismarium.server.web_app")
 ov.add_component("ui_static",    label="Static /app",       layer="webproc",   group="WebProc",   tech="ui/build/ → StaticFiles")
 ov.add_component("ui_watcher",   label="UI watcher",        layer="webproc",   group="WebProc",   tech="mtime poll → npm build (dev only)")
 
@@ -47,7 +47,7 @@ ov.add_component("kg_svc", label="KnowledgeGraphService", layer="services",  gro
 ov.add_component("chroma_svc",   label="ChromaService",     layer="services",  group="Services",  tech="Watchdog + HttpClient")
 ov.add_component("stream_mgr",   label="StreamManager",     layer="services",  group="Services",  tech="Scheduler + agents")
 
-ov.add_component("vault_fs",     label="Vault (Markdown)",  layer="storage",   group="Local",     tech="~/prisma-vault/")
+ov.add_component("vault_fs",     label="Vault (Markdown)",  layer="storage",   group="Local",     tech="~/prismarium-vault/")
 ov.add_component("chromadb",     label="ChromaDB data",     layer="storage",   group="Local",     tech="vault/chromadb/")
 ov.add_component("kg_out", label="Knowledge graph (Kùzu)", layer="storage",   group="Local",     tech="vault/kg-out/")
 ov.add_component("ui_build",     label="ui/build/",         layer="storage",   group="Local",     tech="SvelteKit static")
@@ -89,7 +89,7 @@ ov.connect("stream_mgr",   "search_apis",  label="search")
 ov.connect("stream_mgr",   "zotero_svc",   label="save")
 
 # ── View 2: Service layer ──────────────────────────────────────────────────────
-sl = SystemMap(title="prisma — service layer detail")
+sl = SystemMap(title="prismarium — service layer detail")
 
 sl.group("API",          color="#0ea5e9", label="API boundary")
 sl.group("Research",     color="#6366f1", label="Research pipeline")
@@ -108,7 +108,7 @@ sl.add_component("zotero_agent", label="ZoteroAgent",      layer="research",  gr
 sl.add_component("kg_svc", label="KnowledgeGraphService", layer="knowledge", group="Knowledge",  tech="watchdog → per-section Ollama extraction")
 sl.add_component("chroma_svc",   label="ChromaService",    layer="knowledge", group="Knowledge",  tech="watchdog → nomic-embed-text")
 
-sl.add_component("vault_fs",     label="Vault files",      layer="persist",   group="Persistence",tech="~/prisma-vault/ (Markdown)")
+sl.add_component("vault_fs",     label="Vault files",      layer="persist",   group="Persistence",tech="~/prismarium-vault/ (Markdown)")
 sl.add_component("chromadb",     label="ChromaDB",         layer="persist",   group="Persistence",tech="vault/chromadb/")
 sl.add_component("kg_out", label="Knowledge graph (Kùzu)", layer="persist",   group="Persistence",tech="vault/kg-out/")
 
@@ -133,7 +133,7 @@ sl.connect("zotero_client","pending_q",    label="offline")
 sl.connect("zotero_client","zotero_web",   label="r/w")
 
 # ── View 3: Indexing pipeline ──────────────────────────────────────────────────
-ix = SystemMap(title="prisma — knowledge indexing pipeline")
+ix = SystemMap(title="prismarium — knowledge indexing pipeline")
 
 ix.group("Trigger",    color="#6366f1", label="Change triggers")
 ix.group("KG",   color="#10b981", label="Knowledge graph pipeline")
@@ -141,7 +141,7 @@ ix.group("Chroma",     color="#0ea5e9", label="ChromaDB pipeline")
 ix.group("LLM",        color="#ef4444", label="LLM (Ollama on Windows)")
 ix.group("Index",      color="#f59e0b", label="Index storage")
 
-ix.add_component("vault_watchdog", label="Vault watchdog",      layer="trigger",   group="Trigger",  tech="inotify on ~/prisma-vault/")
+ix.add_component("vault_watchdog", label="Vault watchdog",      layer="trigger",   group="Trigger",  tech="inotify on ~/prismarium-vault/")
 ix.add_component("startup_scan",   label="Startup scan",        layer="trigger",   group="Trigger",  tech="20s delay → full scan")
 
 ix.add_component("kg_svc",   label="KnowledgeGraphService",  layer="kg",  group="KG", tech="queue changed files")
@@ -152,7 +152,7 @@ ix.add_component("chroma_svc",     label="ChromaService",       layer="chroma", 
 ix.add_component("chunk_split",    label="Chunker",             layer="chroma",    group="Chroma",   tech="fixed-size / overlap")
 ix.add_component("chroma_store",   label="ChromaDB",            layer="chroma",    group="Chroma",   tech="vault/chromadb/ (HNSW)")
 
-ix.add_component("ollama_graph",   label="Ollama (graph)",      layer="llm",       group="LLM",      tech="prisma-kg:7b")
+ix.add_component("ollama_graph",   label="Ollama (graph)",      layer="llm",       group="LLM",      tech="prismarium-kg:7b")
 ix.add_component("ollama_embed",   label="Ollama (embed)",      layer="llm",       group="LLM",      tech="nomic-embed-text")
 
 ix.connect("vault_watchdog", "kg_svc",   label="changed")
@@ -170,6 +170,6 @@ ix.connect("ollama_embed",   "chroma_store",   label="vectors", style="dashed")
 SystemMap.save_collection(
     {"Overview": ov, "Service layer": sl, "Indexing pipeline": ix},
     str(OUT),
-    title="prisma — architecture",
+    title="prismarium — architecture",
 )
 print(f"[sysatlas] wrote {OUT}")

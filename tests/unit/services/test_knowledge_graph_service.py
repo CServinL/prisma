@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import pytest
 
-from prisma.services.knowledge_graph_service import (
+from prismarium.services.knowledge_graph_service import (
     Edge,
     Extraction,
     KnowledgeGraphService,
@@ -21,7 +21,7 @@ from prisma.services.knowledge_graph_service import (
     _strip_feature_catalog_paragraphs,
     _strip_reference_list_paragraphs,
 )
-from prisma.storage.models.kg_models import (
+from prismarium.storage.models.kg_models import (
     AuthorSummary,
     GraphRelevance,
     OrphanEntity,
@@ -36,7 +36,7 @@ from prisma.storage.models.kg_models import (
 
 @pytest.fixture
 def vault(tmp_path):
-    from prisma.services.vault import VaultService
+    from prismarium.services.vault import VaultService
     v = VaultService(vault_root=tmp_path / "vault")
     v.ensure_dirs()
     return v
@@ -234,7 +234,7 @@ def test_extract_file_sanitizes_escape_sequences_before_calling_model(kg, vault)
     result = _extraction(nodes=[{"id": "ok", "label": "OK"}])
 
     with _patch_create(kg, return_value=result) as mock_create, \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
         kg._extract_file(f, "note")
 
     sent_prompt = mock_create.call_args.kwargs["messages"][1]["content"]
@@ -283,7 +283,7 @@ def test_extract_file_strips_dense_data_table_before_chunking(kg, vault):
     result = _extraction(nodes=[{"id": "ok", "label": "OK"}])
 
     with _patch_create(kg, return_value=result) as mock_create, \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
         kg._extract_file(f, "note")
 
     sent_prompt = mock_create.call_args.kwargs["messages"][1]["content"]
@@ -332,7 +332,7 @@ def test_extract_file_strips_reference_list_before_chunking(kg, vault):
     result = _extraction(nodes=[{"id": "ok", "label": "OK"}])
 
     with _patch_create(kg, return_value=result) as mock_create, \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
         kg._extract_file(f, "note")
 
     sent_prompt = mock_create.call_args.kwargs["messages"][1]["content"]
@@ -391,7 +391,7 @@ def test_extract_file_strips_feature_catalog_before_chunking(kg, vault):
     result = _extraction(nodes=[{"id": "ok", "label": "OK"}])
 
     with _patch_create(kg, return_value=result) as mock_create, \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
         kg._extract_file(f, "note")
 
     sent_prompt = mock_create.call_args.kwargs["messages"][1]["content"]
@@ -407,7 +407,7 @@ def test_extract_file_upserts_nodes(kg, vault):
     result = _extraction(nodes=[{"id": "test_neural_networks", "label": "Neural Networks"}])
 
     with _patch_create(kg, return_value=result), \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
         changed = kg._extract_file(f, "note")
 
     assert changed is True
@@ -427,7 +427,7 @@ def test_extract_file_upserts_edges(kg, vault):
     )
 
     with _patch_create(kg, return_value=result), \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
         kg._extract_file(f, "source")
 
     query = kg._conn.execute("MATCH (a:Entity)-[r:RelatesTo]->(b:Entity) RETURN a.id, r.relation, b.id")
@@ -442,8 +442,8 @@ def test_extract_file_skips_call_when_lease_denied(kg, vault):
     f.write_text("---\ntype: note\n---\nSome content.", encoding="utf-8")
 
     with _patch_create(kg) as mock_create, \
-         patch("prisma.services.resource_lock.acquire", return_value=(False, None, None)), \
-         patch("prisma.services.resource_lock.backoff.retry_with_backoff",
+         patch("prismarium.services.resource_lock.acquire", return_value=(False, None, None)), \
+         patch("prismarium.services.resource_lock.backoff.retry_with_backoff",
                side_effect=lambda attempt, is_success, **kw: attempt()):
         kg._extract_file(f, "note")
 
@@ -459,8 +459,8 @@ def test_extract_file_does_not_advance_manifest_when_lease_denied(kg, vault):
     f.write_text("---\ntype: note\n---\nSome content.", encoding="utf-8")
 
     with _patch_create(kg), \
-         patch("prisma.services.resource_lock.acquire", return_value=(False, None, None)), \
-         patch("prisma.services.resource_lock.backoff.retry_with_backoff",
+         patch("prismarium.services.resource_lock.acquire", return_value=(False, None, None)), \
+         patch("prismarium.services.resource_lock.backoff.retry_with_backoff",
                side_effect=lambda attempt, is_success, **kw: attempt()):
         changed = kg._extract_file(f, "note")
 
@@ -474,8 +474,8 @@ def test_extract_file_retries_after_connection_error_on_next_call(kg, vault):
     f.write_text("---\ntype: note\n---\nSome content.", encoding="utf-8")
 
     with _patch_create(kg, side_effect=ConnectionError("down")), \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
-         patch("prisma.services.resource_lock.release"):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
+         patch("prismarium.services.resource_lock.release"):
         kg._extract_file(f, "note")
 
     with kg._lock:
@@ -483,8 +483,8 @@ def test_extract_file_retries_after_connection_error_on_next_call(kg, vault):
 
     good = _extraction(nodes=[{"id": "ok", "label": "OK"}])
     with _patch_create(kg, return_value=good), \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
-         patch("prisma.services.resource_lock.release"):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
+         patch("prismarium.services.resource_lock.release"):
         changed = kg._extract_file(f, "note")
 
     assert changed is True
@@ -500,8 +500,8 @@ def test_extract_file_advances_manifest_when_section_legitimately_finds_nothing(
     empty = _extraction(nodes=[], edges=[])
 
     with _patch_create(kg, return_value=empty), \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
-         patch("prisma.services.resource_lock.release"):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
+         patch("prismarium.services.resource_lock.release"):
         changed = kg._extract_file(f, "note")
 
     assert changed is False  # nothing to upsert
@@ -532,8 +532,8 @@ def test_extract_file_stops_remaining_sections_after_one_chunk_fails(kg, vault):
         return good
 
     with _patch_create(kg, side_effect=_side_effect), \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
-         patch("prisma.services.resource_lock.release"):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
+         patch("prismarium.services.resource_lock.release"):
         changed = kg._extract_file(f, "note")
 
     assert changed is False
@@ -555,8 +555,8 @@ def test_extract_file_survives_extraction_call_raising(kg, vault):
     f.write_text("---\ntype: note\n---\nSome content.", encoding="utf-8")
 
     with _patch_create(kg, side_effect=ValueError("validation failed")), \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
-         patch("prisma.services.resource_lock.release"):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
+         patch("prismarium.services.resource_lock.release"):
         changed = kg._extract_file(f, "note")
 
     assert changed is False
@@ -572,7 +572,7 @@ def test_extract_file_skips_unchanged_content(kg, vault):
     result = _extraction(nodes=[{"id": "a", "label": "A"}])
 
     with _patch_create(kg, return_value=result) as mock_create, \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
         first = kg._extract_file(f, "note")
         calls_after_first = mock_create.call_count
         second = kg._extract_file(f, "note")
@@ -588,7 +588,7 @@ def test_extract_file_reextracts_on_content_change(kg, vault):
     result = _extraction(nodes=[{"id": "a", "label": "A"}])
 
     with _patch_create(kg, return_value=result) as mock_create, \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
         kg._extract_file(f, "note")
         calls_after_first = mock_create.call_count
         f.write_text("---\ntype: note\n---\nCompletely different text now.", encoding="utf-8")
@@ -606,7 +606,7 @@ def test_delete_file_removes_nodes(kg, vault):
     result = _extraction(nodes=[{"id": "gone_node", "label": "Gone"}])
 
     with _patch_create(kg, return_value=result), \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
         kg._extract_file(f, "note")
 
     assert kg._delete_file(f) is True
@@ -624,7 +624,7 @@ def test_rename_file_relabels_without_reextracting(kg, vault):
     result = _extraction(nodes=[{"id": "moved_node", "label": "Moved"}])
 
     with _patch_create(kg, return_value=result) as mock_create, \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
         kg._extract_file(old, "note")
         calls_before_move = mock_create.call_count
 
@@ -668,7 +668,7 @@ def test_drain_once_refreshes_surprising_connections_cache_after_a_rename(kg, va
         edges=[{"source": "b_bridge", "target": "c", "relation": "extends"}],
     )
     with _patch_create(kg, side_effect=[a_result, b_result]), \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
         kg._extract_file(a, "note")
         kg._extract_file(b, "note")
     kg._refresh_top_entities()
@@ -778,8 +778,8 @@ def test_search_ranks_by_term_match(kg, vault):
     result_b = _extraction(nodes=[{"id": "b_recipes", "label": "Recipes"}])
 
     with _patch_create(kg, side_effect=[result_a, result_b]), \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
-         patch("prisma.services.resource_lock.release"):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
+         patch("prismarium.services.resource_lock.release"):
         kg._extract_file(f1, "note")
         kg._extract_file(f2, "note")
 
@@ -794,7 +794,7 @@ def test_search_excludes_chat_trust_tier(kg, vault):
     result = _extraction(nodes=[{"id": "chat_neural_networks", "label": "Neural Networks"}])
 
     with _patch_create(kg, return_value=result), \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
         kg._extract_file(f, "chat")
 
     # search_vault-equivalent must never surface chat content — see TODO.md
@@ -808,7 +808,7 @@ def test_search_returns_empty_for_no_matching_terms(kg, vault):
     result = _extraction(nodes=[{"id": "a_thing", "label": "Thing"}])
 
     with _patch_create(kg, return_value=result), \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
         kg._extract_file(f, "note")
 
     assert kg.search("completely unrelated query xyz") == []
@@ -855,7 +855,7 @@ def test_compute_top_entities_ranks_by_undirected_degree(kg, vault):
     )
 
     with _patch_create(kg, return_value=result), \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
         kg._extract_file(f, "note")
 
     kg._refresh_top_entities()
@@ -879,7 +879,7 @@ def test_compute_top_entities_excludes_chat_trust_tier_on_either_endpoint(kg, va
     )
 
     with _patch_create(kg, side_effect=[note_result, chat_result]), \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
         kg._extract_file(note_file, "note")
         kg._extract_file(chat_file, "chat")
 
@@ -907,7 +907,7 @@ def test_full_index_refreshes_top_entities_cache(kg, vault):
     )
 
     with _patch_create(kg, return_value=result), \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
         kg._full_index()
 
     assert kg.top_entities() != []
@@ -916,7 +916,7 @@ def test_full_index_refreshes_top_entities_cache(kg, vault):
 def test_drop_index_clears_top_entities_cache(kg, vault):
     kg._top_entities_cache = [TopEntity(id="x", label="X", degree=5)]
 
-    with patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
+    with patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
          patch.object(kg, "_full_index"):  # avoid the real background re-index racing this assertion
         kg.drop_index()
 
@@ -959,7 +959,7 @@ def test_refresh_surprising_connections_populates_cache_from_two_documents(kg, v
     )
 
     with _patch_create(kg, side_effect=[a_result, b_result]), \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
         kg._extract_file(a_file, "note")
         kg._extract_file(b_file, "note")
 
@@ -1073,7 +1073,7 @@ def test_drop_index_clears_surprising_connections_cache(kg):
         SurprisingConnection(entity_a="a", entity_b="c", bridge="b", relation_a="cites", relation_b="extends", score=0.8),
     ]
 
-    with patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
+    with patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
          patch.object(kg, "_full_index"):  # avoid the real background re-index racing this assertion
         kg.drop_index()
 
@@ -1130,7 +1130,7 @@ def test_drop_index_clears_suggest_questions_cache(kg):
     ]
     _set_entity_labels(kg, ["A", "B"])
 
-    with patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
+    with patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
          patch.object(kg, "_full_index"):  # avoid the real background re-index racing this assertion
         kg.drop_index()
 
@@ -1256,7 +1256,7 @@ def test_graph_relevance_does_not_recompile_patterns_per_call(kg):
     # (caught in review: an earlier version did exactly that).
     _set_entity_labels(kg, ["X"])
     with patch(
-        "prisma.services.knowledge_graph_service._compile_label_patterns",
+        "prismarium.services.knowledge_graph_service._compile_label_patterns",
     ) as mock_compile:
         kg.graph_relevance(["has X"])
         kg.graph_relevance(["has X again"])
@@ -1280,7 +1280,7 @@ def test_drop_index_clears_the_new_derived_caches(kg):
     kg._refresh_derived_caches()
     assert kg.god_nodes() and kg.authors() and kg.vault_health().orphans
 
-    with patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
+    with patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
          patch.object(kg, "_full_index"):
         kg.drop_index()
 
@@ -1306,7 +1306,7 @@ def test_full_index_clears_activity_when_done(kg, vault):
     result = _extraction(nodes=[{"id": "a_thing", "label": "Thing"}])
 
     with _patch_create(kg, return_value=result), \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
         kg._full_index()
 
     assert kg.status().current_activity is None
@@ -1318,7 +1318,7 @@ def test_extract_file_sets_activity_during_extraction(kg, vault):
     result = _extraction(nodes=[{"id": "a_thing", "label": "Thing"}])
 
     with _patch_create(kg, return_value=result), \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
          patch.object(kg, "_set_activity", wraps=kg._set_activity) as mock_set_activity:
         kg._extract_file(f, "note")
 
@@ -1392,7 +1392,7 @@ def test_process_pending_refreshes_caches_on_deletion_only_batch(kg, vault):
         edges=[{"source": "gone_a", "target": "gone_b", "relation": "cites"}],
     )
     with _patch_create(kg, return_value=result), \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
         kg._extract_file(f, "note")
     kg._refresh_top_entities()
     assert kg.top_entities()  # sanity: the cache holds the soon-to-be-deleted entity
@@ -1409,7 +1409,7 @@ def test_full_index_sets_idle_and_last_indexed(kg, vault):
     result = _extraction(nodes=[{"id": "a_thing", "label": "Thing"}])
 
     with _patch_create(kg, return_value=result), \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
         kg._full_index()
 
     status = kg.status()
@@ -1428,7 +1428,7 @@ def test_full_index_resets_sync_progress_when_done(kg, vault):
     result = _extraction(nodes=[{"id": "a_thing", "label": "Thing"}])
 
     with _patch_create(kg, return_value=result), \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
         kg._full_index()
 
     status = kg.status()
@@ -1456,7 +1456,7 @@ def test_drop_index_clears_graph_and_resets_progress_state(kg, vault):
     result = _extraction(nodes=[{"id": "a_thing", "label": "Thing"}])
 
     with _patch_create(kg, return_value=result), \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
         kg._extract_file(f, "note")
 
     query = kg._conn.execute("MATCH (e:Entity {id: 'a_thing'}) RETURN e.id")
@@ -1544,8 +1544,8 @@ def test_extract_file_tracks_current_file_chunk_progress(kg, vault):
     result = _extraction(nodes=[{"id": "ok", "label": "OK"}])
 
     with _patch_create(kg, return_value=result), \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
-         patch("prisma.services.resource_lock.release"):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
+         patch("prismarium.services.resource_lock.release"):
         kg._extract_file(f, "note")
 
     status = kg.status()
@@ -1562,8 +1562,8 @@ def test_call_ollama_extract_records_chunk_duration(kg, vault):
     result = _extraction(nodes=[{"id": "ok", "label": "OK"}])
 
     with _patch_create(kg, return_value=result), \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
-         patch("prisma.services.resource_lock.release"):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
+         patch("prismarium.services.resource_lock.release"):
         kg._extract_file(f, "note")
 
     status = kg.status()
@@ -1585,8 +1585,8 @@ def test_call_ollama_extract_records_chunk_size(kg, vault):
     result = _extraction(nodes=[{"id": "ok", "label": "OK"}])
 
     with _patch_create(kg, return_value=result), \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
-         patch("prisma.services.resource_lock.release"):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
+         patch("prismarium.services.resource_lock.release"):
         kg._extract_file(f, "note")
 
     status = kg.status()
@@ -1614,8 +1614,8 @@ def test_call_ollama_extract_tracks_instructor_retry_count(kg, vault):
         return good
 
     with _patch_create(kg, side_effect=_side_effect), \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
-         patch("prisma.services.resource_lock.release"):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
+         patch("prismarium.services.resource_lock.release"):
         kg._extract_file(f, "note")
 
     status = kg.status()
@@ -1627,8 +1627,8 @@ def test_dropped_chunk_recorded_in_memory_and_on_disk(kg, vault):
     f.write_text("---\ntype: note\n---\nSome content that will fail extraction.", encoding="utf-8")
 
     with _patch_create(kg, side_effect=ValueError("validation retries exhausted")), \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
-         patch("prisma.services.resource_lock.release"):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
+         patch("prismarium.services.resource_lock.release"):
         kg._extract_file(f, "note")
 
     status = kg.status()
@@ -1665,8 +1665,8 @@ def test_dropped_chunk_summarizes_multiline_error_but_keeps_full_detail_on_disk(
     )
 
     with _patch_create(kg, side_effect=ValueError(multiline_error)), \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
-         patch("prisma.services.resource_lock.release"):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
+         patch("prismarium.services.resource_lock.release"):
         kg._extract_file(f, "note")
 
     status = kg.status()
@@ -1701,8 +1701,8 @@ def test_list_dead_letters_returns_header_fields_without_clearing(kg, vault):
     f.write_text("---\ntype: note\n---\nSome content that will fail extraction.", encoding="utf-8")
 
     with _patch_create(kg, side_effect=ValueError("validation retries exhausted")), \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
-         patch("prisma.services.resource_lock.release"):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
+         patch("prismarium.services.resource_lock.release"):
         kg._extract_file(f, "note")
 
     dead_letter = Path(kg.status().dropped_chunks_recent[0].dead_letter_path)
@@ -1727,8 +1727,8 @@ def test_clear_dead_letters_removes_files_and_resets_counters(kg, vault):
     f.write_text("---\ntype: note\n---\nSome content that will fail extraction.", encoding="utf-8")
 
     with _patch_create(kg, side_effect=ValueError("validation retries exhausted")), \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
-         patch("prisma.services.resource_lock.release"):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")), \
+         patch("prismarium.services.resource_lock.release"):
         kg._extract_file(f, "note")
 
     dead_letter = Path(kg.status().dropped_chunks_recent[0].dead_letter_path)
@@ -1759,7 +1759,7 @@ def test_taint_file_clears_tracking_and_enqueues_existing_file(kg, vault):
     result = _extraction(nodes=[{"id": "test_neural_networks", "label": "Neural Networks"}])
 
     with _patch_create(kg, return_value=result), \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
         kg._extract_file(f, "note")
 
     assert kg._indexed_hash("notes/test.md") is not None  # extraction tracked it
@@ -1782,7 +1782,7 @@ def test_entities_for_file_returns_nodes_and_edges(kg, vault):
     )
 
     with _patch_create(kg, return_value=result), \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
         kg._extract_file(f, "source")
 
     data = kg.entities_for_file("notes/test.md")
@@ -1809,7 +1809,7 @@ def test_query_returns_text_summary_of_matching_entities(kg, vault):
     result = _extraction(nodes=[{"id": "quantum_computing", "label": "Quantum Computing"}])
 
     with _patch_create(kg, return_value=result), \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
         kg._extract_file(f, "note")
 
     results = kg.query("quantum")
@@ -1831,7 +1831,7 @@ def test_query_sources_are_slugs_not_raw_paths(kg, vault):
     result = _extraction(nodes=[{"id": "quantum_computing", "label": "Quantum Computing"}])
 
     with _patch_create(kg, return_value=result), \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
         kg._extract_file(f, "note")
 
     results = kg.query("quantum")
@@ -1848,7 +1848,7 @@ def test_query_sources_dedup_multiple_entities_from_same_file(kg, vault):
     ])
 
     with _patch_create(kg, return_value=result), \
-         patch("prisma.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
+         patch("prismarium.services.resource_lock.acquire", return_value=(True, "local-ollama", "req-1")):
         kg._extract_file(f, "note")
 
     results = kg.query("quantum")

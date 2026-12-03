@@ -1,6 +1,6 @@
-"""Unit tests for prisma.server.sync_routes — built in isolation (a bare
+"""Unit tests for prismarium.server.sync_routes — built in isolation (a bare
 FastAPI app wrapping just build_sync_router + a tmp_path VaultService), not
-the full prisma.server.app singleton, so these don't depend on auth/CORS/the
+the full prismarium.server.app singleton, so these don't depend on auth/CORS/the
 real vault_root and stay independently testable per the vault-sync plan.
 """
 import math
@@ -10,8 +10,8 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from prisma.server.sync_routes import build_sync_router
-from prisma.services.vault import VaultService
+from prismarium.server.sync_routes import build_sync_router
+from prismarium.services.vault import VaultService
 
 
 class _Recorder:

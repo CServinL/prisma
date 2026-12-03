@@ -2,9 +2,9 @@
 default context assembly and the in-memory session graph builder."""
 from pathlib import Path
 
-from prisma.agents.session_orchestrator import SessionOrchestrator
-from prisma.schema_gov import RichContent
-from prisma.storage.models.vault_models import (
+from prismarium.agents.session_orchestrator import SessionOrchestrator
+from prismarium.schema_gov import RichContent
+from prismarium.storage.models.vault_models import (
     Chat, ChatRole, CitedClaimNode, InferenceNode, Note, ThinkingNode, ToolCallNode, TurnNode,
 )
 

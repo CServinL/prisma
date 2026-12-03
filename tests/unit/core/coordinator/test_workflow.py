@@ -4,19 +4,19 @@ Test coordinator main workflow scenarios.
 
 from unittest.mock import Mock, patch, mock_open
 from .conftest import CoordinatorTestBase
-from prisma.coordinator import PrismaCoordinator
-from prisma.storage.models.agent_models import SearchResult
-from prisma.storage.models.api_response_models import LLMRelevanceResult
+from prismarium.coordinator import PrismariumCoordinator
+from prismarium.storage.models.agent_models import SearchResult
+from prismarium.storage.models.api_response_models import LLMRelevanceResult
 
 
 class TestCoordinatorWorkflow(CoordinatorTestBase):
-    """Test PrismaCoordinator main workflow."""
+    """Test PrismariumCoordinator main workflow."""
     
     def test_run_review_no_papers_found(self):
         """Test run_review when no papers are found."""
         # Mock search agent to return empty results
         with patch.object(self.coordinator.search_agent, 'search') as mock_search, \
-             patch('prisma.coordinator.Path') as mock_path:
+             patch('prismarium.coordinator.Path') as mock_path:
             
             empty_result = SearchResult(
                 papers=[],
@@ -46,7 +46,7 @@ class TestCoordinatorWorkflow(CoordinatorTestBase):
             self.assertEqual(result.authors_found, 0)
             self.assertIn("No papers found", result.errors[0])
     
-    @patch('prisma.coordinator.Path')
+    @patch('prismarium.coordinator.Path')
     def test_run_review_successful_workflow(self, mock_path):
         """Test successful run_review workflow."""
         # Mock file operations - return string instead of Mock
@@ -159,7 +159,7 @@ class TestCoordinatorWorkflow(CoordinatorTestBase):
              patch.object(self.coordinator.analysis_agent, 'assess_relevance') as mock_relevance, \
              patch.object(self.coordinator.analysis_agent, 'analyze') as mock_analyze, \
              patch.object(self.coordinator.report_agent, 'generate') as mock_report, \
-             patch('prisma.coordinator.Path') as mock_path, \
+             patch('prismarium.coordinator.Path') as mock_path, \
              patch('builtins.open', mock_open()) as mock_file:
             
             # Setup mocks

@@ -1,16 +1,16 @@
 """Unit tests for sync_orchestrator.diff_manifest -- pure logic, no I/O.
-Mirrors prisma-desktop's manifest::reconcile test suite (same
+Mirrors prismarium-desktop's manifest::reconcile test suite (same
 tracked/untracked lifecycle table, server's point of view instead of the
 client's).
 """
 import pytest
 
-from prisma.services.sync_orchestrator import SyncDecision, diff_manifest
+from prismarium.services.sync_orchestrator import SyncDecision, diff_manifest
 
 _PATH = "notes/a.md"
 
 # Each row is one branch of diff_manifest's tracked/untracked lifecycle
-# table for a single path -- same table prisma-desktop's manifest.rs tests
+# table for a single path -- same table prismarium-desktop's manifest.rs tests
 # cover from the client's point of view. expected=None means the path
 # produces no decision at all (not present in the returned dict).
 _CASES = [

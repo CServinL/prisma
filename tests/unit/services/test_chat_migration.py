@@ -5,10 +5,10 @@ to construct pre-migration fixtures the way this migration script expects
 to find them in a real, not-yet-migrated vault."""
 import pytest
 
-from prisma.schema_gov import ContentFormat
-from prisma.services.chat_migration import migrate_chats_to_sess
-from prisma.services.vault import VaultService, load_chat_session
-from prisma.storage.models.vault_models import NodeType
+from prismarium.schema_gov import ContentFormat
+from prismarium.services.chat_migration import migrate_chats_to_sess
+from prismarium.services.vault import VaultService, load_chat_session
+from prismarium.storage.models.vault_models import NodeType
 
 
 @pytest.fixture
@@ -23,7 +23,7 @@ def _seed_chat(vault):
     body = (
         "---\ntype: chat\ntitle: Test Chat\nmodel: qwen2.5-3b\n---\n\n"
         "### You\n\nhi\n\n"
-        '### Prisma\n\n<!-- prisma:meta {"schema_version": 1, "model": "qwen2.5-3b", '
+        '### Prismarium\n\n<!-- prismarium:meta {"schema_version": 1, "model": "qwen2.5-3b", '
         '"footnotes": [{"index": 1, "relation": "citation", "sources": ["src-a"], '
         '"claim_text": null, "faithfulness_checked": null}]} -->\n'
         "hello[^1]\n\n"

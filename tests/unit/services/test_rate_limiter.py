@@ -5,7 +5,7 @@ import time
 
 import pytest
 
-from prisma.services.rate_limiter import RateLimiter
+from prismarium.services.rate_limiter import RateLimiter
 
 
 def test_rejects_non_positive_rate():

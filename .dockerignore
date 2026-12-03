@@ -5,7 +5,7 @@
 .pytest_cache
 __pycache__
 *.pyc
-prisma.egg-info
+prismarium.egg-info
 tests
 tests-sets
 docs

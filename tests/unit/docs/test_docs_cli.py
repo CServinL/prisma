@@ -1,16 +1,16 @@
-"""Every `prisma ...` command and option the docs mention exists in the CLI."""
+"""Every `prismarium ...` command and option the docs mention exists in the CLI."""
 import re
 
 import click
 import pytest
 
-from prisma.cli.prisma_cli import cli
+from prismarium.cli.prismarium_cli import cli
 
 from .helpers import REPO, doc_files, fenced_blocks
 
 GLOBAL_OPTIONS = {"--help", "--version"}
 SPAN = re.compile(r"`([^`\n]+)`")
-INVOCATION = re.compile(r"(?<![\w./-])(?<!exec )(?<!--name )prisma\s+(?!prisma\b)([a-z][a-z-]*)(?:\s+([a-z][a-z-]*))?")
+INVOCATION = re.compile(r"(?<![\w./-])(?<!exec )(?<!--name )prismarium\s+(?!prismarium\b)([a-z][a-z-]*)(?:\s+([a-z][a-z-]*))?")
 
 
 def _options(command: click.Command) -> set[str]:
@@ -32,16 +32,16 @@ def _check(span: str) -> list[str]:
         name, sub = match.groups()
         command = cli.commands.get(name)
         if command is None:
-            problems.append(f"`prisma {name}` is not a command")
+            problems.append(f"`prismarium {name}` is not a command")
             continue
         if isinstance(command, click.Group) and sub:
             command = command.commands.get(sub)
             if command is None:
-                problems.append(f"`prisma {name} {sub}` is not a command")
+                problems.append(f"`prismarium {name} {sub}` is not a command")
                 continue
         for option in re.findall(r"(?<![\w-])(--[a-z][a-z-]*)", span[match.end():]):
             if option not in _options(command):
-                problems.append(f"`prisma {name}` has no option {option}")
+                problems.append(f"`prismarium {name}` has no option {option}")
     return problems
 
 
@@ -60,10 +60,10 @@ def test_documented_commands_exist(path):
 
 
 def _sections(path):
-    """Yield (command words, option names) for each `## prisma <command>` section of the CLI reference."""
+    """Yield (command words, option names) for each `## prismarium <command>` section of the CLI reference."""
     heading, options = None, set()
     for line in path.read_text(encoding="utf-8").splitlines():
-        m = re.match(r"^#{2,3}\s+`prisma ([a-z][a-z -]*)`", line)
+        m = re.match(r"^#{2,3}\s+`prismarium ([a-z][a-z -]*)`", line)
         if m:
             if heading:
                 yield heading, options
@@ -83,7 +83,7 @@ def test_cli_reference_option_tables_match_the_commands():
             command = command.commands[words[1]]
         real = _options(command) - GLOBAL_OPTIONS
         if documented - real:
-            problems.append(f"prisma {' '.join(words)}: documents {sorted(documented - real)}")
+            problems.append(f"prismarium {' '.join(words)}: documents {sorted(documented - real)}")
         if real - documented and documented:
-            problems.append(f"prisma {' '.join(words)}: leaves out {sorted(real - documented)}")
+            problems.append(f"prismarium {' '.join(words)}: leaves out {sorted(real - documented)}")
     assert not problems, "\n".join(problems)

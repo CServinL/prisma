@@ -1,6 +1,6 @@
 # Sources
 
-Prisma searches several academic sources for a stream or a literature review. Each source is
+Prismarium searches several academic sources for a stream or a literature review. Each source is
 rated from one to five stars by how reliable and well structured its API is. With
 `search.prefer_high_quality = true` (the default), higher-rated sources are searched first.
 

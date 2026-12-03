@@ -6,18 +6,18 @@ bootstrapping auth). Everything else — literature review, research streams,
 Zotero library management — is API-only. See "Everything else is the API" below for
 the exact routes.
 
-All commands follow the pattern: `prisma [COMMAND] [SUBCOMMAND] [OPTIONS]`
+All commands follow the pattern: `prismarium [COMMAND] [SUBCOMMAND] [OPTIONS]`
 
 ---
 
-## `prisma serve`
+## `prismarium serve`
 
-Start Prisma: a supervisor process managing the API, Web, ChromaDB, and
+Start Prismarium: a supervisor process managing the API, Web, ChromaDB, and
 knowledge graph server processes independently (see ADR-012). A crash in
 any one of them no longer takes down the others.
 
 ```bash
-prisma serve [OPTIONS]
+prismarium serve [OPTIONS]
 ```
 
 | Option | Default | Description |
@@ -32,14 +32,14 @@ prisma serve [OPTIONS]
 
 ---
 
-## `prisma status`
+## `prismarium status`
 
 Check system status and readiness — the one diagnostic that has to run
 outside the API, since it checks whether the config file, dependencies, and
-network are even in a state where `prisma serve` would succeed.
+network are even in a state where `prismarium serve` would succeed.
 
 ```bash
-prisma status [--verbose]
+prismarium status [--verbose]
 ```
 
 Checks: internet connectivity, config loaded, pending write queue, Zotero
@@ -47,7 +47,7 @@ Web API credentials + reachability, dependencies, Ollama/LLM reachable.
 
 ---
 
-## `prisma reload-config`
+## `prismarium reload-config`
 
 Diffs the config currently loaded by the server against what's now on disk,
 and reloads only the subsystems whose section actually changed — vault,
@@ -56,34 +56,34 @@ Zotero, retrieval/Chroma, chat — plus the supervisor's `compute_pools`
 lost in-flight leases or connections for anything that didn't change.
 
 ```bash
-prisma reload-config [--port PORT]
+prismarium reload-config [--port PORT]
 ```
 
-Backed by `POST /reload` (see `prisma/services/config_reload.py` for which
+Backed by `POST /reload` (see `prismarium/services/config_reload.py` for which
 sections are tracked and why — most config is read fresh per request
 already and needs no reload at all). Prints which sections changed and
 which subsystems got reloaded.
 
 ---
 
-## `prisma auth`
+## `prismarium auth`
 
-### `prisma auth hash-password`
+### `prismarium auth hash-password`
 
 Prompts for a password (hidden, confirmed twice) and prints its bcrypt
-hash. Paste the output into `~/.config/prisma/config.toml` under
+hash. Paste the output into `~/.config/prismarium/config.toml` under
 `server.auth.password_hash`, and set `server.auth.mode = "password"` (ADR-011).
 This can't be an API call — the server has no password configured yet when
 you run it, and you wouldn't want to send a plaintext password over the
 network just to get its hash locally.
 
 ```bash
-prisma auth hash-password
+prismarium auth hash-password
 ```
 
 ---
 
-## `prisma schema export`
+## `prismarium schema export`
 
 Regenerates `schemas/*.schema.json` (committed JSON Schema for every
 persisted `VersionedModel` — `Chat`, `Note`, `Source`, etc.) from the
@@ -92,7 +92,7 @@ persisted model's shape changes; `tests/unit/storage/test_schema_export.py`
 fails the build otherwise (drift check against the committed files).
 
 ```bash
-prisma schema export
+prismarium schema export
 ```
 
 ---
@@ -102,22 +102,22 @@ prisma schema export
 Both dry-run by default (report only, write nothing) — pass `--apply` to
 actually write.
 
-### `prisma migrate-chats-to-sess`
+### `prismarium migrate-chats-to-sess`
 
-Converts `vault/chats/*.md` (markdown transcript + embedded `prisma:meta`
+Converts `vault/chats/*.md` (markdown transcript + embedded `prismarium:meta`
 JSON comment, the pre-ADR-019 format) to pure-JSON `.sess` files. In
 practice this rarely needs running by hand — `Chat`'s `VersionedModel`
 migration chain upgrades an old file lazily on load — but this command lets
 you upgrade an entire vault up front instead.
 
 ```bash
-prisma migrate-chats-to-sess [--vault PATH] [--apply] [--remove-md]
+prismarium migrate-chats-to-sess [--vault PATH] [--apply] [--remove-md]
 ```
 
 `--remove-md` (only with `--apply`) deletes the source `.md` once its
 `.sess` is written successfully; kept by default.
 
-### `prisma backfill-source-metadata`
+### `prismarium backfill-source-metadata`
 
 Re-fetches `journal`/`volume`/`issue`/`pages`/`publisher`/`item_type` from
 Zotero for Sources imported before those fields existed on `Source`
@@ -125,7 +125,7 @@ Zotero for Sources imported before those fields existed on `Source`
 `zotero_key`.
 
 ```bash
-prisma backfill-source-metadata [--vault PATH] [--apply]
+prismarium backfill-source-metadata [--vault PATH] [--apply]
 ```
 
 ---
@@ -153,8 +153,8 @@ commands. Use the API directly (curl, the UI, or your own script):
 
 | Variable | Description |
 |----------|-------------|
-| `PRISMA_CONFIG` | Path to the config file; takes priority over the default locations |
-| `PRISMA_CORS_EXTRA_ORIGINS` | Comma-separated extra origins (`scheme://host:port`) the API accepts, for deployments where the web UI is served from a different host or port than the API |
+| `PRISMARIUM_CONFIG` | Path to the config file; takes priority over the default locations |
+| `PRISMARIUM_CORS_EXTRA_ORIGINS` | Comma-separated extra origins (`scheme://host:port`) the API accepts, for deployments where the web UI is served from a different host or port than the API |
 
 API keys are not read from fixed variable names: the config names the variable to read
 (`api_key_env`, `library_id_env`), so any name works.
@@ -163,6 +163,6 @@ API keys are not read from fixed variable names: the config names the variable t
 
 ## Exit Codes
 
-`prisma status` exits `0` when every check passes and `1` otherwise. Other commands exit `0`
+`prismarium status` exits `0` when every check passes and `1` otherwise. Other commands exit `0`
 on success and `1` on an error they report, such as an unreachable API or an empty password.
 Invalid usage (unknown option or command) exits `2`, as for any Click-based CLI.

@@ -50,10 +50,14 @@ its own copy of the vault, so this gives you two copies.
 A proxy is needed for HTTPS. Browsers disable service workers, and with them the offline PWA, on
 any origin other than `localhost` unless it is HTTPS.
 
-Prisma trusts `X-Forwarded-For` only when the direct peer is listed in `server.trusted_proxies`
-(default: loopback). Behind a proxy on the same host, the zone is then decided by the client
-address the proxy reports. A proxy has to forward both the API port (`8765`) and the web port
-(`8766`), because they are separate processes.
+`prisma serve` currently starts Uvicorn with `--forwarded-allow-ips *`. Uvicorn can replace the
+client address before authentication runs, so `server.trusted_proxies` does not prevent direct
+callers from spoofing a local address and bypassing password checks. Restrict access to a trusted
+ingress that sanitizes client-supplied forwarding headers, and block direct access to the listeners.
+Do not rely on the zone rules above as a network security boundary without these restrictions.
+
+The proxy must route requests to both the API port (`8765`) and the web port (`8766`), because
+they are separate processes.
 
 A tested proxy recipe is not documented yet.
 

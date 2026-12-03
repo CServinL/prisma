@@ -110,7 +110,7 @@ screen". Service workers, and so offline use, need HTTPS everywhere except `loca
 
 **Desktop app, Linux.** The desktop app keeps a synced local copy of your vault. Set the server
 hostname and the API and web ports (`8765`, `8766`) in its settings. Download the AppImage from
-the releases of [prisma-desktop](https://github.com/CServinL/prisma-desktop) when one is
+the releases of [prisma-desktop](https://github.com/Prismarium/prismarium-desktop) when one is
 published, or build it from source — see [Development setup](../../dev/setup.md).
 
 ## Zotero

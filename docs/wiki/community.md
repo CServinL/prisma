@@ -7,11 +7,11 @@ features are switched on for the repository.
 
 | I want to… | Go to |
 |---|---|
-| Ask a question or get help | [Discussions](https://github.com/CServinL/prisma/discussions), category **Q&A** |
+| Ask a question or get help | [Discussions](https://github.com/Prismarium/prismarium-server/discussions), category **Q&A** |
 | Suggest an idea | Discussions, category **Ideas** |
 | Show something I built with Prisma | Discussions, category **Show and tell** |
-| Report a bug or request a feature | [Issues](https://github.com/CServinL/prisma/issues) |
-| Report a security problem | [Report a vulnerability](https://github.com/CServinL/prisma/security/advisories/new). Do not open a public issue |
+| Report a bug or request a feature | [Issues](https://github.com/Prismarium/prismarium-server/issues) |
+| Report a security problem | [Report a vulnerability](https://github.com/Prismarium/prismarium-server/security/advisories/new). Do not open a public issue |
 | Contribute code or documentation | [CONTRIBUTING.md](../../CONTRIBUTING.md) |
 | Bring Prisma to another platform | the [platform table](setup/README.md#platforms), then open a discussion |
 
@@ -45,8 +45,8 @@ Prisma publishes no email address. All communication, including private reports,
 The state above was read through the GitHub API. To see it again:
 
 ```bash
-gh repo view CServinL/prisma --json hasDiscussionsEnabled,hasWikiEnabled,hasProjectsEnabled,description,repositoryTopics
-gh api repos/CServinL/prisma/private-vulnerability-reporting
-gh api repos/CServinL/prisma --jq '.security_and_analysis | map_values(.status)'
-gh api repos/CServinL/prisma/community/profile --jq '{health: .health_percentage, files: .files | map_values(. != null)}'
+gh repo view Prismarium/prismarium-server --json hasDiscussionsEnabled,hasWikiEnabled,hasProjectsEnabled,description,repositoryTopics
+gh api repos/Prismarium/prismarium-server/private-vulnerability-reporting
+gh api repos/Prismarium/prismarium-server --jq '.security_and_analysis | map_values(.status)'
+gh api repos/Prismarium/prismarium-server/community/profile --jq '{health: .health_percentage, files: .files | map_values(. != null)}'
 ```

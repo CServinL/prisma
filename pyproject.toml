@@ -51,9 +51,9 @@ include = ["prisma*"]
 version = {file = "VERSION"}
 
 [project.urls]
-Homepage   = "https://github.com/CServinL/prisma"
-Repository = "https://github.com/CServinL/prisma"
-Issues     = "https://github.com/CServinL/prisma/issues"
+Homepage   = "https://github.com/Prismarium/prismarium-server"
+Repository = "https://github.com/Prismarium/prismarium-server"
+Issues     = "https://github.com/Prismarium/prismarium-server/issues"
 Funding    = "https://github.com/sponsors/CServinL"
 
 [build-system]

@@ -12,10 +12,9 @@ Two structural properties worth calling out:
     real per-note upsert, no whole-file reparse per query. Kùzu allows only
     one process to hold the database open at all (a READ_WRITE connection
     locks out every other Database object, even READ_ONLY ones, in any other
-    process — verified empirically 2026-07-01). That's fine here: only this
-    module (running inside the `api` process) ever touches the graph, so one
-    persistent connection for the process lifetime is the right design — no
-    separate supervised server needed, unlike ChromaDB.
+    process). That is why this module runs only inside the supervised `kg`
+    process (kg_app.py, ADR-012), which keeps one persistent connection for
+    its lifetime; the API reaches it over HTTP through KnowledgeGraphClient.
 
 Every LLM call goes through `resource_lock.lease()` — same holder, same
 `local-ollama` pool, same `model_affinity` behavior every other LLM caller

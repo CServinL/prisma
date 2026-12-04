@@ -10,7 +10,7 @@ features are switched on for the repository.
 | Ask a question or get help | [Discussions](https://github.com/Prismarium/prismarium-server/discussions), category **Q&A** |
 | Suggest an idea | Discussions, category **Ideas** |
 | Show something I built with Prismarium | Discussions, category **Show and tell** |
-| Report a bug or request a feature | [Issues](https://github.com/Prismarium/prismarium-server/issues) |
+| Report a bug or request a feature | [Issues](https://github.com/Prismarium/prismarium-server/issues), using the form for a bug, a feature or a platform request |
 | Report a security problem | [Report a vulnerability](https://github.com/Prismarium/prismarium-server/security/advisories/new). Do not open a public issue |
 | Contribute code or documentation | [CONTRIBUTING.md](../../CONTRIBUTING.md) |
 | Bring Prismarium to another platform | the [platform table](setup/README.md#platforms), then open a discussion |
@@ -29,16 +29,29 @@ Prismarium publishes no email address. All communication, including private repo
 | Projects | on | Available for a roadmap board; none has been created yet |
 | Repository description and topics | set | Makes the repository findable: `zotero`, `knowledge-graph`, `llm`, `rag`, `ollama`, `markdown`, `research-tools` |
 | Ruleset on `main` | on | Every change goes through a pull request; commits must be signed and verified; history stays linear; force-pushes and deletion are blocked. No approving review or status check is required, and there are no bypass actors |
+| Releases | first pre-release | `v0.4.1`, marked as a pre-release because the project is still early |
 | Community profile files | present | Code of Conduct, contributing guide, license, README and security policy are all recognized by GitHub |
+
+## What the organization provides
+
+The [Prismarium organization](https://github.com/Prismarium) holds both repositories, `prismarium-server` and
+`prismarium-desktop`. Its `.github` repository supplies what applies to every repository in it:
+
+| Item | What it gives the community |
+|---|---|
+| Issue forms | A bug report (component, version, how installed, platform, language-model backend, logs), a feature request, and a request to bring Prismarium to another platform. Blank issues are off; the form chooser links to Discussions and to private vulnerability reporting |
+| Pull request template | Pre-fills a pull request with what changed, why, and a checklist for tests, documentation, specs and secrets |
+| Support file | Says where to ask a question, report a bug or report a security problem |
+| Profile page | The text on the organization's page: the two repositories, where to start, and the platforms |
 
 ## What is not enabled
 
-- Issue forms and a pull request template. GitHub's community checklist lists these as missing.
-- Dependabot security updates, Dependabot version updates, and code scanning (CodeQL).
+- Dependabot security and version updates, and code scanning (CodeQL). The project does not want a pull request for
+  every dependency release: dependencies are updated together, in a scheduled application update, planned for roughly
+  once a month. The schedule is meant to be published on a community calendar, which does not exist yet.
 - Automated checks on pull requests. The only workflow builds the container image after a merge to `main`.
 - GitHub's built-in Wiki tab, which is switched off: the documentation lives in the repository, under `docs/`.
 - A GitHub Pages site.
-- Releases and tags. There are none yet.
 
 ## Checking these settings
 

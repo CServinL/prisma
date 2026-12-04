@@ -1,166 +1,162 @@
 # Chat
 
-- **Status:** implemented, with the exceptions listed under each section
-- **Verified against code:** not verified. These sections moved here from `concepts/chat.md`
-  unchanged and have not yet been checked against the code; check the code before relying on a
-  detail.
+- **Status:** implemented
+- **Verified against code:** `main` at `d16891d`; read `agents/chat_agent.py`, `agents/session_orchestrator.py`,
+  the tool definitions in `services/chat_tools.py`, `services/chat_prompts.py`, `services/chat_render.py`, the chat
+  routes in `server/app.py`, and `ClaimNode` in `storage/models/vault_models.py`; checked against
+  `tests/unit/agents/test_chat_agent.py`, `tests/unit/server/test_chat_route.py` and the chat service tests. The
+  browser UI was read only for the points named in R22 and R23. The session graph is in
+  [Chat session graph](chat-session-graph.md).
 
-What a chat is, and its fields, are in the [Chat concept](../concepts/chat.md); the structure of a
-chat's own graph is in [Chat session graph](chat-session-graph.md).
+## Goal
 
-## Tool use
+Let the researcher talk to a language model that can look things up in their own vault, and make it clear, for each
+statement in an answer, where it came from: a source in the vault, a synthesis of several, or the model's own
+reasoning.
 
-The assistant can call tools mid-turn by writing a recognized marker line (pattern-based, not
-native function-calling — see [ADR-014](../adr/ADR-014-chat-llm-backend-interface.md)'s
-appendix for why):
+## Requirements
 
-- **`SEARCH_VAULT`** — semantic search over the vault's ChromaDB embedding index. The default
-  first step for almost any question about your notes/papers.
-- **`GRAPH_CONTEXT`** — traverses the Knowledge Graph (entities and relationships extracted
-  across the whole vault) to answer questions about how things connect, or when a vault search
-  alone would likely come back scattered/incomplete.
-- **`RECALL`** — searches this chat's own [session graph](../specs/chat-session-graph.md), including
-  turns the rolling history window has already dropped. Not a vault search — this is the
-  session's own memory, not the vault's.
+**A turn**
 
-Tool results are wrapped as untrusted content before entering the model's context (same
-mechanism ingested documents use, see `prismarium/services/injection_defense.py`) and shown in the
-UI as a `used <tool>: <query>` line above the reply.
+- **R1.** `POST /chat` with `{chat_slug, message, attachments?, attached_slugs?}` is 404 for an unknown chat. It
+  runs the chat agent on the chat's history and the new message, appends the user turn and the assistant turn to the
+  chat, records the agent's current model on the chat, and returns the reply, its tool calls, claims, recalls,
+  thoughts and the reply rendered as HTML.
+- **R2.** The chat's Excerpt note, when it has one and the note still exists, is given to the agent as context. A
+  missing Excerpt note is logged and skipped.
+- **R3.** An answer that could not be produced is still saved as the assistant turn, with an apologetic message:
+  one when the model cannot be reached (naming the reason when known), one when the context is too large (R15), and
+  one when four tool calls did not lead to an answer.
 
-## Claims
+**Tools**
 
-Every substantive claim in an assistant reply is marked with where it came from — this is
-Axiom 16 (see [Claim](../concepts/claim.md), [ADR-017](../adr/ADR-017-claim-attribution-and-footnote-model.md),
-[ADR-019](../adr/ADR-019-persisted-format-governance-and-migrations.md)):
+- **R4.** The model calls a tool by writing a marker line (`MARKER: argument`); this is pattern-based, not the
+  backend's function calling. Only the first marker in a reply is acted on, and a turn allows at most four tool
+  round trips.
+- **R5.** The tools are `SEARCH_VAULT` (semantic search of the vault), `GRAPH_CONTEXT` (the knowledge graph around a
+  question), `EXPAND_NODE`, `GOD_NODES`, `SURPRISING_CONNECTIONS` and `SUGGEST_QUESTIONS` (the graph's derived
+  views), `READ_SOURCE` (a bounded read of one document), `RECALL` (this chat's own session graph, and a limited
+  number of recent other chats), and `THINK` (a recorded thought that is not a tool call). `ZOTERO_SEARCH` is offered
+  only when a Zotero library is configured.
+- **R6.** A tool's text is returned to the model as a `Tool result:` message, `(no results found)` when empty, and
+  the tool call and its result are stored on the turn. Content a tool returns from the vault, the graph or Zotero is
+  wrapped as untrusted content before it reaches the model.
+- **R7.** `SEARCH_VAULT`, `GRAPH_CONTEXT`, `EXPAND_NODE`, `GOD_NODES`, `SURPRISING_CONNECTIONS`,
+  `SUGGEST_QUESTIONS`, `READ_SOURCE` and `ZOTERO_SEARCH` count as grounding tools; `RECALL` and `THINK` do not. A turn
+  whose grounding tools were called and all came back empty is a turn with nothing to cite.
 
-- `CitedClaimNode`, `relation == citation` / `attribution` — traces to exactly one vault document
-  (verbatim vs. paraphrased).
-- `CitedClaimNode`, `relation == relational` — synthesizes across two or more documents (what a
-  `GRAPH_CONTEXT` result usually produces).
-- `InferenceNode` — the model's own reasoning, no vault source, structurally distinct from
-  `CitedClaimNode` rather than a same-shape variant of it (see [Claim](../concepts/claim.md#build-status)).
+**Claims**
 
-Every `CitedClaimNode` can also carry `faithfulness_checked` (`true` / `false` / `null` for "not
-checked") — an automatic LLM-judge call, run on every turn for every sourced claim, that checks
-whether it actually represents what the cited source says. `null` means nothing disqualified the
-check outright (e.g. an unresolvable source slug or a failed judge call), not that the check
-passed.
+- **R8.** An assistant reply marks its claims with `[^N]` and ends with a `FOOTNOTES_JSON` line the model writes. The
+  line is removed from the text. Each entry has a `relation` (`citation` for a verbatim quote, `paraphrase`,
+  `attribution`, `relational` for a synthesis of two or more documents, or `ai-inference`), `sources`, and optionally
+  `qualifier`, `warrant` and `rebuts`. An entry that does not validate is dropped; the others are kept. The claim's
+  text is taken from the sentence before its marker.
+- **R9.** A claim with a relation other than `ai-inference` is a cited claim and must have sources. An
+  `ai-inference` is an inference claim, has no sources, and cannot carry a warrant's backing.
+- **R10.** A claim that cites a slug that is not in the vault, or whose warrant backing names one, is dropped; so is
+  a claim that rebuts a claim already dropped. A `rebuts` index that matches no claim, or only a duplicate index,
+  drops that claim too.
+- **R11.** When a turn had nothing to cite (R7) and the reply has text, its claims are replaced by one inference
+  claim covering the reply, keeping at most one qualifier and a warrant without backing.
+- **R12.** Each remaining cited claim with sources and text is checked by a second model call that answers whether
+  the sources support the claim. The result is stored as `faithfulness_checked`: true, false, or null when the claim
+  could not be checked (the call failed or no source text could be read). A claim with two or more sources becomes
+  `relational` without the call; for one source the call also corrects the relation to `citation`, `paraphrase` or
+  `attribution`.
 
-In the UI, the inline `[^N]` marker is clickable (jumps to its claim's list entry) and colored by
-relation/kind; the claim list at the bottom shows the relation/kind badge, the faithfulness badge
-(when checked, `CitedClaimNode` only), a clickable link to each cited source, and — below that,
-ADR-020 — the source's formatted APA citation, fetched on demand via `GET /notes/apa?slugs=...`
-(`services/citation_format.py`'s `format_apa()`, resolved fresh on every request, not cached) and
-cached client-side per slug so re-rendering the same chat doesn't re-fetch.
+**Context**
 
-Since v3, a claim can also carry a Toulmin `qualifier`/`warrant`/`rebuts`, self-reported in the
-same `FOOTNOTES_JSON` block and validated the same way as `relation`/`sources`. See
-[Claim](../concepts/claim.md) and
-[Chat session graph](../specs/chat-session-graph.md#argumentation-structure-toulmin).
+- **R13.** The history sent to the model is the most recent turns whose estimated size (four characters per token)
+  fits the history budget, which defaults to half of the model's context window. Older turns stay in the chat and
+  remain reachable through `RECALL`.
+- **R14.** The system prompt is the fixed base prompt, the user's own prompt from
+  `~/.config/prismarium/chat_user_prompt.md` when it has text, a tool section, a claim-marker section, a sentence
+  naming the vault's main topics when the graph has at least five entities, and the Excerpt.
+- **R15.** Before each model call in a turn, when the estimated size of everything to send exceeds the model's
+  context window, the turn ends with a message saying the history and Excerpt do not fit, and the model is not
+  called.
+- **R16.** Pinning a turn (`POST /chats/{slug}/turns/{index}/pin`) records it and, in the background, rewrites the
+  chat's Excerpt note from the pinned turns. The Excerpt is verbatim only when the model's context window is at least
+  200,000 tokens and the pinned text is at most 15 % of it; otherwise it is a model-written summary using
+  `~/.config/prismarium/excerpt_summary_prompt.md` or the built-in prompt. A bad index is 400.
+- **R17.** `DELETE /chats/{slug}/messages/{index}` removes one turn; a bad index is 400.
 
-## Attachments
+**Models**
 
-Since v3, a human turn can bring in more than plain text: an image or PDF (uploaded), an inline
-SVG/LaTeX/draw.io snippet (pasted), or a reference to an existing vault node (`attached_slugs`) —
-via the compose box's attachment toolbar. Two distinct paths, not one:
+- **R18.** The model used is the one the server is configured with. `GET /models` lists the models the backend
+  offers (Ollama's tag list, or the OpenAI-style model list for `llama_cpp`), and only the current model for other
+  providers or when the backend does not answer.
+- **R19.** `POST /chats/{slug}/turns/{index}/regenerate` answers again to the user turn before an assistant turn,
+  optionally with another model for that turn only. The replaced answer is kept in the turn's `alternates`. It is
+  400 for a bad index, for a turn that is not an assistant's, or for one with no user turn before it. The chat's own
+  model is not changed.
 
-- **Ephemeral (default)** — `POST /chats/{slug}/attachments/upload` (jpg/pdf) or a client-built
-  inline snippet lands in that turn's own `attachments`, scoped to this chat's session graph only
-  (memory tier L1 when sent, L2 once the turn rolls off the active history window — see
-  [Chat session graph](../specs/chat-session-graph.md#memory-tiers-l1--l2--l3)). Never indexed, never
-  searchable outside this one chat.
-- **Promoted (deliberate)** — `POST /chats/{slug}/attachments/promote` turns any attachment (or a
-  freshly-uploaded one) into a real vault [Note](../concepts/note.md) with a companion file, referenced from
-  then on via `attached_slugs` instead — indexed, searchable, outlives this chat entirely (memory
-  tier L3). A promoted `.pdf` gets real extracted body text (`docu_craft`'s PDF→MD conversion,
-  the same conversion `POST /zotero/import` uses, generalized in v3 to not require Zotero), not
-  just an empty body.
+**Rendering and storage**
 
-Honesty about what's not built yet: `svg`/`latex`/`drawio` attachments render as an unstyled code
-block, not as an actual diagram/formula — no rendering pipeline exists for any of the three. A
-`jpg` attachment can't actually be *seen* by the model at all — `ChatLLM.complete()` is text-only,
-no multimodal/vision path exists in the transport layer. See
-[Chat session graph](../specs/chat-session-graph.md#attachments-human-turn-input) for the full mechanics.
+- **R20.** A chat is stored as `vault/chats/<slug>.sess`, JSON governed by a schema version. Only the Excerpt is a
+  Markdown note.
+- **R21.** Every read of a chat returns each assistant message's content also as sanitized HTML (`rendered_html`),
+  with each `[^N]` marker turned into a `<span class="footnote-marker" data-footnote-index="N">`.
+- **R22.** The chat view shows a message as escaped text in which only the `[^N]` markers become clickable; it does
+  not insert the model's text as HTML.
+- **R23.** The Excerpt's summary, a note body the model wrote, is shown as sanitized HTML.
 
-## Context management
+## Non-goals
 
-Two independent budgets apply to what the model actually sees on a given turn:
+Native function calling, streaming replies, sending images to the model (the transport is text-only), rendering SVG,
+LaTeX or draw.io attachments as diagrams (they show as code), and a model choice stored per chat.
 
-- **Session history budget** (`ChatAgent.max_history_tokens`, shown as the UI's context label,
-  e.g. `1.2k / 16k`) — a soft cap on how much *raw prior history* gets included; older turns
-  roll off first. This is deliberately not the same number as the backend's real context
-  window (see [ADR-015](../adr/ADR-015-chat-excerpt-context-model.md)'s "Resolved"
-  section) — it answers "how full is this session's configured budget," not "how much of the
-  model's total window is in use."
-- **Excerpt** — pinned turns (`pinned_turns`) are distilled into a single durable note
-  (`excerpt_slug`), always included in full regardless of the rolling history budget above.
-  Compressed (LLM-summarized) or verbatim depending on the backend's real context window
-  (ADR-015's mode switch) — today's local models stay compressed.
+## Interfaces
 
-Because the Excerpt is never subject to the rolling trim, a chat with enough pinned turns (or
-simply enough raw history + tool-result traffic) can still exceed the backend's *actual*
-context window even while the session budget label looks fine. When that would happen, the
-chat fails fast with an explicit message instead of a confusing generic "couldn't reach the
-model" error:
+- Routes: `POST /chat`, `POST /chats`, `GET /chats/{slug}`, `POST /chats/{slug}/turns/{index}/pin`,
+  `POST /chats/{slug}/turns/{index}/regenerate`, `DELETE /chats/{slug}/messages/{index}`, `GET /models`,
+  `GET` and `PUT /chat/user-prompt`, `POST /reload/chat`, and the attachment routes in
+  [Zotero access, import and promotion](zotero-import.md).
+- Configuration: `[chat]` (`provider`, `model`, `base_url`, `api_key_env`, `pool`, `context_window`) and the files
+  named in R14 and R16.
+- Concepts: [Chat](../concepts/chat.md), [Claim](../concepts/claim.md), [Citation](../concepts/citation.md).
 
-> This chat's history and Excerpt exceed `<model>`'s context window (~N tokens estimated vs.
-> an M-token limit) — I can't continue. Remove some pinned turns to free up context from
-> Excerpt buildup, or switch this chat to a model with a bigger context window.
+## Acceptance
 
-This check runs before every completion call in a turn (not just the first), so a tool result
-that pushes an otherwise-fitting turn over the edge is caught too.
+| Requirement | Test |
+|---|---|
+| R1 | `test_chat_route_returns_claims_from_assistant_message`, `test_chat_route_claims_default_to_empty_list`, `test_chat_route_returns_recalls_from_assistant_message`, `test_chat_route_passes_chat_slug_to_respond`, `test_chat_route_passes_attachments_and_attached_slugs_to_user_turn`, `test_chat_route_404_when_chat_not_found` |
+| R2 | **untested** |
+| R3 | `test_respond_includes_blocked_reason_when_provided`, `test_respond_returns_overflow_message_without_calling_llm_when_assembly_exceeds_context_window`, `test_respond_preserves_thoughts_when_max_tool_iterations_exhausted` |
+| R4 | `test_respond_calls_tool_then_returns_final_answer`; that only the first marker counts is **untested** |
+| R5 | `test_system_prompt_tool_section_hides_zotero_search_by_default`, `_shows_zotero_search_when_available`, `test_respond_records_a_think_step_without_a_tool_calls_entry`, the `test_toolbox_*` tests in `test_chat_tools.py` |
+| R6 | `test_respond_calls_tool_then_returns_final_answer`, `test_toolbox_search_vault_returns_wrapped_text_and_raw`, `test_toolbox_graph_context_returns_wrapped_text`, `test_recall_wraps_result_as_untrusted_content`, `test_toolbox_read_source_returns_wrapped_excerpt` |
+| R7 | `test_turn_had_no_grounding_true_when_grounding_tool_returned_nothing`, `_false_when_no_grounding_tool_was_called`, `test_kg_graph_tools_are_grounding` |
+| R8 | `test_extract_claims_parses_a_well_formed_report`, `_strips_the_line_even_when_list_is_empty`, `_returns_no_claims_for_empty_reply`, `_skips_only_the_malformed_entry`, `_populates_claim_text_from_preceding_sentence`, `_parses_a_qualifier`, `_parses_a_warrant` |
+| R9 | `test_extract_claims_*` and the model validation tests in `test_vault_models_chat.py` |
+| R10 | `test_respond_drops_claim_citing_an_unresolvable_slug`, `_drops_claim_with_an_unresolvable_warrant_backing_slug`, `_drops_a_claim_rebutting_another_dropped_for_bad_sources`, `test_extract_claims_drops_claim_whose_rebuts_index_has_no_match`, `_drops_a_claim_that_rebuts_an_already_dropped_claim`, `_drops_a_claim_rebutting_a_duplicate_index` |
+| R11 | `test_respond_overrides_self_report_when_grounding_tool_returns_nothing`, `_no_grounding_override_drops_warrant_backing_when_collapsing_a_cited_claim`, `_does_not_override_when_grounding_tool_returns_content` |
+| R12 | `test_respond_faithfulness_checked_true_when_verifier_says_yes`, `_false_when_verifier_says_no`, `_none_when_verifier_unreachable`, `test_respond_leaves_relation_unchanged_when_verifier_reply_has_no_relation_token`; the forced `relational` is **untested** |
+| R13 | `test_respond_keeps_all_history_within_budget`, `test_respond_includes_prior_history_in_messages`, `test_max_history_tokens_explicit_value_is_not_overridden`; the default of half the window is **untested** |
+| R14 | `test_chat_prompts.py`, `test_respond_sends_vault_overview_in_the_system_prompt_when_provided`, `test_respond_with_no_excerpt_notes_has_no_established_block` |
+| R15 | `test_respond_returns_overflow_message_without_calling_llm_when_assembly_exceeds_context_window` |
+| R16 | `test_excerpt_mode_always_compressed_on_a_small_context_window_regardless_of_size`, `test_excerpt_mode_verbatim_on_a_large_context_window_with_small_pinned_set`; the pin route and the summary prompt files are **untested** here |
+| R17 | **untested** here |
+| R18 | `test_list_models_returns_ollama_tags`, `_returns_llama_swap_openai_models`, `_degrades_to_current_only_when_ollama_unreachable`, `_degrades_to_current_only_when_llama_swap_unreachable` |
+| R19 | **untested** |
+| R20 | `test_chat_session_persistence.py`, `test_vault_chat.py` |
+| R21 | `test_chat_route_returns_sanitized_html_with_footnote_marker_span`, `test_get_chat_route_populates_html_on_historical_assistant_messages`, `test_chat_render.py` |
+| R22, R23 | **untested**: the UI has no tests |
 
-## System prompt
+## Known gaps
 
-Chat's system prompt is two layers (`chat_prompts.py`), kept deliberately separate so a user
-customization can never shadow a future improvement to the base prompt:
+- Two tool descriptions disagree with what the tools do; see
+  [suspected bugs](../suspected-bugs.md#two-chat-tool-descriptions-disagree-with-what-the-tools-do).
+- The chat's model is set from the server's configuration on every turn; there is no per-chat setting.
+- An answer that failed (R3) is stored in the chat like any other turn, and is sent back to the model as history on
+  the next turn.
+- The `anthropic` provider is accepted by the configuration and not implemented; see
+  [suspected bugs](../suspected-bugs.md#chatprovider--anthropic-is-accepted-but-not-implemented).
 
-- `CHAT_SYSTEM_PROMPT` — fixed in code, not persisted to disk, always reflects the current
-  release. The old design wrote this to `~/.config/prismarium/chat_system_prompt.md` the first
-  time it materialized and read only that file forever after; a deployment that had already
-  materialized the file before some later prompt improvement would never see it, silently.
-- The user prompt — `~/.config/prismarium/chat_user_prompt.md`, blank by default, editable from
-  the Settings page's "Chat instructions" panel (`GET`/`PUT /chat/user-prompt`). A place for
-  standing preferences ("keep answers under 200 words"), not one-off requests, which belong in
-  the chat itself. Layered on top of `CHAT_SYSTEM_PROMPT` by `build_system_prompt()`.
+## Related
 
-The tool-calling and claim-marker instructions are separate, always-appended sections
-generated from code (not part of either prompt layer), since they're tied to the exact marker
-syntax the parser expects.
-
-## Model selection
-
-`Chat.model` is the chat's *currently configured* model — but it's not sticky in the way that
-phrase implies: every turn's `POST /chat` call overwrites it with whatever the server's single
-globally-configured `ChatAgent` is currently running (`_vault.append_messages(..., model=
-_chat_agent.model)`). There's no per-chat default-model override today; changing which model a
-chat *keeps* using means changing the server-side config, not a per-chat UI setting.
-
-What does exist, since v3: `GET /models` lists what's actually available (Ollama's `/api/tags`
-for `ollama`/`llama_cpp`, degrading to just the current model for other providers or if discovery
-fails) — populating a per-turn model picker next to **Regenerate**. Picking a model there is a
-genuine one-off override (`RegenerateTurnRequest.model` → `_build_chat_agent_for_model()`,
-predates v3 — only the discovery UI was missing), preserved as that turn's `alternates` entry, and
-never touches `Chat.model` itself (see `regenerate_turn`'s own docstring: "a real model switch is
-a separate, deliberate action").
-
-## Rendering
-
-Model-generated text is treated as untrusted (same posture as tool results, see
-`prismarium/services/injection_defense.py`) — the UI deliberately renders a turn's `content.value`
-as escaped plain text with just its `[^N]` claim markers turned into clickable elements
-(`renderContentSegments()` in `+page.svelte`), never `{@html}`. `content.rendered_html` (sanitized
-markdown → HTML, via `services/chat_render.py` + the `nh3`-based sanitizer in
-`services/renderer.py`) is still computed and returned by the API on every read, for future
-format support and any other consumer — it's just not what the chat UI displays today. This is a
-deliberate, final choice, not a stopgap waiting to be wired up.
-
-## Persistence
-
-A `Chat` is stored as pure JSON at `vault/chats/<slug>.sess` (ADR-019) — every field on this
-page's tables above, `schema_version`-governed (`schema_gov.VersionedModel`). Not markdown, not
-frontmatter, no embedded-comment convention: only the Excerpt (below) is genuinely prose, so only
-the Excerpt stays a `.md` file. `VaultService`'s chat methods (`get_chat`/`create_chat`/
-`save_chat`/`append_messages`/`set_pinned_turns`/`save_excerpt`) all read/write this JSON
-directly. A legacy `.md`-with-`<!-- prismarium:meta {...} -->`-comment reader survives, read-only, in
-`vault.py`, solely so `prismarium migrate-chats-to-sess` can convert chats saved before this cutover.
+[Chat session graph](chat-session-graph.md), [Claim](../concepts/claim.md), [Chat](../concepts/chat.md),
+[ADR-014](../adr/ADR-014-chat-llm-backend-interface.md), [ADR-015](../adr/ADR-015-chat-excerpt-context-model.md),
+[ADR-017](../adr/ADR-017-claim-attribution-and-footnote-model.md), [ADR-019](../adr/ADR-019-persisted-format-governance-and-migrations.md),
+[ADR-020](../adr/ADR-020-apa-citation-formatting.md).

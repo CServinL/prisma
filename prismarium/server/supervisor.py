@@ -7,10 +7,11 @@ not even yaml anymore: `tomllib` is stdlib as of Python 3.11. This is the
 this codebase has a bug, the supervisor should still be able to report that
 and attempt recovery.
 
-Spawns and monitors three long-running worker processes:
+Spawns and monitors four long-running worker processes:
   - api:    prismarium.server.app       (REST + WebSocket)
   - web:    prismarium.server.web_app   (serves the built UI at /app)
   - chroma: `chroma run`            (ChromaDB's own server, not embedded)
+  - kg:     prismarium.server.kg_app    (knowledge graph, the only process that opens Kùzu)
 
 Exposes a minimal control surface on a loopback-only port:
   GET  /supervisor/status

@@ -4,11 +4,12 @@
 
 This policy mixes what Prismarium does today with goals. What is true today:
 
-- **Versions:** there are no releases or tags yet (`VERSION` reads `0.4.1`). Only the latest `main` is maintained.
+- **Versions:** `VERSION` reads `0.4.1`; the first release, `v0.4.1`, is a pre-release. Only the latest `main` is maintained.
 - **Authentication:** an optional password mode (a bcrypt hash and a signed session token) for clients on private
   network addresses. The default mode is `none`, which lets anyone on the private network in; connections from
-  public addresses are always rejected. There is no multi-factor authentication and there are no roles. See
-  [Deployment models and access](docs/wiki/setup/deployment-models.md).
+  public addresses are always rejected, unless the request carries an `X-Forwarded-For` header naming a private or
+  loopback address: `prismarium serve` currently trusts that header from any sender. There is no multi-factor
+  authentication and there are no roles. See [Deployment models and access](docs/wiki/setup/deployment-models.md).
 - **Transport:** Prismarium serves plain HTTP. Put a reverse proxy in front of it for TLS.
 - **At rest:** the vault, the indexes and the configuration are stored unencrypted.
 - **Secrets:** API keys can be read from environment variables named in the configuration, so they need not be
@@ -16,7 +17,8 @@ This policy mixes what Prismarium does today with goals. What is true today:
 - **Input handling:** rendered HTML is sanitized, and results the chat model receives from tools are wrapped as
   untrusted content.
 - **Automated scanning:** GitHub secret scanning and push protection are enabled. Dependabot security updates are
-  disabled, and no workflow runs SAST, DAST or container scanning.
+  disabled on purpose (dependencies are updated together in a scheduled application update), and no workflow runs
+  SAST, DAST or container scanning.
 - **Reporting:** GitHub's private vulnerability reporting is enabled (Security tab → Report a vulnerability). Prismarium
   publishes no email address: all contact goes through GitHub.
 

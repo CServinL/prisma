@@ -19,9 +19,29 @@ not argue for a decision (that is an ADR). It links to both.
 
 | Spec | Status |
 |---|---|
+| [Access control](access-control.md) | implemented; read, with tests |
+| [Search](search.md) | implemented; keyword, deep and semantic search |
+| [Knowledge-graph indexer](knowledge-graph-indexer.md) | implemented; indexing read, queries in outline |
+| [Vault and nodes](vault-and-nodes.md) | implemented; read, with tests |
+| [Vault sync](sync.md) | implemented (server side) |
+| [Zotero access, import and promotion](zotero-import.md) | implemented |
+| [Literature review](literature-review.md) | implemented |
+| [Source discovery and validation](source-discovery.md) | implemented |
+| [Duplicate detection](deduplication.md) | implemented |
+| [Rendering, citations and untrusted content](rendering-and-safety.md) | implemented |
+| [Knowledge-graph views and diagnostics](knowledge-graph-api.md) | implemented |
+| [Offline mode and the write queue](offline-mode.md) | partly implemented: the queue is never filled |
+| [Status, logs and the home page](operations.md) | implemented |
+| [Process supervision and reload](supervision-and-reload.md) | implemented |
+| [Compute pools](compute-pools.md) | implemented |
 | [Research streams](research-streams.md) | implemented, verified |
 | [Chat](chat.md) | implemented, not yet verified against the code |
 | [Chat session graph](chat-session-graph.md) | implemented; node and edge tables verified, the rest not |
+
+How much of the code the specs cover is measured in [Specification coverage](../spec-coverage.md).
+
+Each spec's header says which commit it was read against and which parts were only read in outline. A requirement
+with no test says so in its Acceptance table; those gaps are the list of what to test next.
 
 ## Writing a spec
 

@@ -28,7 +28,7 @@ loaded `Note` reports which one — if any — actually exists.
 | `title` | str | Display name |
 | `body` | str | Raw markdown with DSL notation |
 | `status` | `NoteStatus` | `draft` \| `active` \| `archived` |
-| `excerpt_of_chat` | str \| None | Chat slug if this note is that chat's Excerpt (see [Chat](chat.md#context-management)) |
+| `excerpt_of_chat` | str \| None | Chat slug if this note is that chat's Excerpt (see [Chat](chat.md#what-it-is)) |
 | `original_ext` | str \| None | Extension of the companion file alongside this Note's `.md` (`.html`, `.jpg`, `.pdf`, `.svg`, `.tex`, `.drawio`, …), `None` if there isn't one. Computed the same way `Source.original_ext` already was (`vault.py`'s `_companion_ext()`) — `get_note()` didn't do this until 2026-08-17, found while building attachment promotion, whose whole point is a servable companion |
 | `tags` | list[str] | `#tag` markers |
 

@@ -1,15 +1,16 @@
 # Chat session graph
 
-- **Status:** implemented; see [Status](#status) below for what shipped and what is schema only
-- **Verified against code:** partly. The node and edge tables were compared with
-  `prismarium/agents/session_graph.py` and the models (see [Verification notes](#verification-notes)). Every other
-  section moved here from `concepts/` unchanged and has not been checked; treat it as the design, and check the
-  code before relying on a detail.
+- **Status:** implemented, with the parts listed under [Status](#status) not built
+- **Verified against code:** `main` at `d16891d`; the node and edge tables, the graph construction, the claim
+  validation, the attachment routes, `RECALL`'s constants and the schema migrations were compared with
+  `agents/session_graph.py`, `agents/chat_agent.py`, `services/chat_tools.py`, `server/app.py` and
+  `storage/models/vault_models.py`. The UI behavior described here was not re-checked. See
+  [Verification notes](#verification-notes).
 
 ## What it is
 
 How a [Chat](../concepts/chat.md) represents its own internal structure — not another vault node type, the
-actual shape of what's inside `Chat.messages` since ADR-019's 2026-08-05 v2 schema. Before this,
+actual shape of what's inside `Chat.messages` since schema version 2 (ADR-019). Before this,
 a `Chat` was a flat `messages: list[ChatMessage]`, each carrying a flat `tool_calls` *summary*
 (name + args, no result) and, since turn regeneration, an `alternates` list. Two things were
 missing: intermediate tool-call results and reasoning steps were never persisted at all (they
@@ -28,7 +29,7 @@ Summary" (the [Excerpt](../concepts/chat.md), [ADR-015](../adr/ADR-015-chat-exce
 Not a rename of the [knowledge graph](../concepts/graph-node.md) — that graph connects vault-wide *content*
 (entities/relationships extracted from Notes/Sources across the whole vault, queried via
 `GRAPH_CONTEXT`). This graph is scoped to *one chat session's own internal flow* — one graph per
-`.sess` file — but `RECALL` (below) is not: since 2026-08-05 it also searches a bounded set of
+`.sess` file — but `RECALL` (below) is not: it also searches a bounded set of
 *other* chats' graphs, each rebuilt the same way, at a discounted weight (see
 [`RECALL`'s resolved behavior](#recalls-resolved-behavior)). A chat's `CITES` edges point *into*
 the knowledge graph's vault nodes, but the session graph(s) and the knowledge graph remain
@@ -68,10 +69,10 @@ around whenever a turn's position shifts.
 
 | Node | Carries | Replaces | Status |
 |---|---|---|---|
-| `TurnNode` | `id`, `role`, `content: RichContent`, `timestamp`, `model`, plus the branch lists below, plus `media`, `attachments`, `attached_slugs` | the pre-ADR-019 `ChatMessage` — `tool_calls`/`footnotes`/`alternates` moved from flat fields to typed branches | Shipped |
+| `TurnNode` | `id`, `role`, `content: RichContent`, `timestamp`, `model`, `system_prompt_index`, `system_prompt_text`, plus the branch lists below (`tool_calls`, `thoughts`, `claims`, `alternates`, `recalls`), plus `media`, `attachments`, `attached_slugs` | the pre-ADR-019 `ChatMessage` — `tool_calls`/`footnotes`/`alternates` moved from flat fields to typed branches | Shipped |
 | `ToolCallNode` | `id`, `tool`, `args`, `result`, `status` | the pre-ADR-019 `ToolCallRecord` — now with a persisted `result`, which the old flat summary discarded | Shipped |
-| `ThinkingNode` | `id`, `thought`, `thought_number`, `revises`, `branches_from` | new — see "Thinking blocks" below. `revises`/`branches_from` schema only, see [Status](#status) | Shipped |
-| `CitedClaimNode` | `id`, `index`, `claim_text`, `sources`, `relation` (`citation`\|`attribution`\|`relational`), `faithfulness_checked`, `qualifier`, `warrant`, `rebuts` | the three sourced relations of the pre-ADR-019 [Footnote](../concepts/claim.md) — see below | Shipped |
+| `ThinkingNode` | `id`, `thought`, `thought_number`, `revises`, `branches_from` | new — see "Thinking blocks" below. Filled in by the `THINK` marker; `revises` and `branches_from` are never set | Shipped |
+| `CitedClaimNode` | `id`, `index`, `claim_text`, `sources`, `relation` (`citation`\|`paraphrase`\|`attribution`\|`relational`), `faithfulness_checked`, `qualifier`, `warrant`, `rebuts` | the sourced relations of the pre-ADR-019 [Footnote](../concepts/claim.md) — see below | Shipped |
 | `InferenceNode` | `id`, `index`, `claim_text`, `qualifier`, `warrant`, `rebuts` | the pre-ADR-019 `ai-inference` relation — see below | Shipped |
 | `WarrantNode` | `id`, `text`, `backing` | new — see [Argumentation structure](#argumentation-structure-toulmin) | Shipped |
 | `InlineMediaNode` | `id`, `kind` (`svg`\|`latex`\|`drawio`), `value`, `caption` | new — see [Media nodes](#media-nodes) and [Attachments](#attachments-human-turn-input) (both directions) | Shipped (`ATTACHES`/human-input direction only — see [Media nodes](#media-nodes) for the still-missing `PRODUCES` generator) |
@@ -98,14 +99,14 @@ decision layered on top of one uniform shape. See [Claim](../concepts/claim.md) 
 |---|---|---|---|---|
 | `NEXT` | `TurnNode → TurnNode` | Main line: the user↔AI sequence | plain list order (unchanged — still implicit, no edge objects persisted) | Shipped |
 | `INVOKES` | `TurnNode → ToolCallNode` | This turn triggered this tool call (a `RECALL` call is also an `INVOKES` edge) | the pre-ADR-019 `tool_calls` summary | Shipped |
-| `REASONS` | `TurnNode → ThinkingNode` | This turn's reasoning steps | — new, see [Status](#status) | Shipped (unused) |
+| `REASONS` | `TurnNode → ThinkingNode` | This turn's reasoning steps | — new | Shipped, filled by `THINK` |
 | `REVISES` | `ThinkingNode → ThinkingNode` | A later thought revises an earlier one | — new, see [Status](#status) | Shipped (unused) |
 | `BRANCHES_FROM` | `ThinkingNode → ThinkingNode` | A thought forks an alternative reasoning path | — new, see [Status](#status) | Shipped (unused) |
 | `REGENERATES` | `TurnNode → TurnNode` | This attempt superseded that one | the pre-ADR-019 `alternates` (containment, not a change in shape) | Shipped |
 | `ASSERTS` | `TurnNode → CitedClaimNode \| InferenceNode` | This turn makes this claim | — | Shipped |
-| `CITES` | `CitedClaimNode → Note \| Source \| Chat` | This claim's sourcing (into the knowledge graph's vault nodes, see above) — **not** from `TurnNode` directly, since an `InferenceNode` structurally has nothing to cite | the pre-ADR-019 `Footnote.sources` | Shipped |
-| `PINNED_IN` | `TurnNode → Note` (the Excerpt) | This turn is source material for the Excerpt | `pinned_turns`/`excerpt_slug` (unchanged in shape) | Shipped |
-| `RECALLS` | `TurnNode → any node` | This turn's `RECALL` pulled in this node beyond the default rolling history — persisted as `TurnNode.recalls: list[RecallRef]` (`{node_id, node_kind, chat_slug}`), a pointer only, never a duplicate of the recalled content | new, see [`RECALL`'s resolved behavior](#recalls-resolved-behavior) below | Shipped |
+| `CITES` | `CitedClaimNode → Note \| Source \| Chat` | This claim's sourcing (into the knowledge graph's vault nodes, see above) — **not** from `TurnNode` directly, since an `InferenceNode` structurally has nothing to cite | the pre-ADR-019 `Footnote.sources` | Shipped as the field `CitedClaimNode.sources`, not a graph edge |
+| `PINNED_IN` | `TurnNode → Note` (the Excerpt) | This turn is source material for the Excerpt | `pinned_turns`/`excerpt_slug` (unchanged in shape) | Shipped as those fields, not a graph edge |
+| `RECALLS` | `TurnNode → any node` | This turn's `RECALL` pulled in this node beyond the default rolling history — persisted as `TurnNode.recalls: list[RecallRef]` (`{node_id, node_kind, chat_slug}`), a pointer only, never a duplicate of the recalled content | new, see [`RECALL`'s resolved behavior](#recalls-resolved-behavior) below | Shipped as the field `TurnNode.recalls`, not a graph edge |
 | `WARRANTS` | `CitedClaimNode \| InferenceNode → WarrantNode` | This claim's warrant — why its grounds support it | — new, see [Argumentation structure](#argumentation-structure-toulmin) | Shipped |
 | `REBUTS` | `CitedClaimNode \| InferenceNode → CitedClaimNode \| InferenceNode` | This claim states an exception to, or contradicts, that one | — new, see [Argumentation structure](#argumentation-structure-toulmin) | Shipped |
 | `PRODUCES` | `TurnNode → MediaNode` | This turn generated this media artifact | — new, see [Media nodes](#media-nodes) | Shipped (schema only — no generator produces `media` yet) |
@@ -127,18 +128,17 @@ repeatedly, self-reporting one reasoning step per call; per its own docs, it "re
 standard tool-calling capabilities... any LLM supporting basic function calls can use it."
 `ThinkingNode`/`REVISES`/`BRANCHES_FROM` above are that shape, generalized onto this graph.
 
-This matters most specifically for local, hardware-constrained deployments (today's
-`qwen2.5-3b`/`qwen2.5:7b-32k`): a `THINK:`-style marker tool is a way to get reasoning-*shaped*
+This matters most specifically for local, hardware-constrained deployments (small local models such as
+`qwen2.5:7b-32k`): a `THINK:`-style marker tool is a way to get reasoning-*shaped*
 behavior out of a small model's existing compute budget, not a nice-to-have for a cloud-backed
-deployment that could just use a native reasoning model directly. When to advertise the tool in
-the system prompt: the natural gate is a model-category flag (`has_native_reasoning`, see
-[ADR-019](../adr/ADR-019-persisted-format-governance-and-migrations.md) §3a, itself
-deferred), not a separate mechanism.
+deployment that could just use a native reasoning model directly. The tool is advertised only when
+`chat.has_native_reasoning` is `false` (default `true`): a model that reasons natively does not need it. A `THINK:`
+line is recorded in `TurnNode.thoughts` and not in `tool_calls`.
 
 ## Argumentation structure (Toulmin)
 
-**Schema shipped in `CHAT_SCHEMA_VERSION = 3`; populated from the model's own `FOOTNOTES_JSON`
-self-report as of 2026-09-10** (`prismarium/agents/chat_agent.py`'s `_RawFootnote`/`_claim_from_raw`/
+**Introduced in schema version 3 (the current version is 5); populated from the model's own `FOOTNOTES_JSON`
+self-report** (`prismarium/agents/chat_agent.py`'s `_RawFootnote`/`_claim_from_raw`/
 `_resolve_rebuts` — same typed-block-plus-deterministic-validation path `sources`/`relation`
 already use, not prompt-behaviour coaching). Formal academic
 writing is this chat harness's primary use case, and `CitedClaimNode`/`InferenceNode` alone only
@@ -327,9 +327,7 @@ No new node types — this reuses both shapes already on the table, only adding 
   return an `AssetMediaNode`; `svg`/`latex`/`drawio` are small text, decoded and returned directly
   as an `InlineMediaNode`, no file written. Either way the client includes the response in its
   next `POST /chat` call. `svg`/`latex`/`drawio` can also skip this endpoint entirely and be built
-  client-side (pasted source) instead of uploaded as a file — added 2026-08-18 alongside real file
-  upload, after cservinl pointed out nobody hand-writes SVG/LaTeX/drawio source; pasting was
-  originally the *only* path for these three, which was the actual gap.
+  client-side (pasted source) instead of uploaded as a file.
 - `POST /chats/{slug}/attachments/promote` — the L1/L2 → L3 step described below. Takes any
   attachment (an already-uploaded `AssetMediaNode`, or a client-built `InlineMediaNode`) and
   writes it as a real vault [Note](../concepts/note.md) with a companion file
@@ -355,7 +353,7 @@ distinction the mechanism was named for.
   unstyled code block, never actually rendered as a diagram/formula. No pipeline exists.
 - `jpg`: stored, servable (`GET /vault/assets/{path}`, `.jpg` was already in `_ALLOWED_ASSET_EXTS`
   before this pass), and shown in the UI as a real `<img>` — but the *model* still can't see it.
-  `ChatLLM.complete()` (`prismarium/services/chat_llm.py:152`) takes `messages: list[dict]` of plain
+  `ChatLLM.complete()` (`prismarium/services/chat_llm.py`) takes `messages: list[dict]` of plain
   `{"role", "content": str}` — no multimodal/vision path exists anywhere in the transport layer.
   This is unchanged by attachment promotion; promoting a jpg makes it a searchable vault Note, not
   a visible one.
@@ -398,7 +396,7 @@ raw history by token budget, oldest first, regardless of relevance) with an actu
 selection decision over the graph. Not necessarily the same component as `ChatAgent` itself,
 which today conflates "decide what context to send" with "run the tool-calling loop."
 
-**Resolved (2026-08-05): relevance is decided in two separate places, neither of which is a new
+**Resolved: relevance is decided in two separate places, neither of which is a new
 loop.** This is the part worth being precise about, since it's easy to misread as "RECALL runs
 its own search loop":
 
@@ -484,8 +482,8 @@ inside `RECALL` itself.
   `priority="interactive"` pattern for live chat — and degrades immediately to a cheap
   recency-order fallback on denial, rather than waiting or adding load to an already-stressed
   local machine.
-- **Advertised unconditionally (all models)** — unlike `THINK:`, which stays gated by the
-  deferred model-category flag (§3a). `RECALL` is core memory/retrieval, not a reasoning-shape
+- **Advertised unconditionally (all models)** — unlike `THINK:`, which is hidden when
+  `chat.has_native_reasoning` is true. `RECALL` is core memory/retrieval, not a reasoning-shape
   emulation for weak models.
 - **Size-aware.** Queries with an actual remaining-budget parameter
   (`context_window - already-assembled tokens`, the same accounting `respond()`'s existing
@@ -515,185 +513,32 @@ inside `RECALL` itself.
 
 ## Status
 
-Shipped 2026-08-05 (ADR-019 v2, `CHAT_SCHEMA_VERSION = 2`, with a v1→v2 migration for chats saved
-before this cutover): the v2 node/edge taxonomy above (the v3 rows — Toulmin, media, attachments —
-shipped later, see the dated entries below), `SessionOrchestrator` (default assembly + `graph_for()`),
-and `RECALL` (`chat_tools.py`'s `TOOLS`
-registry) — all backed by tests, including a real (not mocked) short `max_wait` exercise of
-`resource_lock.lease()`'s degrade path. The frontend (`+page.svelte`) renders `claims`/`thoughts`/
-`recalls` per turn, styled per node kind.
+`CHAT_SCHEMA_VERSION` is 5. Each version after the first added to the shape, and each migration is a no-op except the first:
 
-**Cross-session `RECALL` — also shipped 2026-08-05, same day it was raised.** `RECALL` now also
-searches a bounded set of *other* chats' session graphs, not just the active one — cservinl's
-framing: other chats searched "with a lower grade of attention" than the current one.
+| Version | Added |
+|---|---|
+| 2 | The node and edge taxonomy above, replacing the flat `ChatMessage`; the migration from 1 converts the old messages |
+| 3 | `qualifier`, `warrant` and `rebuts` on claims; `media`, `attachments` and `attached_slugs` on turns |
+| 4 | `paraphrase` split from `citation`; existing `citation` data is left as it was |
+| 5 | `Chat.system_prompts` and `TurnNode.system_prompt_index`: which system prompt produced each turn |
 
-- **Scope cap**: only the `_RECALL_CROSS_CHAT_LIMIT` (8) most-recently-modified *other* chats
-  (`VaultService.list_chats()`, sorted by `modified_at`) get their graph rebuilt and embedded per
-  `RECALL` call — cservinl's justification: recalling every chat in the vault gets more expensive
-  without bound as the vault grows, and the most recently active other chats are the ones most
-  likely to actually be relevant to what's being discussed right now, so that's the
-  well-justified place to cut rather than an arbitrary one. This is what keeps the engine-choice
-  argument ("a session's own graph is small enough to rebuild for free, every call") true even
-  with cross-chat search on — the cap bounds it back down to single-chat scale × a constant,
-  not vault-wide scale.
-- **The discount**: cross-chat candidates' cosine scores are multiplied by
-  `_RECALL_CROSS_CHAT_DISCOUNT` (0.7) before ranking — an in-chat match wins unless a cross-chat
-  one is substantially more relevant.
-- **Addressing**: `RecallRef` gained `chat_slug: str | None` (`None` = same chat, otherwise the
-  source chat's slug) — `node_id` alone is only unique within one chat's own graph. This is also
-  the exact field the [memory tiers](#memory-tiers-l1--l2--l3) section above uses to distinguish
-  L2 from L3.
-- **Degrade path drops cross-chat entirely, doesn't guess**: when the embedding lease is denied
-  or fails, `RECALL` degrades to recency order for the *active* chat only — there's no principled
-  way to interleave cross-chat recency against a discount weight without embeddings, so it isn't
-  attempted.
-- **Active chat excluded** from its own cross-chat search (`_recent_other_chats()`) — its own
-  candidates already arrive via `session_graph`, tagged `chat_slug: None`; nothing about this
-  path re-adds them a second time, self-tagged.
-- **Not free just because it's capped**: `list_chats()` fully parses every `.sess` file in the
-  vault just to read `modified_at` off each, before the cap even applies — see the comment on
-  `_recent_other_chats()`. Fine at today's vault-chat-count scale; a real per-turn latency
-  regression here would call for a lightweight slug+`modified_at`-only listing, not a smaller cap.
+**Built:** the session graph and `SessionOrchestrator`; `RECALL`, over this chat and the eight most recently
+modified other chats (their scores multiplied by 0.7), degrading to recency order for the active chat when the
+embedding lease is denied; claims with Toulmin qualifier, warrant and rebuttal, validated as described above;
+attachments (upload, inline snippets, references by slug) and their promotion to a note; `THINK`; the
+`citation`/`paraphrase`/`attribution`/`relational` relations and the faithfulness check
+(see [Chat](chat.md)); the model list for regeneration.
 
-**Documented 2026-08-17, no code change**: the [memory tiers](#memory-tiers-l1--l2--l3) section —
-purely naming for `bounded_history()` + `RecallRef.chat_slug`'s existing L1/L2/L3 split, and the
-[mental model](#mental-model-quick-definitions) section clarifying turn/pair/regeneration/branch
-terminology.
+**Not built:**
 
-**Implemented 2026-08-17 on branch `chat-schema-v3-toulmin-media-attachments`, not yet merged to
-`main` (working tree clean, PR not yet opened — blocked on a `gh auth login` re-auth, not on any
-remaining code) — `CHAT_SCHEMA_VERSION = 3`, backend, and frontend, all three commits:**
-
-- **Toulmin argumentation extension** — `WarrantNode`, `Qualifier`, `qualifier`/`warrant`/`rebuts`
-  fields on `CitedClaimNode`/`InferenceNode`, `WARRANTS`/`REBUTS` graph edges. See
-  [Argumentation structure](#argumentation-structure-toulmin). Covered by
-  `tests/unit/storage/test_vault_models_chat.py` and `tests/unit/agents/test_session_graph.py`.
-  Renders in the UI (qualifier badge, warrant text + backing links, a "rebuts" jump-link) — nothing
-  populates the fields yet, so this is currently dead code path in practice, exercised by tests
-  only, exactly like `ThinkingNode` below.
-- **`InlineMediaNode`/`AssetMediaNode`** (the `MediaNode` union) — kinds `svg`/`latex`/`drawio`
-  (inline) and `jpg`/`pdf` (asset-backed), `PRODUCES` edge for assistant-generated media. Still no
-  generator exists for *any* kind (`ThinkingNode`-style honesty holds) — but `jpg`/`pdf` do have a
-  real producer now, just from the human side: attachment upload (below), not generation.
-- **Attachments** — `TurnNode.attachments`/`attached_slugs`, `ATTACHES` graph edge (`REFERENCES`
-  is a documented concept, not a graph edge — see [Attachments](#attachments-human-turn-input)).
-  Two new endpoints, both tested (`tests/unit/server/test_chat_route.py`):
-  - `POST /chats/{slug}/attachments/upload` (multipart, jpg/pdf only, sniffed by magic bytes) —
-    writes an *ephemeral* file under `<chats_dir>/<slug>-attachments/`, returns an `AssetMediaNode`
-    for the client to include in its next `POST /chat` (`ChatRequest.attachments`/
-    `attached_slugs`, also v3). svg/latex/drawio need no upload step — built client-side, sent
-    directly, no ephemeral file at all.
-  - `POST /chats/{slug}/attachments/promote` — turns any attachment (ephemeral upload or inline)
-    into a real vault [Note](../concepts/note.md) with a companion file (`VaultService.create_note()` +
-    `COMPANION_EXTS`, gained `.jpg`/`.jpeg`/`.tex`/`.drawio` this pass), referenced going forward
-    via `attached_slugs` — the L1/L2 → L3 promotion path the [memory tiers](#memory-tiers-l1--l2--l3)
-    section anticipates. A promoted `.pdf` gets a real extracted body (see below), not an empty one.
-  - `GET /models` — lists available models (Ollama `/api/tags`, degrading to just the current model
-    for other providers or on failure) — not attachment-specific, but shipped alongside this work to
-    populate the frontend's per-turn regenerate model picker (`RegenerateTurnRequest.model` already
-    accepted any model name; only discovery was missing).
-  - Frontend: compose-box attachment toolbar (file picker, inline svg/latex/drawio textarea, vault-
-    slug reference input, pending chips), and turn rendering for `media`/`attachments`/
-    `attached_slugs` (jpg → `<img>`, pdf → link, svg/latex/drawio → labeled unrendered code block,
-    slugs → clickable chips) — via a shared blob-URL cache for the auth-header gap plain `<img src>`
-    can't close (same pattern `htmlFrameSrc` already used for HTML notes). `npx svelte-check`
-    (0 errors) and `npm run build` clean; **verified live in the desktop app (2026-08-18)**
-    — chat, THINK, vault-topic priming, relation classification, and svg/latex/drawio upload
-    all exercised against a real vault and a real OpenRouter backend.
-  - **Closed along the way, not new schema**: the PDF→MD gap tracked in `TODO.md` since 2026-08-11
-    — promoting a PDF attachment made it load-bearing rather than a future nice-to-have.
-    `zotero_routes.py`'s `_pdf_bytes_to_md` moved to `vault.py` as `pdf_bytes_to_md()` (no Zotero
-    dependency, belongs at the service layer both callers share); `ensure_md_format()` now branches
-    on `.pdf` the same way it already branched on `.html`; `generate_md_format()`
-    (`POST /notes/{slug}/md`) resolves the real companion via `find_companion()` instead of only
-    ever accepting `node.path.suffix == ".html"`. Also found and fixed in the same pass:
-    `get_note()` never populated `original_ext` at all (only `get_source()` did) — see
-    [Note](../concepts/note.md#fields).
-- **Migration**: `_migrate_chat_v2_to_v3` is a no-op identity function (purely additive schema,
-  nothing to restructure) — covered by `test_v2_chat_migrates_to_v3_with_empty_defaults`.
-- **Committed JSON schemas regenerated**: `schemas/warrant-node.schema.json`,
-  `schemas/inline-media-node.schema.json`, `schemas/asset-media-node.schema.json` added;
-  `schemas/{chat,turn-node,cited-claim-node,inference-node}.schema.json` updated. Drift test
-  (`tests/unit/storage/test_schema_export.py`) green.
-- **Still open, deliberately unresolved rather than guessed at**: whether `CitedClaimNode.sources`
-  / `WarrantNode.backing` can reference a session-local `MediaNode.id`, not just vault-wide slugs
-  — `sources`/`backing` stay vault-slug-only for this pass.
-- **Real, undisguised gaps that remain** (not schema issues, transport/pipeline ones): a `jpg`
-  attachment can't be *seen* by the model — `ChatLLM.complete()` is text-only, no multimodal path.
-  `svg`/`latex`/`drawio` never render as an actual diagram/formula, only as code. Neither has a
-  generator either (nothing produces `media`, the assistant-output side, at all).
-
-**Implemented 2026-08-18, same branch — `CHAT_SCHEMA_VERSION = 4`:**
-
-- **`ThinkingNode` population.** `has_native_reasoning: bool` (default `True`) added to
-  `ChatConfig`, threaded through the same read-only property chain `context_window` already
-  uses (`ChatLLM` → `SessionOrchestrator` → `ChatAgent`) — no new plumbing pattern. A `THINK:`
-  marker tool (`chat_tools.py`'s `TOOLS` registry) is advertised in the system prompt only when
-  `has_native_reasoning` is `False`; `respond()` diverts a matched `THINK:` line entirely into
-  `TurnNode.thoughts` (not also `tool_calls`, unlike `RECALL`'s dual bookkeeping — a THINK step
-  has nothing distinct to say in both places). `revises`/`branches_from` are still schema-only —
-  nothing generates a `THINK:` line referencing another thought's id yet.
-- **`relation` taxonomy split**: `CitedClaimNode.relation`'s old merged `citation` ("direct quote
-  or close paraphrase") split into `citation` (verbatim quote) and a new `paraphrase` (close
-  restatement). `_migrate_chat_v3_to_v4` is a deliberate no-op — old `"citation"` data is
-  genuinely ambiguous and is left as-is under the narrower meaning, not reinterpreted. Frontend
-  gained a 5th `.claim-box-*`/`.claim-ref-*`/`.claim-relation-*` color variant (amber) alongside
-  the existing four.
-- **"Copy vault slug" button** on the vault item viewer toolbar (`navigator.clipboard.writeText`
-  — first clipboard usage in this frontend) — pairs with the chat compose box's pre-existing
-  `vault slug…` attach input, which already accepted a pasted slug with no validation.
-
-Still genuinely open:
-
-- **`RECALL` relevance-ranking quality** — cosine similarity over `embed_texts()` vectors is the
-  current ranking; nothing about the taxonomy or storage model would need to change if the ranking
-  approach itself is later revisited, since ranking is purely an in-memory concern at query time.
-- **Cross-chat scope beyond "N most recent"** — an explicit per-chat opt-in/link (rather than
-  purely recency-driven) was considered and deliberately not built this pass — bigger scope than
-  extending `RECALL`, would need its own UI/config, and recency already gives a reasonable default
-  without asking the user to curate anything up front.
-
-**Implemented 2026-09-10 — Toulmin `qualifier`/`warrant`/`rebuts` population** (Phase B of the
-knowledge-graph-tools grand plan, no schema/migration change — the v3 fields above had shipped
-with nothing populating them):
-
-- `_RawFootnote` (`prismarium/agents/chat_agent.py`) validates the three optional keys on parse —
-  same terms as `relation`, a malformed value fails that entry rather than silently degrading.
-- `_resolve_rebuts` translates the model's same-turn `[^N]` index (the only handle its self-report
-  has) into the target claim's real `id`; an index with no matching claim, or equal to the claim's
-  own, drops the whole claim. Cross-turn `rebuts` stays out of scope.
-- `_prune_dangling_rebuts` fixed-point-drops a claim whose `rebuts` target was itself dropped
-  (its own bad `rebuts`, or later an unresolvable `sources`/`warrant.backing` slug) — added after
-  a PR #105 Copilot review caught the gap: without it, a surviving claim could keep a `rebuts` id
-  pointing at nothing, and `session_graph.py`'s `REBUTS` edge would silently create a phantom node
-  for it.
-- Two more findings from the same PR #105 review round: `rebuts` is `StrictInt`, not plain `int`
-  (lax `int` silently coerced `true`->`1`/`1.0`->`1` into a real `REBUTS` edge from a malformed
-  value); and a duplicate `index` across two entries in one self-report now drops both/all of
-  them, rather than `by_index` picking one arbitrarily while the UI's DOM anchor picks another.
-- Copilot's cross-reference from the `rebuts`-coercion finding pointed at the *entry's own*
-  `index` field too, which had the identical plain-`int` gap and is the more consequential of the
-  two -- `index` is the primary key `[^N]` matching, duplicate-index detection, and `rebuts`
-  resolution all key off. Also switched to `StrictInt`.
-- Same finding, one more layer: `StrictInt` alone still let `0`/negative values through
-  (strictly-typed, but not a real 1-based marker) — added `gt=0`.
-- Separately: `system_prompt_footnote_section()`'s `warrant` description defined it purely as
-  "why the sources support this claim," but `InferenceNode` (`ai-inference`, always empty
-  `sources`) is schema-supported for `warrant` too — the model had no coherent instruction for
-  that case. Reworded to cover both: sourced claims (why the sources support it) and
-  `ai-inference` (the reasoning process itself, `backing` left empty).
-- `ChatAgent._warrant_resolves` validates `warrant.backing` exactly like `_sources_resolve`
-  validates `sources` — an unresolvable slug drops the claim.
-- `system_prompt_footnote_section()` declares the three keys and their vocab as an optional
-  addition to the existing `FOOTNOTES_JSON` block — no new prose behaviour to teach, just a typed
-  slot the model may fill in.
-- Frontend's rebuts jump-link (dead code since the schema-only pass — it assumed `claim.rebuts`
-  was an index) fixed to resolve the `id` it actually receives back to the target's index.
-- Later PR #105 round: `ai-inference` + non-empty `warrant.backing` is a self-contradiction (an
-  `InferenceNode` has no document behind it) — rejected at parse time, and also at the
-  no-grounding override's second `InferenceNode` construction site, which could otherwise carry a
-  collapsed `CitedClaimNode`'s legitimately-backed warrant across the type boundary.
-- See [Argumentation structure](#argumentation-structure-toulmin) for the full validation rules.
+- No generator produces `TurnNode.media`, so `PRODUCES` has no producer, for any of the five kinds.
+- SVG, LaTeX and draw.io content is shown as code and never rendered; a JPEG is shown to the user but cannot be seen
+  by the model, because the transport is text-only. A promoted PDF's extracted text, not the file, reaches the model.
+- `ThinkingNode.revises` and `branches_from` are never set.
+- A claim's `sources` and a warrant's `backing` accept vault slugs only, not the id of a session-local media node.
+- `RECALL` cross-chat scope is the most recent chats, with no way to link a chat explicitly.
+- `RECALL` ranks by cosine similarity of the embedding model's vectors; `list_chats()` parses every chat file to
+  find the most recent, which is fine for a few chats and would be the first cost to remove.
 
 ## Verification notes
 
@@ -708,4 +553,17 @@ Checked against `build_session_graph` in `prismarium/agents/session_graph.py`:
 - The graph's node kinds are `turn`, `tool_call`, `thought`, `claim`, `warrant` and `media`. `InferenceNode` and
   `CitedClaimNode` are both `claim` nodes, and a rebuttal is the `rebuts` field with a `REBUTS` edge; there is no
   separate rebuttal node.
+
+Checked against the rest of the code:
+
+- The turn and claim models have exactly the fields in the node table, with `paraphrase` among the relations,
+  `Qualifier` is `certain`, `probable`, `possible` or `tentative`, and `MediaKind` is `svg`, `latex`, `drawio`, `jpg`
+  or `pdf`.
+- `has_native_reasoning` exists in `ChatConfig` with default `true`; the `THINK` tool is hidden when it is true.
+- `networkx` is declared in `pyproject.toml`, and the installed `kuzu` is 0.11.3.
+- `RECALL` is advertised to every model; its lease wait is 0.5 s, it reads at most eight other chats and discounts
+  their scores by 0.7.
+- The sections on memory tiers, `SessionOrchestrator` and `RECALL`'s resolved behavior describe a design that the
+  code follows; the code that implements them is now in `agents/session_orchestrator.py` and `services/chat_tools.py`,
+  where this document's older text refers to `ChatAgent` methods.
 

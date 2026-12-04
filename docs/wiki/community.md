@@ -35,7 +35,8 @@ Prismarium publishes no email address. All communication, including private repo
 ## What the organization provides
 
 The [Prismarium organization](https://github.com/Prismarium) holds both repositories, `prismarium-server` and
-`prismarium-desktop`. Its `.github` repository supplies what applies to every repository in it:
+`prismarium-desktop`. Its `.github` repository supplies what applies to every repository in it; the server repository
+also carries its own copy of the issue forms, in `.github/ISSUE_TEMPLATE/`:
 
 | Item | What it gives the community |
 |---|---|

@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Ask a question or get help
+    url: https://github.com/Prismarium/prismarium-server/discussions/categories/q-a
+    about: Questions about setting up or using Prismarium belong in Discussions, not in issues.
+  - name: Suggest an idea
+    url: https://github.com/Prismarium/prismarium-server/discussions/categories/ideas
+    about: Talk an idea through in Discussions first; a request that is agreed there becomes an issue.
+  - name: Report a security problem
+    url: https://github.com/Prismarium/prismarium-server/security/advisories/new
+    about: Do not open a public issue. Use private vulnerability reporting.

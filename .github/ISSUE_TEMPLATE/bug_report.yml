@@ -1,0 +1,71 @@
+name: Bug report
+description: Something does not work the way the documentation says it should.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. Questions ("how do I...?") go to [Discussions](https://github.com/Prismarium/prismarium-server/discussions/categories/q-a), and security problems go to [private vulnerability reporting](https://github.com/Prismarium/prismarium-server/security/advisories/new), not here.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Which part?
+      options:
+        - Server (prismarium-server)
+        - Desktop app (prismarium-desktop)
+        - Documentation
+        - Container image or Helm chart
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The image tag, the release, or the commit. For the server, `prismarium --version` prints it.
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How is it installed?
+      options:
+        - Container (Podman)
+        - Container (Docker)
+        - Kubernetes (Helm chart)
+        - From source
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Host operating system and architecture
+      placeholder: "Debian 13, x86_64"
+    validations:
+      required: true
+  - type: input
+    id: llm
+    attributes:
+      label: Language-model backend, if the bug involves it
+      placeholder: "Ollama 0.x with qwen2.5:7b, or OpenRouter, or llama.cpp"
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, what you saw, and what you expected to see instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: "Relevant lines from the server log (`GET /logs`, or `~/.local/share/prismarium/logs/`). Remove API keys, passwords and anything private before pasting."
+      render: text

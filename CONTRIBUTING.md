@@ -77,7 +77,7 @@ The `main` branch is protected by the repository ruleset `main-protect`:
 A new pull request is pre-filled from the organization's template, which asks what changed and why, and for
 confirmation that `pytest` passes, the documentation and the matching spec are updated, behavior has a test (or the
 spec says it has none), and nothing private is included. The template lives in the Prismarium organization's
-`.github` repository. Issues use forms from the same place: a bug report, a feature request and a platform request.
+`.github` repository. Issues use forms: a bug report, a feature request and a platform request.
 
 ### Review Process
 

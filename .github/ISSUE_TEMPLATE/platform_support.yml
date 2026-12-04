@@ -1,0 +1,32 @@
+name: Bring Prismarium to another platform
+description: You want to run or build Prismarium on a platform it does not support yet, or maintain that support.
+labels: ["help wanted"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The server targets Linux and runs in a container. The desktop app is Linux only for now. Other platforms are left to people who use them. See the platform table in the [setup overview](https://github.com/Prismarium/prismarium-server/blob/main/docs/wiki/setup/README.md#platforms).
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - macOS (desktop app)
+        - macOS (server in a container)
+        - Windows (desktop app)
+        - Windows (server in a container)
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: state
+    attributes:
+      label: What have you tried, and what happened?
+  - type: dropdown
+    id: maintain
+    attributes:
+      label: Would you maintain the platform afterwards?
+      options:
+        - "Yes"
+        - "Maybe"
+        - "No, I only need it to work once"

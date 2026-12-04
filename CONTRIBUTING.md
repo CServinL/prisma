@@ -74,27 +74,10 @@ The `main` branch is protected by the repository ruleset `main-protect`:
 
 ### PR Template
 
-```markdown
-## Description
-Brief description of the changes
-
-## Type of Change
-- [ ] Bug fix (non-breaking change which fixes an issue)
-- [ ] New feature (non-breaking change which adds functionality)
-- [ ] Breaking change (fix or feature that would cause existing functionality to not work as expected)
-- [ ] Documentation update
-
-## Testing
-- [ ] Tests pass locally
-- [ ] New tests added for new functionality
-- [ ] Manual testing completed
-
-## Related Issues
-Fixes #(issue number)
-
-## Additional Notes
-Any additional information or context
-```
+A new pull request is pre-filled from the organization's template, which asks what changed and why, and for
+confirmation that `pytest` passes, the documentation and the matching spec are updated, behavior has a test (or the
+spec says it has none), and nothing private is included. The template lives in the Prismarium organization's
+`.github` repository. Issues use forms: a bug report, a feature request and a platform request.
 
 ### Review Process
 

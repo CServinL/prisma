@@ -177,7 +177,7 @@ def build_search_router(
 
     @router.get("/deep")
     def deep_search(q: str = Query(..., min_length=1)) -> list[DeepSearchResult]:
-        """Semantic search: Ollama reasons over the knowledge graph, falls back to graph scoring."""
+        """Semantic search: knowledge-graph ranking combined with the vector index; falls back to graph scoring, then to keyword search. No language model is called."""
         query_stems = _significant_words(q)
         indexer = get_indexer()
         ollama_results = indexer.ollama_deep_search(q, top_k=15, chroma=get_chroma())

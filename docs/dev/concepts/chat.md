@@ -30,7 +30,7 @@ model selection, rendering and persistence — is specified in [Chat](../specs/c
 | `system_prompts` | list[str] | Deduplicated pool of every distinct system prompt used across the chat's turns; assistant turns point into it with `system_prompt_index` |
 | `excerpt_regenerating` | bool | API-response-only — true while a background job regenerates the Excerpt after a pin or unpin; the UI keeps showing the previous Excerpt meanwhile |
 | `excerpt_summary_html` | str \| null | Rendered HTML of the Summary part of the Excerpt note; null when there is no Excerpt or it has no Summary |
-| `context_tokens_used` / `context_tokens_max` | int | API-response-only (never persisted) — how full the session's configured history budget is, see [Context management](../specs/chat.md#context-management) |
+| `context_tokens_used` / `context_tokens_max` | int | API-response-only (never persisted) — how full the session's configured history budget is, see [Context management](../specs/chat.md) |
 
 ### TurnNode fields
 
@@ -43,16 +43,16 @@ this table is just the fields directly on `TurnNode` itself.
 |---|---|---|
 | `id` | str | Stable node id (uuid4) — how branches and `RecallRef`s address a specific turn regardless of its position in `messages` |
 | `role` | `ChatRole` | `user` \| `assistant` |
-| `content` | `RichContent` | `{format, value, rendered_html}` — the text layer (ADR-019's two-layer model). `format` supports `md`/`html`/`svg`/`latex`; only `md` is actually rendered today. `rendered_html` is API-response-only (sanitized HTML of `value`, computed fresh on every read, never persisted) — the UI deliberately does not use it for chat turns (see [Rendering](../specs/chat.md#rendering)), it exists for future format support and any other consumer |
+| `content` | `RichContent` | `{format, value, rendered_html}` — the text layer (ADR-019's two-layer model). `format` supports `md`/`html`/`svg`/`latex`; only `md` is actually rendered today. `rendered_html` is API-response-only (sanitized HTML of `value`, computed fresh on every read, never persisted) — the UI deliberately does not use it for chat turns (see [Rendering](../specs/chat.md)), it exists for future format support and any other consumer |
 | `timestamp` | datetime | |
-| `tool_calls` | list[`ToolCallNode`] | Which tools (see [Tool use](../specs/chat.md#tool-use)) this turn invoked, with what args, and — unlike the pre-ADR-019 model — the persisted `result` too, so a later turn's `RECALL` can find it |
+| `tool_calls` | list[`ToolCallNode`] | Which tools (see [Tool use](../specs/chat.md)) this turn invoked, with what args, and — unlike the pre-ADR-019 model — the persisted `result` too, so a later turn's `RECALL` can find it |
 | `thoughts` | list[`ThinkingNode`] | Reasoning steps, populated by the `THINK:` marker tool when the active model's `has_native_reasoning` is `false`. `revises`/`branches_from` (referencing another thought's id) are still schema only — nothing generates those, see [Chat session graph](../specs/chat-session-graph.md#status) |
 | `claims` | list[[Claim](claim.md)] (`CitedClaimNode` \| `InferenceNode`) | Per-claim attribution — what kind of sourcing backs each claim, and which document(s) |
 | `model` | str \| null | The model that actually generated *this* message. `null` for user messages. Distinct from `Chat.model` (the chat's current setting): this is what generated this specific historical reply, so it stays correct even after the chat's active model changes |
 | `alternates` | list[`TurnNode`] | Prior attempts at this same turn, preserved (not discarded) when regenerated via `POST /chats/{slug}/turns/{index}/regenerate` — each alternate keeps its own `model`, so different models' answers to the same prompt stay comparable |
 | `recalls` | list[`RecallRef`] | Pointers to session-graph nodes this turn's `RECALL` calls pulled in beyond the default rolling history — a reference, never a duplicate of the recalled content, see [Chat session graph](../specs/chat-session-graph.md) |
 | `media` | list[`MediaNode`] | v3 — media the *assistant* generated this turn (`PRODUCES` edge). Schema only, no generator exists for any kind yet — see [Chat session graph](../specs/chat-session-graph.md#media-nodes) |
-| `attachments` | list[`MediaNode`] | v3 — media the *human* attached as input this turn (`ATTACHES` edge). See [Attachments](../specs/chat.md#attachments) |
+| `attachments` | list[`MediaNode`] | v3 — media the *human* attached as input this turn (`ATTACHES` edge). See [Attachments](../specs/chat.md) |
 | `system_prompt_index` | int \| null | Index into `Chat.system_prompts` of the system prompt this turn was generated with, so an unchanged prompt is stored once per chat and not once per turn |
 | `system_prompt_text` | str \| null | Transient carrier for that prompt's text, set when a reply is generated and never persisted; the resolved answer lives in `system_prompt_index` |
 | `attached_slugs` | list[str] | v3 — vault `Note`/`Source`/`Chat` slugs the human referenced as input this turn (conceptually `REFERENCES`, not a graph edge — see [Chat session graph](../specs/chat-session-graph.md#attachments-human-turn-input)) |
@@ -88,5 +88,5 @@ this table is just the fields directly on `TurnNode` itself.
   (nothing turns a request into a `media` entry today).
 - **Vision/multimodal input** — a `jpg` attachment is stored and displayable in the UI, but the
   model itself can't see it; `ChatLLM.complete()` has no multimodal path.
-- **Sticky per-chat model override** — see [Model selection](../specs/chat.md#model-selection); today only a one-off
+- **Sticky per-chat model override** — see [Model selection](../specs/chat.md); today only a one-off
   regenerate override exists, not a way to change which model a chat defaults to going forward.

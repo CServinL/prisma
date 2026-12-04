@@ -13,7 +13,7 @@ The method is one of these, strongest first:
 - **Stated.** Said by the maintainer, with no measurement behind it.
 - **Not checked.**
 
-Checked against `main` at `0447989`. Guarded by tests: every route (`test_docs_routes.py`), every
+Checked against `main` at `0447989`; the specifications added later were checked against `main` at `d16891d`. Guarded by tests: every route (`test_docs_routes.py`), every
 `prismarium` command and option (`test_docs_cli.py`), every TOML example (`test_docs_toml.py`), every
 concept field table (`test_concept_fields.py`), and that every code-style name in the docs exists in the code
 (`test_docs_identifiers.py`). A name existing does not prove the sentence around it is true.
@@ -101,9 +101,19 @@ concept field table (`test_concept_fields.py`), and that every code-style name i
   where the code disagreed. Not checked: the field descriptions of `claim.md` beyond what its prose states; the
   media-rendering and per-chat-model-override notes in `chat.md`; the dedup behavior in `zotero-item.md` beyond the
   relevance endpoint, which was read and matches.
-- **specs/research-streams.md:** read, with each requirement tied to a test or marked as untested.
-  **specs/chat-session-graph.md**: the node and edge tables were compared with `session_graph.py`; the rest is
-  **not checked**. **specs/chat.md** is **not checked**.
+- **specs/ (all of them):** each spec names the commit it was read against and, row by row in its Acceptance
+  table, which requirement is covered by a named test and which is not. Every claim in a spec was read in the code
+  it describes; behavior that was only read, not run, is not marked as run. These were also **run**: the stream run
+  (`research-streams`), the knowledge-graph re-extraction behavior (`knowledge-graph-indexer`), and the legacy chat
+  transcript conversion. **Not checked:**
+  `knowledge-graph-indexer` covers the query and cache methods only in outline (`kg_queries.py`); `sync` was checked
+  on the server side only (the desktop client's side was not read); no spec was checked against a running model,
+  Zotero, ChromaDB or a container.
+- **specs/chat.md** and **specs/chat-session-graph.md:** the node, edge and field tables, the claim pipeline, the
+  schema versions and `RECALL`'s constants were compared with the code and corrected where they disagreed (the
+  `paraphrase` relation, the faithfulness check, the tools that exist, `THINK`, the status of the Toulmin fields).
+  **Not checked:** the UI behavior they describe, which has no tests and was read only for the points named in
+  `chat.md` R22 and R23.
 - **adr/** are unchanged records. **research/** are dated measurements.
 - **CONTRIBUTING.md:** the branch rules (read from the repository ruleset `main-protect`, not only the older
   branch-protection API, which omits signed commits and linear history), the labels and the discussions setting
@@ -114,7 +124,7 @@ concept field table (`test_concept_fields.py`), and that every code-style name i
   The rest is policy, not fact, and is **not checked**: it describes roles and processes that do not exist yet
   (subject matter experts, an RFC process where decisions are recorded as ADRs, beta and release-candidate
   phases, a six-month support window for the previous major version, monthly, quarterly and annual
-  communications). The project has no GitHub releases or tags; the version is `0.4.1` in `VERSION`.
+  communications). The version is `0.4.1` in `VERSION`.
 - **SECURITY.md:** a "Current state" section was added from verified facts: no encryption code exists, the
   servers use no TLS options, there is no Dependabot configuration, and the repository settings (read through
   the GitHub API) show private vulnerability reporting disabled, Dependabot security updates disabled, and
@@ -123,4 +133,4 @@ concept field table (`test_concept_fields.py`), and that every code-style name i
   email addresses and the PGP-on-request line were removed, because the project publishes no email address.
 - **wiki/community.md:** every state in its tables was read through the GitHub API after the settings were
   applied (Discussions with its six categories, private vulnerability reporting, topics, the Wiki tab off,
-  secret scanning and push protection on, Dependabot security updates off, no Pages site, no releases or tags).
+  secret scanning and push protection on (they were switched off by the move to the organization and enabled again), Dependabot security updates off, no Pages site).

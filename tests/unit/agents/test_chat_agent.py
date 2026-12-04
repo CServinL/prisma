@@ -854,7 +854,6 @@ def test_extract_claims_rejects_non_integer_rebuts_values(bad_rebuts):
     # exists and isn't claim 2's own index, so a coercion to 1 would
     # resolve "successfully" if StrictInt weren't in effect -- this isn't
     # caught by the separate no-such-index/self-reference checks
-    # (github.com/CServinL/prismarium/pull/105, Copilot review).
     footnotes = json.dumps([
         {"index": 1, "relation": "citation", "sources": ["a"]},
         {"index": 2, "relation": "citation", "sources": ["b"], "rebuts": bad_rebuts},
@@ -873,7 +872,7 @@ def test_extract_claims_rejects_an_invalid_index(bad_index):
     # this pipeline keys off ([^N] matching, duplicate-index detection,
     # rebuts resolution) -- Copilot's cross-reference from the rebuts
     # finding to this same-shaped `index` field. 0/negative are strictly-
-    # typed but still not a real 1-based [^N] marker (PR #105 review).
+    # typed but still not a real 1-based [^N] marker.
     footnotes = json.dumps([{"index": bad_index, "relation": "citation", "sources": ["a"]}])
     reply = f"Weird claim[^1].\nFOOTNOTES_JSON: {footnotes}"
 
@@ -911,7 +910,6 @@ def test_extract_claims_drops_a_claim_that_rebuts_an_already_dropped_claim():
     # Claim 2 rebuts claim 1 -- resolved successfully at parse time (claim 1
     # was still a valid same-turn index then), but claim 1 no longer
     # exists, so claim 2 must be dropped too, not left pointing at nothing
-    # (github.com/CServinL/prismarium/pull/105, Copilot review).
     reply = (
         'Two claims here.\n'
         'FOOTNOTES_JSON: [{"index": 1, "relation": "citation", "sources": ["a"], "rebuts": 99}, '
@@ -927,7 +925,6 @@ def test_extract_claims_drops_both_claims_sharing_a_duplicate_index():
     # Two entries both self-report index 1 -- by_index (and the UI's
     # id="chat-turn-N-claim-1" DOM anchor) can't tell them apart, so both
     # are dropped rather than one winning arbitrarily
-    # (github.com/CServinL/prismarium/pull/105, Copilot review).
     reply = (
         'Two claims, same index.\n'
         'FOOTNOTES_JSON: [{"index": 1, "relation": "citation", "sources": ["a"]}, '
@@ -1028,7 +1025,7 @@ def test_turn_had_no_grounding_false_when_no_grounding_tool_was_called():
 
 
 def test_turn_had_no_grounding_false_when_zotero_search_returned_content():
-    # Copilot review on PR #97: search_vault empty + zotero_search real
+    # search_vault empty + zotero_search real
     # hits must not be forced into one inference block -- zotero_search is
     # just as much a grounding tool as search_vault/graph_context.
     tool_calls = [
@@ -1096,7 +1093,6 @@ def test_respond_preserves_qualifier_and_warrant_across_the_no_grounding_overrid
     # describes the model's own reasoning, which the prompt explicitly
     # supports, and there's exactly one self-reported claim here so keeping
     # its qualifier/warrant on the collapsed claim is unambiguous
-    # (PR #105 Copilot review).
     llm = MagicMock()
     llm.model = "test-model"
     llm.context_window = 1_000_000
@@ -1125,7 +1121,6 @@ def test_respond_no_grounding_override_drops_warrant_backing_when_collapsing_a_c
     # becomes an InferenceNode, which has no document behind it. Carrying
     # the backing across would recreate the same source-backed-inference
     # inconsistency _reject_backed_inference rejects at parse time
-    # (PR #105 Copilot review).
     llm = MagicMock()
     llm.model = "test-model"
     llm.context_window = 1_000_000
@@ -1406,7 +1401,6 @@ def test_respond_drops_a_claim_rebutting_another_dropped_for_bad_sources():
     # checked). Claim 2's sources don't resolve, so it's dropped by
     # respond()'s later filter -- claim 1 must cascade-drop too, not
     # survive pointing at a claim id no longer in the turn
-    # (github.com/CServinL/prismarium/pull/105, Copilot review).
     llm = MagicMock()
     llm.model = "test-model"
     llm.context_window = 1_000_000
